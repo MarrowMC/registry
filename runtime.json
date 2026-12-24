@@ -11,25 +11,39 @@
   "host_abi": 1,
   "net_abi": 1,
   "sdk_version": 3,
-  "sdk_schema_hash": "0x57A83DF823EDF11F",
+  "sdk_schema_hash": "0xA4A286F2EE2BEE32",
   "sdk_op_counts": [
     17,
     12,
     3,
     4,
     4,
-    43,
-    24,
-    24,
-    30,
+    54,
+    25,
+    37,
+    32,
     5,
+    6,
     5,
-    3,
     4,
+    6,
     5,
-    5
+    2
   ],
   "compatible_sdk_schema_hashes": [
+    "0x33065381A59280E0",
+    "0xA6D59BC456BDCE2C",
+    "0x401F8E54D26B0023",
+    "0xF500312FC3B2E8B3",
+    "0x73FD4470146AB7CD",
+    "0x664D7325EBF454C9",
+    "0xFC0840D14B39C34D",
+    "0xF774DC41F9F40B9D",
+    "0x0779CE308668042A",
+    "0xF76265F7C7C80850",
+    "0x68FAC8E77D66F1F1",
+    "0x6C6BDB50FDEA1EA3",
+    "0x57A83DF823EDF11F",
     "0x445ABFAD2B0A9CFA",
     "0x0E35FF827C5260FD",
     "0xD4CB3CDF305D6FB0",
@@ -37,7 +51,7 @@
     "0xADA51886094E9D5D"
   ],
   "latest": {
-    "stable": "0.3.5"
+    "stable": "0.3.6"
   },
   "tracks": {
     "latest": "26.4.1",
