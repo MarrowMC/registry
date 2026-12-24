@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "bloodstream",
   "name": "Bloodstream",
-  "summary": "Built-in shader engine with 30 presets and a live in-game drawer.",
+  "summary": "Native HDR shader engine with 14 Signature Shaders, 30 classic presets, and a live B drawer.",
   "category": "visuals",
   "owners": [
     "Hona"

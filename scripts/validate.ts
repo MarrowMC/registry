@@ -85,7 +85,46 @@ const MAX_CODE_BYTES = 64 * 1024 * 1024;
 const MAX_ZIP_ENTRIES = 16384;
 const MAX_ZIP_RATIO = 100;
 const FORBIDDEN_EXTS = [".dll", ".so", ".dylib", ".exe", ".class", ".jar", ".wasm"];
-const ALLOWED_TONEMAPS = new Set(["aces", "agx", "neutral"]);
+const ALLOWED_TONEMAPS = new Set([
+  "aces",
+  "agx",
+  "agx-punchy",
+  "pbr-neutral",
+  "uncharted2",
+  "neutral",
+  "reinhard",
+  "reinhard-jodie",
+]);
+const ALLOWED_LOOK_BASE_PACKS = new Set([
+  "complementary-reimagined", "complementary-unbound", "bsl-shaders", "photon-shader",
+  "solas-shader", "bliss-shader", "makeup-ultra-fast-shaders", "rethinking-voxels",
+  "mellow", "super-duper-vanilla", "insanity-shader", "astralex", "miniature-shader",
+  "pastel-shaders", "nostalgia-shader", "hysteria-shaders", "potato-shaders",
+  "kappa-shader", "spooklementary", "vanillaa", "i-like-vanilla", "vanilla-plus-shader",
+  "visual-vibrance", "noble", "bsl-shaders-classic", "shrimple", "bloop-shaders",
+  "fastpbr", "lite-shaders", "clarityshader",
+  "solstice", "aetherblock", "sunlit-meadow", "neon-rain", "sumi-e", "borealis",
+  "cathode-98", "ashen-hollow", "halcyon-35", "diorama", "comic-pop", "prism",
+  "mirage", "flashline",
+]);
+const ALLOWED_LOOK_STYLES = new Set([
+  "pbr", "cel-painterly", "sunlit-meadow", "neon-rain", "sumi-e", "borealis",
+  "cathode-98", "ashen-hollow", "halcyon-35", "diorama", "comic-pop", "prism", "mirage",
+]);
+const ALLOWED_LOOK_CLOUD_MODES = new Set(["off", "blocky", "nubis", "painterly", "storm"]);
+const ALLOWED_LOOK_SKY_MODES = new Set([
+  "physical", "vivid", "pastel", "blood-moon", "arctic-aurora", "smog-noir", "woodblock", "desert-dust",
+]);
+const ALLOWED_LOOK_WATER_MODES = new Set(["realistic", "stylized", "anime", "woodblock", "iridescent", "icy"]);
+const LOOK_ENUM_PARAMS: Record<string, Set<string>> = {
+  tonemap: ALLOWED_TONEMAPS,
+  base_pack: ALLOWED_LOOK_BASE_PACKS,
+  style: ALLOWED_LOOK_STYLES,
+  cloud_mode: ALLOWED_LOOK_CLOUD_MODES,
+  sky_mode: ALLOWED_LOOK_SKY_MODES,
+  water_mode: ALLOWED_LOOK_WATER_MODES,
+};
+// Bounds mirror packages/engine/gpu/shader_looks.blood in MarrowMC/marrow.
 const LOOK_PARAM_BOUNDS: Record<string, [number, number]> = {
   warmth: [-0.8, 0.8],
   exposure: [0.5, 2.0],
@@ -94,6 +133,21 @@ const LOOK_PARAM_BOUNDS: Record<string, [number, number]> = {
   saturation: [0.0, 1.8],
   fog: [0.0, 1.5],
   vignette: [0.0, 1.0],
+  clouds: [0.0, 2.0],
+  godrays: [0.0, 1.0],
+  ao: [0.0, 2.0],
+  shadows: [0.0, 1.0],
+  aurora: [0.0, 2.0],
+  wetness: [-1.0, 1.0],
+  outline: [0.0, 2.0],
+  halation: [0.0, 2.0],
+  grain: [0.0, 2.0],
+  iridescence: [0.0, 2.0],
+  heat_haze: [0.0, 2.0],
+  tilt_shift: [0.0, 1.0],
+  sharpen: [0.0, 2.0],
+  colored_light: [0.0, 3.0],
+  emissive: [0.0, 3.0],
 };
 // Gate full native shader packs until the Vulkan/Metal bloodstream-v1 format is locked.
 const NATIVE_SHADER_PACKS_OPEN = false;
@@ -812,9 +866,10 @@ function validateLookParams(params: any, ctx: string, errs: string[]): void {
     return;
   }
   for (const [k, val] of Object.entries(params)) {
-    if (k === "tonemap") {
-      if (typeof val !== "string" || !ALLOWED_TONEMAPS.has(val)) {
-        errs.push(`${ctx}: invalid tonemap '${String(val)}'`);
+    const enumSet = LOOK_ENUM_PARAMS[k];
+    if (enumSet) {
+      if (typeof val !== "string" || !enumSet.has(val)) {
+        errs.push(`${ctx}: invalid ${k} '${String(val)}'`);
       }
       continue;
     }
@@ -1562,6 +1617,64 @@ function runSelfTest(): void {
   ]) {
     if (checkRt(badRt).length === 0) {
       throw new Error(`expected invalid runtime.json to be rejected: ${JSON.stringify(badRt)}`);
+    }
+  }
+
+  // Bloodstream v2 Look parameter validation (backwards-compatible with v1 8-param Looks).
+  const checkLook = (p: any): string[] => {
+    const e: string[] = [];
+    validateLookParams(p, "test", e);
+    return e;
+  };
+  const goodV2Look = {
+    base_pack: "solstice",
+    style: "borealis",
+    cloud_mode: "nubis",
+    sky_mode: "arctic-aurora",
+    water_mode: "realistic",
+    tonemap: "agx-punchy",
+    warmth: -0.1,
+    exposure: 1.05,
+    bloom: 0.35,
+    contrast: 1.08,
+    saturation: 1.12,
+    fog: 0.3,
+    vignette: 0.15,
+    clouds: 1.1,
+    godrays: 0.4,
+    ao: 1.0,
+    shadows: 0.6,
+    aurora: 1.4,
+    wetness: -1.0,
+    outline: 0.0,
+    halation: 0.2,
+    grain: 0.05,
+    iridescence: 0.0,
+    heat_haze: 0.0,
+    tilt_shift: 0.0,
+    sharpen: 0.4,
+    colored_light: 1.5,
+    emissive: 1.2,
+  };
+  if (checkLook(goodV2Look).length !== 0) {
+    throw new Error(`expected valid v2 look params to pass: ${checkLook(goodV2Look).join("; ")}`);
+  }
+  for (const badLook of [
+    { base_pack: "not-a-pack" },
+    { style: "unknown-style" },
+    { cloud_mode: "volumetric" },
+    { sky_mode: "neon" },
+    { water_mode: "lava" },
+    { tonemap: "filmic-x" },
+    { aurora: 2.5 },
+    { wetness: -1.5 },
+    { colored_light: 3.1 },
+    { tilt_shift: 1.2 },
+    { unknown_knob: 0.5 },
+    { exposure: Number.NaN },
+  ]) {
+    if (checkLook(badLook).length === 0) {
+      throw new Error(`expected invalid v2 look params to be rejected: ${JSON.stringify(badLook)}`);
     }
   }
 }
