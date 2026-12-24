@@ -18,5 +18,33 @@
     "Read nearby world"
   ],
   "needs_pc_access": false,
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "First source-only preview release of the 11-module Vessel suite for Minecraft 26.4.1 and Marrow 0.3.3.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Gen"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "768349c027b06c30bbdf8c9202076b7bd50bcc2e280b3d39957ce94e15343766",
+          "size": 543347,
+          "urls": [
+            "https://github.com/MarrowMC/vessel/releases/download/v0.0.1/vessel-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }

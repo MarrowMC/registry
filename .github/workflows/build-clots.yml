@@ -220,7 +220,13 @@ jobs:
           # content_exporter imports mods with caps: [], and this job has zero permissions/secrets.
           # Enable content export (MCNT blocks/items) for official: true mods; keep --no-export-content for third-party mods.
           $modMeta = Get-Content -LiteralPath (Join-Path 'mods' "$($env:MOD_ID).json") -Raw | ConvertFrom-Json
-          $fuseArgs = @('fuse', '--compile', $srcDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
+          # Multi-mod Pack archives (such as vessel) ship a root marrow.blood (no root package.blood)
+          # with bundled sub-mods under mods/; Marrow v0.3.3 fuse discovers them from mods/ directly.
+          $fuseDir = $srcDir
+          if ((Test-Path (Join-Path $srcDir 'mods') -PathType Container) -and -not (Test-Path (Join-Path $srcDir 'package.blood'))) {
+            $fuseDir = Join-Path $srcDir 'mods'
+          }
+          $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
           if ($modMeta.official -ne $true) {
             $fuseArgs += '--no-export-content'
           }
