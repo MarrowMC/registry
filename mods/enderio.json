@@ -61,7 +61,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Fixes Blood 0.0.22 --release compile error (cannot_mutate_immutable_borrow) from 0.0.1.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -80,6 +80,42 @@
           "size": 965289,
           "urls": [
             "https://github.com/MarrowMC/enderio/releases/download/v0.0.2/enderio-0.0.2.marrow"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Add verified Unlicense/CC0-1.0 upstream assets layer (634 PNG textures, 1,134 models, 825 blockstates, 944 item defs, data; audio excluded) to fix missing textures; supersedes 0.0.2.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1bd9fa1c7e054ca984935c1383bff50e7023a1fcd18ccb9d372112a5718030ad",
+          "size": 965288,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.3/enderio-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "17afd7d2157ce1386a9457f3492c27fb60422d1e387f21e88d1423e689f5c260",
+          "size": 3046418,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.3/enderio-assets-17afd7d2.zip"
           ]
         }
       ]

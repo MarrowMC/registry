@@ -79,6 +79,40 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Update refinedstorage 0.0.2, laserio 0.0.2, and jei 0.0.3 with bundled upstream assets layers.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "bloodstream",
+          "version": "0.0.1"
+        },
+        {
+          "id": "refinedstorage",
+          "version": "0.0.2"
+        },
+        {
+          "id": "laserio",
+          "version": "0.0.2"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.3"
+        },
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "echo",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }

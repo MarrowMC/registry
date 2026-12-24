@@ -33,7 +33,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Gen",
@@ -76,6 +76,42 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Add verified MIT upstream assets layer from v1.21.1-10.7.19.85 (1,168 PNG textures, 788 JSON models, 230 blockstates, 435 item defs, data) to fix missing textures; supersedes 0.0.1.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Gen",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "662ae32f34c80fad905ce09b7e0eaf83df9ba11ff451fe5dfed825423cd68457",
+          "size": 1086567,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.2/mekanism-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "42168362d8e0f20a35d873b029596cd81c92d4bf6ea816c5363f84113c6e5754",
+          "size": 6005020,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.2/mekanism-assets-42168362.zip"
+          ]
+        }
+      ]
     }
   ]
 }

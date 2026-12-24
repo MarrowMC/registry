@@ -58,7 +58,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Fixes Blood 0.0.22 --release compile error (cannot_mutate_immutable_borrow) from 0.0.1.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Render",
         "WorldRead",
@@ -76,6 +76,41 @@
           "size": 686287,
           "urls": [
             "https://github.com/MarrowMC/jei/releases/download/v0.0.2/jei-0.0.2.marrow"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Add verified MIT upstream assets layer (51 PNG GUI sprites, 21 mcmeta descriptors, 31 locales) to fix missing textures; supersedes 0.0.2.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "065e3e983085254316f8e0c5bd739f285784ad71951276c0c85972b6560593c6",
+          "size": 686286,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.3/jei-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "fafc91babc9aa8d070a48585ddf8c56c9b61df12ba6cc6aaa561372f2745f238",
+          "size": 164306,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.3/jei-assets-fafc91ba.zip"
           ]
         }
       ]

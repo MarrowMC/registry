@@ -165,7 +165,23 @@ jobs:
           if ((Test-Path (Join-Path $srcDir 'mods') -PathType Container) -and -not (Test-Path (Join-Path $srcDir 'package.blood'))) {
             $fuseDir = Join-Path $srcDir 'mods'
           }
+          # Stage extracted assets/ and data/ into a sibling --assets-dir so Marrow v0.3.3 writes
+          # canonical assets/<ns>/... keys in SECT_ASSET_VFS (required by gl_live icon VFS,
+          # gui_atlas_map sprites, and VirtualPackV2 primary lookup) instead of legacy <ns>:... keys.
+          $assetsDir = Join-Path $env:RUNNER_TEMP 'mod-assets'
+          $hasAssets = $false
+          foreach ($sub in @('assets', 'data')) {
+            $subPath = Join-Path $srcDir $sub
+            if (Test-Path $subPath -PathType Container) {
+              New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
+              Move-Item -LiteralPath $subPath -Destination (Join-Path $assetsDir $sub)
+              $hasAssets = $true
+            }
+          }
           $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
+          if ($hasAssets) {
+            $fuseArgs += @('--assets-dir', $assetsDir)
+          }
           if ($modMeta.official -ne $true) {
             $fuseArgs += '--no-export-content'
           }

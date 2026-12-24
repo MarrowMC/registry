@@ -32,7 +32,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -75,6 +75,42 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Add verified MIT upstream assets layer (722 PNG textures, 525 models, 351 blockstates, 575 item defs, data) to fix missing textures; supersedes 0.0.1.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "fc5588c72b553913b4c2264b3a42659768c26b9f2f324465038d1cea510c4fbe",
+          "size": 909518,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.2/refinedstorage-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3dbeffc2b2796fe86e03e93b9c2ebb3a51082d2f3bdbed9a2e486c318ec997be",
+          "size": 1980553,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.2/refinedstorage-assets-3dbeffc2.zip"
+          ]
+        }
+      ]
     }
   ]
 }

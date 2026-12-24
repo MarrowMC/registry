@@ -55,6 +55,28 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Update jei to 0.0.3 with bundled upstream assets layer.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.3"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }
