@@ -105,10 +105,14 @@ jobs:
     with:
       matrix: ${{ needs.plan.outputs.matrix_linux }}
 
+  # Use !cancelled() instead of always() so a manually cancelled workflow run
+  # still skips publishing, while accepting needs.build-*.result == 'cancelled'
+  # preserves completed .clot artifacts when only a subset of matrix jobs is
+  # cancelled (for example, hosted runner-acquisition failures).
   publish-linux:
     name: Publish (linux-x86_64)
     needs: [plan, build-linux]
-    if: always() && needs.plan.outputs.has_work_linux == 'true' && (needs.build-linux.result == 'success' || needs.build-linux.result == 'failure')
+    if: ${{ !cancelled() && needs.plan.outputs.has_work_linux == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-linux.result) }}
     permissions:
       contents: write
       pull-requests: write
@@ -138,7 +142,7 @@ jobs:
   publish-windows:
     name: Publish (windows-x86_64)
     needs: [plan, build-windows]
-    if: always() && needs.plan.outputs.has_work_windows == 'true' && (needs.build-windows.result == 'success' || needs.build-windows.result == 'failure')
+    if: ${{ !cancelled() && needs.plan.outputs.has_work_windows == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-windows.result) }}
     permissions:
       contents: write
       pull-requests: write
@@ -168,7 +172,7 @@ jobs:
   publish-macos:
     name: Publish (macos-arm64)
     needs: [plan, build-macos]
-    if: always() && needs.plan.outputs.has_work_macos == 'true' && (needs.build-macos.result == 'success' || needs.build-macos.result == 'failure')
+    if: ${{ !cancelled() && needs.plan.outputs.has_work_macos == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-macos.result) }}
     permissions:
       contents: write
       pull-requests: write
