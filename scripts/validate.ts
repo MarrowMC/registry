@@ -13,6 +13,7 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
+import { inflateRawSync } from "node:zlib";
 
 const ALLOWED_HOSTS = new Set(["github.com", "codeberg.org", "gitlab.com"]);
 const ALLOWED_CATEGORIES = new Set(["tech", "visuals", "utility", "library"]);
@@ -74,7 +75,28 @@ const ALLOWED_LICENSES = new Set([
   "MIT OR Apache-2.0",
   "MIT AND CC0-1.0",
 ]);
-const HOST_CAPS = new Set(["Fs", "NetRaw", "Process"]);
+// Engine capabilities (bits 0..15) and privileged host capabilities (bits 16..18),
+// mirroring packages/core/manifest/caps.blood in MarrowMC/marrow.
+export const ENGINE_CAPS = new Set([
+  "Render",
+  "WorldRead",
+  "WorldWrite",
+  "Input",
+  "Hud",
+  "Assets",
+  "Net",
+  "Gen",
+  "Machine",
+  "Host",
+  "InputWrite",
+  "MenuWrite",
+  "Save",
+  "Audio",
+  "Mic",
+  "Files",
+]);
+export const HOST_CAPS = new Set(["Fs", "NetRaw", "Process"]);
+export const KNOWN_CAPS = new Set([...ENGINE_CAPS, ...HOST_CAPS]);
 const ID_RE = /^[a-z][a-z0-9-]{1,62}$/;
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const HEX64_RE = /^[0-9a-f]{64}$/;
@@ -84,6 +106,18 @@ const MAX_LAYER_BYTES = 128 * 1024 * 1024;
 const MAX_CODE_BYTES = 64 * 1024 * 1024;
 const MAX_ZIP_ENTRIES = 16384;
 const MAX_ZIP_RATIO = 100;
+export const MAX_MANIFEST_BYTES = 256 * 1024;
+const MAX_PACKAGE_BLOOD_FILES = 64;
+const MAX_TOTAL_MANIFEST_BYTES = 2 * 1024 * 1024;
+const ZIP_FLAG_DATA_DESC = 0x0008;
+const ZIP_FLAG_UNSUPPORTED_MASK = 0x0001 | 0x0020 | 0x0040 | 0x2000;
+const ZIP64_SENTINEL_U32 = 0xffffffff;
+export const RETRYABLE_HTTP_STATUSES = new Set([404, 429, 502, 503, 504]);
+export const DEFAULT_FETCH_RETRY_DELAYS_MS = [2_000, 5_000, 10_000] as const;
+export const MAX_RETRY_AFTER_MS = 15_000;
+export const FRESH_RELEASE_404_HINT =
+  "(if this release was just published, GitHub can take a few minutes to serve it; re-run the check shortly)";
+const NO_CACHE_HEADERS = { "Cache-Control": "no-cache", Pragma: "no-cache" } as const;
 const FORBIDDEN_EXTS = [".dll", ".so", ".dylib", ".exe", ".class", ".jar", ".wasm"];
 const ALLOWED_TONEMAPS = new Set([
   "aces",
@@ -316,69 +350,147 @@ export function hasForbiddenBinaryExt(name: string): boolean {
   return /\.so\.\d+(?:\.\d+)*$/.test(base);
 }
 
-export function scanZipSafety(buf: Uint8Array, requireManifest: boolean): string[] {
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c = CRC32_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+interface ZipCdEntry {
+  name: string;
+  nameBytes: Uint8Array;
+  isDir: boolean;
+  flags: number;
+  method: number;
+  crc: number;
+  compSize: number;
+  uncompSize: number;
+  lfhOff: number;
+}
+
+function isUnsafeZipPath(name: string): boolean {
+  if (!name || name.startsWith("/") || name.includes("\\") || name.includes(":") || name.includes("\0")) {
+    return true;
+  }
+  for (let i = 0; i < name.length; i++) {
+    const c = name.charCodeAt(i);
+    if (c < 0x20 || c === 0x7f) return true;
+  }
+  const trimmed = name.endsWith("/") ? name.slice(0, -1) : name;
+  if (!trimmed) return true;
+  const segs = trimmed.split("/");
+  for (const s of segs) {
+    if (!s || s === "." || s === ".." || s.endsWith(".") || s.endsWith(" ")) return true;
+  }
+  return false;
+}
+
+function inspectZipCentralDirectory(
+  buf: Uint8Array,
+  requireManifest: boolean
+): { errs: string[]; cdOff: number; entries: ZipCdEntry[] } {
   const errs: string[] = [];
-  if (buf.length < 22) return ["archive too small to be a ZIP"];
+  const entries: ZipCdEntry[] = [];
+  if (buf.length < 22) return { errs: ["archive too small to be a ZIP"], cdOff: 0, entries };
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   let eocd = -1;
   const minOff = Math.max(0, buf.length - 65557);
   for (let i = buf.length - 22; i >= minOff; i--) {
-    if (dv.getUint32(i, true) === 0x06054b50) {
+    if (dv.getUint32(i, true) === 0x06054b50 && i + 22 + dv.getUint16(i + 20, true) === buf.length) {
       eocd = i;
       break;
     }
   }
-  if (eocd < 0) return ["missing ZIP end-of-central-directory record"];
+  if (eocd < 0) return { errs: ["missing ZIP end-of-central-directory record"], cdOff: 0, entries };
+  const diskNo = dv.getUint16(eocd + 4, true);
+  const cdDisk = dv.getUint16(eocd + 6, true);
+  const countDisk = dv.getUint16(eocd + 8, true);
   const count = dv.getUint16(eocd + 10, true);
+  const cdSize = dv.getUint32(eocd + 12, true);
   const cdOff = dv.getUint32(eocd + 16, true);
-  if (count > MAX_ZIP_ENTRIES) return [`too many ZIP entries (${count} > ${MAX_ZIP_ENTRIES})`];
-  if (cdOff >= buf.length) return ["invalid ZIP central directory offset"];
+  if (diskNo !== 0 || cdDisk !== 0 || countDisk !== count) {
+    return { errs: ["multi-disk ZIP archives are not allowed"], cdOff: 0, entries };
+  }
+  if (count > MAX_ZIP_ENTRIES) {
+    return { errs: [`too many ZIP entries (${count} > ${MAX_ZIP_ENTRIES})`], cdOff: 0, entries };
+  }
+  if (cdOff === ZIP64_SENTINEL_U32 || cdSize === ZIP64_SENTINEL_U32) {
+    return { errs: ["ZIP64 archives are not supported"], cdOff: 0, entries };
+  }
+  if (cdOff > eocd || cdSize > eocd - cdOff) {
+    return { errs: ["invalid ZIP central directory offset"], cdOff: 0, entries };
+  }
 
   let pos = cdOff;
   let totalUncomp = 0;
   let sawManifest = false;
+  const seenKeys = new Set<string>();
   const dec = new TextDecoder("utf-8", { fatal: true });
   for (let i = 0; i < count; i++) {
-    if (pos + 46 > buf.length || dv.getUint32(pos, true) !== 0x02014b50) {
+    if (pos + 46 > eocd || dv.getUint32(pos, true) !== 0x02014b50) {
       errs.push(`corrupt ZIP central directory header at entry ${i}`);
       break;
     }
     const flags = dv.getUint16(pos + 8, true);
     const method = dv.getUint16(pos + 10, true);
+    const crc = dv.getUint32(pos + 16, true);
     const compSize = dv.getUint32(pos + 20, true);
     const uncompSize = dv.getUint32(pos + 24, true);
     const nameLen = dv.getUint16(pos + 28, true);
     const extraLen = dv.getUint16(pos + 30, true);
     const commentLen = dv.getUint16(pos + 32, true);
     const extAttrs = dv.getUint32(pos + 38, true);
-    if (flags & 0x0001) errs.push(`encrypted ZIP entry ${i} is not allowed`);
+    const lfhOff = dv.getUint32(pos + 42, true);
+    if (flags & 0x0001) {
+      errs.push(`encrypted ZIP entry ${i} is not allowed`);
+    } else if (flags & ZIP_FLAG_UNSUPPORTED_MASK) {
+      errs.push(`unsupported ZIP flags 0x${flags.toString(16)} at entry ${i}`);
+    }
     if (method !== 0 && method !== 8) errs.push(`unsupported ZIP method ${method} at entry ${i}`);
-    const unixMode = (extAttrs >>> 16) & 0xf000;
-    if (unixMode === 0xa000) errs.push(`symlink ZIP entry ${i} is not allowed`);
-    if (pos + 46 + nameLen > buf.length) {
+    if (compSize === ZIP64_SENTINEL_U32 || uncompSize === ZIP64_SENTINEL_U32 || lfhOff === ZIP64_SENTINEL_U32) {
+      errs.push(`ZIP64 entry ${i} is not supported`);
+    }
+    if (pos + 46 + nameLen > eocd) {
       errs.push(`truncated ZIP filename at entry ${i}`);
       break;
     }
+    const nameBytes = buf.subarray(pos + 46, pos + 46 + nameLen);
     let name = "";
     try {
-      name = dec.decode(buf.subarray(pos + 46, pos + 46 + nameLen));
+      name = dec.decode(nameBytes);
     } catch {
       errs.push(`non-UTF-8 ZIP filename at entry ${i}`);
       break;
     }
-    if (
-      name.startsWith("/") ||
-      name.includes("\\") ||
-      name.includes(":") ||
-      name.includes("\0") ||
-      name.split("/").some((s) => s === ".." || s === ".")
-    ) {
+    const isDir = name.endsWith("/");
+    const unixMode = (extAttrs >>> 16) & 0xf000;
+    if (unixMode === 0xa000) {
+      errs.push(`symlink ZIP entry ${i} is not allowed`);
+    } else if (unixMode !== 0 && unixMode !== (isDir ? 0x4000 : 0x8000)) {
+      errs.push(`special-file ZIP entry ${i} is not allowed`);
+    }
+    if (isUnsafeZipPath(name)) {
       errs.push(`unsafe ZIP path: ${name}`);
     }
     if (hasForbiddenBinaryExt(name)) {
       errs.push(`forbidden binary in archive (source-only policy): ${name}`);
     }
-    if (compSize > 0 && uncompSize > compSize * MAX_ZIP_RATIO) {
+    if (method === 0 && compSize !== uncompSize) {
+      errs.push(`stored ZIP size mismatch: ${name}`);
+    }
+    if (uncompSize > 0 && (compSize === 0 || uncompSize > compSize * MAX_ZIP_RATIO)) {
       errs.push(`ZIP expansion ratio exceeds ${MAX_ZIP_RATIO}x: ${name}`);
     }
     totalUncomp += uncompSize;
@@ -386,13 +498,725 @@ export function scanZipSafety(buf: Uint8Array, requireManifest: boolean): string
       errs.push(`ZIP total uncompressed size exceeds cap`);
       break;
     }
-    if (name === "marrow.blood") sawManifest = true;
-    pos += 46 + nameLen + extraLen + commentLen;
+    const normKey = (isDir ? name.slice(0, -1) : name).toLowerCase();
+    const isManifestKey = normKey === "marrow.blood";
+    const isPkgKey = normKey === "package.blood" || normKey.endsWith("/package.blood");
+    if (seenKeys.has(normKey)) {
+      if (isManifestKey) {
+        errs.push(`duplicate marrow.blood entry in archive: ${name}`);
+      } else if (isPkgKey || requireManifest) {
+        errs.push(`duplicate ZIP entry in archive: ${name}`);
+      }
+    } else {
+      seenKeys.add(normKey);
+    }
+    if (isManifestKey) {
+      if (isDir) {
+        errs.push("marrow.blood must be a regular file, not a directory");
+      } else if (name !== "marrow.blood") {
+        errs.push(`root manifest must be lowercase 'marrow.blood', got '${name}'`);
+      } else {
+        sawManifest = true;
+      }
+    }
+    entries.push({ name, nameBytes, isDir, flags, method, crc, compSize, uncompSize, lfhOff });
+    const nextPos = pos + 46 + nameLen + extraLen + commentLen;
+    if (nextPos > eocd) {
+      errs.push(`truncated ZIP central directory record at entry ${i}`);
+      break;
+    }
+    pos = nextPos;
   }
   if (requireManifest && !sawManifest) {
     errs.push("code layer is missing root marrow.blood");
   }
-  return errs;
+  return { errs, cdOff, entries };
+}
+
+export function scanZipSafety(buf: Uint8Array, requireManifest: boolean): string[] {
+  return inspectZipCentralDirectory(buf, requireManifest).errs;
+}
+
+function readZipEntryTextSafe(
+  buf: Uint8Array,
+  cdOff: number,
+  entry: ZipCdEntry,
+  maxBytes: number
+): { ok: true; text: string; byteLen: number } | { ok: false; error: string } {
+  if (entry.isDir) return { ok: false, error: `${entry.name} must be a regular file` };
+  if (entry.uncompSize > maxBytes) {
+    return { ok: false, error: `${entry.name} exceeds maximum size (${entry.uncompSize} > ${maxBytes} bytes)` };
+  }
+  if (entry.compSize > maxBytes * 2) {
+    return { ok: false, error: `${entry.name} compressed size exceeds limit (${entry.compSize} bytes)` };
+  }
+  if (entry.uncompSize > 0 && (entry.compSize === 0 || entry.uncompSize > entry.compSize * MAX_ZIP_RATIO)) {
+    return { ok: false, error: `${entry.name} ZIP expansion ratio exceeds ${MAX_ZIP_RATIO}x` };
+  }
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const loff = entry.lfhOff;
+  if (loff > cdOff || cdOff - loff < 30 || dv.getUint32(loff, true) !== 0x04034b50) {
+    return { ok: false, error: `corrupt ZIP local file header for ${entry.name}` };
+  }
+  const lFlags = dv.getUint16(loff + 6, true);
+  const lMethod = dv.getUint16(loff + 8, true);
+  const lCrc = dv.getUint32(loff + 14, true);
+  const lComp = dv.getUint32(loff + 18, true);
+  const lUncomp = dv.getUint32(loff + 22, true);
+  const lNameLen = dv.getUint16(loff + 26, true);
+  const lExtraLen = dv.getUint16(loff + 28, true);
+  if ((lFlags & ZIP_FLAG_UNSUPPORTED_MASK) !== 0) {
+    return { ok: false, error: `unsupported ZIP local header flags for ${entry.name}` };
+  }
+  if ((lFlags & ZIP_FLAG_DATA_DESC) !== (entry.flags & ZIP_FLAG_DATA_DESC) || lMethod !== entry.method) {
+    return { ok: false, error: `ZIP local/central header mismatch for ${entry.name}` };
+  }
+  if (lComp === ZIP64_SENTINEL_U32 || lUncomp === ZIP64_SENTINEL_U32) {
+    return { ok: false, error: `ZIP64 local header is not supported for ${entry.name}` };
+  }
+  const matchesCd = lCrc === entry.crc && lComp === entry.compSize && lUncomp === entry.uncompSize;
+  if ((entry.flags & ZIP_FLAG_DATA_DESC) === 0) {
+    if (!matchesCd) return { ok: false, error: `ZIP local/central size or CRC mismatch for ${entry.name}` };
+  } else {
+    const zeroed = lCrc === 0 && lComp === 0 && lUncomp === 0;
+    if (!zeroed && !matchesCd) {
+      return { ok: false, error: `ZIP local/central data-descriptor mismatch for ${entry.name}` };
+    }
+  }
+  const varLen = lNameLen + lExtraLen;
+  if (varLen > cdOff - loff - 30) {
+    return { ok: false, error: `truncated ZIP local file header for ${entry.name}` };
+  }
+  if (lNameLen !== entry.nameBytes.length) {
+    return { ok: false, error: `ZIP local/central filename mismatch for ${entry.name}` };
+  }
+  for (let i = 0; i < lNameLen; i++) {
+    if (buf[loff + 30 + i] !== entry.nameBytes[i]) {
+      return { ok: false, error: `ZIP local/central filename mismatch for ${entry.name}` };
+    }
+  }
+  const dataStart = loff + 30 + varLen;
+  if (entry.compSize > cdOff - dataStart) {
+    return { ok: false, error: `truncated ZIP data for ${entry.name}` };
+  }
+  const comp = buf.subarray(dataStart, dataStart + entry.compSize);
+  let data: Uint8Array;
+  if (entry.method === 0) {
+    if (entry.compSize !== entry.uncompSize) {
+      return { ok: false, error: `stored ZIP size mismatch for ${entry.name}` };
+    }
+    data = comp;
+  } else if (entry.method === 8) {
+    try {
+      data = inflateRawSync(comp, { maxOutputLength: Math.min(entry.uncompSize, maxBytes) });
+    } catch {
+      return { ok: false, error: `failed to inflate ${entry.name} (corrupt or exceeds declared size)` };
+    }
+  } else {
+    return { ok: false, error: `unsupported ZIP method ${entry.method} for ${entry.name}` };
+  }
+  if (data.length !== entry.uncompSize || data.length > maxBytes) {
+    return {
+      ok: false,
+      error: `ZIP uncompressed size mismatch for ${entry.name} (expected ${entry.uncompSize}, got ${data.length})`,
+    };
+  }
+  const gotCrc = crc32(data);
+  if (gotCrc !== entry.crc) {
+    return { ok: false, error: `ZIP CRC-32 mismatch for ${entry.name}` };
+  }
+  let text = "";
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(data);
+  } catch {
+    return { ok: false, error: `${entry.name} is not valid UTF-8` };
+  }
+  if (text.includes("\0")) {
+    return { ok: false, error: `${entry.name} contains a NUL byte` };
+  }
+  return { ok: true, text, byteLen: data.length };
+}
+
+// ---------------------------------------------------------------------------
+// marrow.blood manifest parser & package.blood policy check (static, no exec)
+// Mirrors packages/core/manifest/parser.blood and cli/cmd_registry.blood.
+// ---------------------------------------------------------------------------
+export type ManifestKind = "Mod" | "Library" | "Kit" | "Pack";
+export type ManifestSide = "client" | "server" | "both";
+
+export interface ParsedMarrowManifest {
+  kind: ManifestKind;
+  id: string;
+  name: string;
+  version: string;
+  side: ManifestSide;
+  mc: string[];
+  caps: string[];
+  allowCaps: string[];
+}
+
+const VALID_MANIFEST_HEADINGS = new Set<string>(["Mod", "Library", "Kit", "Pack"]);
+
+function isIdentStart(code: number): boolean {
+  return (code >= 0x61 && code <= 0x7a) || (code >= 0x41 && code <= 0x5a) || code === 0x5f;
+}
+
+function isIdentCont(code: number): boolean {
+  return isIdentStart(code) || (code >= 0x30 && code <= 0x39);
+}
+
+/**
+ * Strictly parses a declarative `marrow.blood` manifest without executing code.
+ * Fails closed on syntax errors, unknown fields, duplicate fields, unknown
+ * capabilities, trailing tokens, or missing required `id` / `version`.
+ */
+export function parseMarrowManifest(
+  src: string
+): { ok: true; manifest: ParsedMarrowManifest } | { ok: false; error: string } {
+  const n = src.length;
+  let pos = n > 0 && src.charCodeAt(0) === 0xfeff ? 1 : 0;
+  let line = 1;
+
+  const skipTrivia = (): void => {
+    while (pos < n) {
+      const c = src.charCodeAt(pos);
+      if (c === 0x20 || c === 0x09) {
+        pos++;
+      } else if (c === 0x0a) {
+        pos++;
+        line++;
+      } else if (c === 0x0d) {
+        pos++;
+        if (pos < n && src.charCodeAt(pos) === 0x0a) pos++;
+        line++;
+      } else if (c === 0x2f && pos + 1 < n && src.charCodeAt(pos + 1) === 0x2f) {
+        pos += 2;
+        while (pos < n && src.charCodeAt(pos) !== 0x0a && src.charCodeAt(pos) !== 0x0d) pos++;
+      } else {
+        return;
+      }
+    }
+  };
+
+  const expectChar = (ch: string): void => {
+    if (pos >= n || src[pos] !== ch) {
+      throw new Error(`expected '${ch}' at line ${line}`);
+    }
+    pos++;
+  };
+
+  const readIdent = (): string => {
+    if (pos >= n || !isIdentStart(src.charCodeAt(pos))) return "";
+    const start = pos++;
+    while (pos < n && isIdentCont(src.charCodeAt(pos))) pos++;
+    return src.slice(start, pos);
+  };
+
+  const readDotVariant = (): string => {
+    expectChar(".");
+    const name = readIdent();
+    if (!name) throw new Error(`expected variant identifier after '.' at line ${line}`);
+    return name;
+  };
+
+  const readString = (): string => {
+    const startLine = line;
+    expectChar('"');
+    let out = "";
+    while (pos < n) {
+      const c = src[pos];
+      if (c === '"') {
+        pos++;
+        return out;
+      }
+      if (c === "\n" || c === "\r") {
+        throw new Error(`unterminated string literal at line ${startLine}`);
+      }
+      if (c === "\\") {
+        pos++;
+        if (pos >= n) throw new Error(`unterminated string escape at line ${startLine}`);
+        const esc = src[pos++];
+        if (esc === '"') out += '"';
+        else if (esc === "\\") out += "\\";
+        else if (esc === "n") out += "\n";
+        else if (esc === "r") out += "\r";
+        else if (esc === "t") out += "\t";
+        else if (esc === "0") out += "\0";
+        else throw new Error(`invalid string escape '\\${esc}' at line ${startLine}`);
+      } else {
+        out += c;
+        pos++;
+      }
+    }
+    throw new Error(`unterminated string literal at line ${startLine}`);
+  };
+
+  const consumeOptComma = (): void => {
+    skipTrivia();
+    if (pos < n && src[pos] === ",") pos++;
+  };
+
+  const parseStrList = (): string[] => {
+    expectChar("[");
+    const out: string[] = [];
+    while (true) {
+      skipTrivia();
+      if (pos >= n) throw new Error(`unterminated list at line ${line}`);
+      if (src[pos] === "]") {
+        pos++;
+        return out;
+      }
+      out.push(readString());
+      consumeOptComma();
+    }
+  };
+
+  const parseVariantList = (validateCap: boolean): string[] => {
+    expectChar("[");
+    const seen = new Set<string>();
+    while (true) {
+      skipTrivia();
+      if (pos >= n) throw new Error(`unterminated list at line ${line}`);
+      if (src[pos] === "]") {
+        pos++;
+        return [...seen].sort();
+      }
+      const itemLine = line;
+      const v = readDotVariant();
+      if (validateCap && !KNOWN_CAPS.has(v)) {
+        throw new Error(`unknown capability '.${v}' at line ${itemLine}`);
+      }
+      seen.add(v);
+      consumeOptComma();
+    }
+  };
+
+  const parseDepsList = (): void => {
+    expectChar("[");
+    const seen = new Set<string>();
+    while (true) {
+      skipTrivia();
+      if (pos >= n) throw new Error(`unterminated dependency list at line ${line}`);
+      if (src[pos] === "]") {
+        pos++;
+        return;
+      }
+      let depId = "";
+      const itemLine = line;
+      if (src[pos] === '"') {
+        depId = readString();
+        if (!depId) throw new Error(`empty dependency id at line ${itemLine}`);
+      } else {
+        const head = readIdent();
+        if (head !== "Dep") {
+          throw new Error(`unexpected dependency entry '${head || src[pos]}' at line ${itemLine}`);
+        }
+        skipTrivia();
+        expectChar("{");
+        let hasId = false;
+        let hasReq = false;
+        while (true) {
+          skipTrivia();
+          if (pos >= n) throw new Error(`unterminated Dep block at line ${line}`);
+          if (src[pos] === "}") {
+            pos++;
+            break;
+          }
+          const kLine = line;
+          const k = readIdent();
+          if (!k) throw new Error(`expected Dep field name at line ${kLine}`);
+          skipTrivia();
+          expectChar(":");
+          skipTrivia();
+          if (k === "id") {
+            if (hasId) throw new Error(`duplicate Dep field 'id' at line ${kLine}`);
+            depId = readString();
+            hasId = true;
+          } else if (k === "req") {
+            if (hasReq) throw new Error(`duplicate Dep field 'req' at line ${kLine}`);
+            readString();
+            hasReq = true;
+          } else {
+            throw new Error(`unknown Dep field '${k}' at line ${kLine}`);
+          }
+          consumeOptComma();
+        }
+        if (!hasId || !depId) throw new Error(`missing required Dep field 'id' at line ${itemLine}`);
+      }
+      if (seen.has(depId)) throw new Error(`duplicate dependency '${depId}' at line ${itemLine}`);
+      seen.add(depId);
+      consumeOptComma();
+    }
+  };
+
+  try {
+    skipTrivia();
+    const startLine = line;
+    const head = readIdent();
+    if (!VALID_MANIFEST_HEADINGS.has(head)) {
+      throw new Error(
+        head
+          ? `unknown manifest heading '${head}' at line ${startLine} (expected Mod, Library, Kit, or Pack)`
+          : `expected manifest heading (Mod, Library, Kit, or Pack) at line ${startLine}`
+      );
+    }
+    let kind = head as ManifestKind;
+    skipTrivia();
+    expectChar("{");
+
+    let id = "";
+    let name = "";
+    let version = "";
+    let side: ManifestSide = "both";
+    let mc: string[] = [];
+    let caps: string[] = [];
+    let allowCaps: string[] = [];
+    const seenFields = new Set<string>();
+
+    while (true) {
+      skipTrivia();
+      if (pos >= n) throw new Error(`unterminated ${head} block at line ${line}`);
+      if (src[pos] === "}") {
+        pos++;
+        break;
+      }
+      const fieldLine = line;
+      const key = readIdent();
+      if (!key) throw new Error(`expected field name at line ${fieldLine}`);
+      if (seenFields.has(key)) throw new Error(`duplicate ${head} field '${key}' at line ${fieldLine}`);
+      seenFields.add(key);
+      skipTrivia();
+      expectChar(":");
+      skipTrivia();
+
+      switch (key) {
+        case "id":
+          id = readString();
+          break;
+        case "name":
+          name = readString();
+          break;
+        case "version":
+          version = readString();
+          break;
+        case "side": {
+          const v = readDotVariant();
+          if (v === "Client") side = "client";
+          else if (v === "Server") side = "server";
+          else if (v === "Both") side = "both";
+          else throw new Error(`unknown side '.${v}' at line ${fieldLine} (expected .Client, .Server, or .Both)`);
+          break;
+        }
+        case "mc":
+          mc = parseStrList();
+          break;
+        case "caps":
+          caps = parseVariantList(true);
+          break;
+        case "allow_caps":
+          allowCaps = parseVariantList(true);
+          break;
+        case "hooks":
+          parseVariantList(false);
+          break;
+        case "deps":
+        case "optional_deps":
+        case "breaks":
+          parseDepsList();
+          break;
+        case "kind": {
+          const v = readDotVariant();
+          if (!VALID_MANIFEST_HEADINGS.has(v)) {
+            throw new Error(`unknown kind '.${v}' at line ${fieldLine}`);
+          }
+          if (head !== "Mod" && v !== head) {
+            throw new Error(`kind '.${v}' does not match heading '${head}' at line ${fieldLine}`);
+          }
+          kind = v as ManifestKind;
+          break;
+        }
+        case "provides":
+        case "authors":
+        case "exports":
+          parseStrList();
+          break;
+        case "license":
+        case "repo":
+        case "sdk":
+          readString();
+          break;
+        case "keeps_state": {
+          const w = readIdent();
+          if (w !== "true" && w !== "false") {
+            throw new Error(`invalid keeps_state value at line ${fieldLine} (expected true or false)`);
+          }
+          break;
+        }
+        default:
+          throw new Error(`unknown ${head} field '${key}' at line ${fieldLine}`);
+      }
+      consumeOptComma();
+    }
+
+    skipTrivia();
+    if (pos < n) throw new Error(`unexpected trailing content at line ${line}`);
+    if (!seenFields.has("id") || !id) throw new Error(`missing required field 'id' at line ${startLine}`);
+    if (!seenFields.has("version") || !version) throw new Error(`missing required field 'version' at line ${startLine}`);
+    for (let i = 0; i < version.length; i++) {
+      const c = version.charCodeAt(i);
+      if (c <= 0x20 || c === 0x7f) throw new Error(`invalid version (contains whitespace or control characters)`);
+    }
+    if (!seenFields.has("name")) name = id;
+    return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps } };
+  } catch (e: any) {
+    return { ok: false, error: e?.message ?? String(e) };
+  }
+}
+
+/**
+ * Checks a mod `package.blood` (root or nested) for disallowed FFI (`ffi:`,
+ * `allow_ffi` other than `false`) and enforces `caps: []` (ignoring `//`
+ * comments, string literals, and `test_caps`). Mirrors `package_blood_policy_error`
+ * in MarrowMC/marrow `cli/cmd_registry.blood`.
+ */
+export function checkPackageBloodPolicy(src: string): string | null {
+  const n = src.length;
+  let pos = n > 0 && src.charCodeAt(0) === 0xfeff ? 1 : 0;
+  let depth = 0;
+  let sawRootCaps = false;
+  let capsBad = false;
+
+  const skipTrivia = (): void => {
+    while (pos < n) {
+      const c = src.charCodeAt(pos);
+      if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) {
+        pos++;
+      } else if (c === 0x2f && pos + 1 < n && src.charCodeAt(pos + 1) === 0x2f) {
+        pos += 2;
+        while (pos < n && src.charCodeAt(pos) !== 0x0a && src.charCodeAt(pos) !== 0x0d) pos++;
+      } else {
+        return;
+      }
+    }
+  };
+
+  const readIdent = (): string => {
+    if (pos >= n || !isIdentStart(src.charCodeAt(pos))) return "";
+    const start = pos++;
+    while (pos < n && isIdentCont(src.charCodeAt(pos))) pos++;
+    return src.slice(start, pos);
+  };
+
+  const skipString = (): boolean => {
+    pos++; // opening '"'
+    while (pos < n) {
+      const c = src[pos];
+      if (c === '"') {
+        pos++;
+        return true;
+      }
+      if (c === "\\") {
+        pos += 2;
+      } else if (c === "\n" || c === "\r") {
+        return false;
+      } else {
+        pos++;
+      }
+    }
+    return false;
+  };
+
+  const skipRawString = (): boolean => {
+    let hashes = 0;
+    while (pos < n && src[pos] === "#") {
+      hashes++;
+      pos++;
+    }
+    if (pos >= n || src[pos] !== '"') return false;
+    pos++;
+    while (pos < n) {
+      if (src[pos] === '"') {
+        let matched = 0;
+        while (matched < hashes && pos + 1 + matched < n && src[pos + 1 + matched] === "#") {
+          matched++;
+        }
+        if (matched === hashes) {
+          pos += 1 + hashes;
+          return true;
+        }
+      }
+      pos++;
+    }
+    return false;
+  };
+
+  while (pos < n) {
+    skipTrivia();
+    if (pos >= n) break;
+    const c = src[pos];
+    if (c === '"') {
+      if (!skipString()) return "unterminated string literal in package.blood";
+    } else if (c === "{") {
+      depth++;
+      pos++;
+    } else if (c === "}") {
+      if (depth === 0) return "unbalanced '}' in package.blood";
+      depth--;
+      pos++;
+    } else {
+      const ident = readIdent();
+      if (!ident) {
+        pos++;
+        continue;
+      }
+      if (ident === "r" && pos < n && (src[pos] === '"' || src[pos] === "#")) {
+        if (!skipRawString()) return "unterminated raw string literal in package.blood";
+        continue;
+      }
+      skipTrivia();
+      if (pos < n && src[pos] === ":") {
+        pos++;
+        skipTrivia();
+        if (ident === "ffi") {
+          return "mods cannot declare ffi";
+        }
+        if (ident === "allow_ffi") {
+          const val = readIdent();
+          if (val !== "false") return "mods cannot declare allow_ffi: true";
+          let check = pos;
+          while (check < n && (src[check] === " " || src[check] === "\t")) check++;
+          if (check < n) {
+            const nc = src[check];
+            const isComment = nc === "/" && check + 1 < n && src[check + 1] === "/";
+            const isNextField = isIdentStart(src.charCodeAt(check));
+            const isEnd = nc === "," || nc === "}" || nc === "\r" || nc === "\n" || isComment || isNextField;
+            if (!isEnd) return "mods cannot declare allow_ffi: true";
+          }
+        } else if (ident === "caps") {
+          if (pos >= n || src[pos] !== "[") {
+            capsBad = true;
+          } else {
+            pos++;
+            skipTrivia();
+            if (pos >= n || src[pos] !== "]") {
+              capsBad = true;
+            } else {
+              pos++;
+              if (depth === 1) sawRootCaps = true;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (depth !== 0) return "unbalanced '{' in package.blood";
+  if (capsBad || !sawRootCaps) return "mods must declare caps: []";
+  return null;
+}
+
+export interface CodeArchiveExpectation {
+  id?: string;
+  version?: string;
+  side?: string;
+  mc?: string;
+  caps?: readonly string[];
+  needsPcAccess?: boolean;
+}
+
+/**
+ * Safely scans a `code` `.marrow` ZIP archive, reads `marrow.blood` and any
+ * root or nested `package.blood` in memory (with strict size/ratio/header/CRC
+ * bounds), enforces `package.blood` policy, and verifies `marrow.blood` matches
+ * the registry entry.
+ */
+export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectation = {}): string[] {
+  const { errs, cdOff, entries } = inspectZipCentralDirectory(buf, true);
+  if (errs.length > 0) return errs;
+
+  const out: string[] = [];
+  const manifestEntry = entries.find((e) => e.name === "marrow.blood");
+  if (!manifestEntry) return ["code layer is missing root marrow.blood"];
+
+  let totalRead = 0;
+  const manRead = readZipEntryTextSafe(buf, cdOff, manifestEntry, MAX_MANIFEST_BYTES);
+  if (!manRead.ok) {
+    out.push(manRead.error);
+  } else {
+    totalRead += manRead.byteLen;
+    const parsed = parseMarrowManifest(manRead.text);
+    if (!parsed.ok) {
+      out.push(`invalid marrow.blood: ${parsed.error}`);
+    } else {
+      const m = parsed.manifest;
+      if (m.kind === "Pack") {
+        out.push("marrow.blood has kind 'Pack', which is not allowed in a mod code archive");
+      }
+      if (m.allowCaps.length > 0) {
+        out.push(`marrow.blood cannot declare non-empty allow_caps (${m.allowCaps.join(", ")}) in a mod code archive`);
+      }
+      if (expected.id !== undefined && m.id !== expected.id) {
+        out.push(`marrow.blood id mismatch (entry '${expected.id}', archive '${m.id}')`);
+      }
+      if (expected.version !== undefined && m.version !== expected.version) {
+        out.push(`marrow.blood version mismatch (entry '${expected.version}', archive '${m.version}')`);
+      }
+      if (expected.side !== undefined && m.side !== expected.side) {
+        out.push(`marrow.blood side mismatch (entry '${expected.side}', archive '${m.side}')`);
+      }
+      if (expected.mc !== undefined) {
+        if (m.mc.length === 0) {
+          out.push(`marrow.blood is missing required non-empty 'mc' list (entry declares '${expected.mc}')`);
+        } else if (!m.mc.includes(expected.mc)) {
+          out.push(
+            `marrow.blood mc mismatch (entry '${expected.mc}' is not in archive mc [${m.mc.map((s) => JSON.stringify(s)).join(", ")}])`
+          );
+        }
+      }
+      if (expected.caps !== undefined) {
+        const entrySet = new Set(expected.caps);
+        const manifestSet = new Set(m.caps);
+        const missing = [...manifestSet].filter((c) => !entrySet.has(c)).sort();
+        const extra = [...entrySet].filter((c) => !manifestSet.has(c)).sort();
+        if (missing.length > 0 || extra.length > 0) {
+          const parts: string[] = [];
+          if (missing.length > 0) parts.push(`missing from entry: [${missing.join(", ")}]`);
+          if (extra.length > 0) parts.push(`extra in entry: [${extra.join(", ")}]`);
+          out.push(`marrow.blood caps mismatch (${parts.join("; ")})`);
+        }
+      }
+      const hostCaps = m.caps.filter((c) => HOST_CAPS.has(c));
+      if (hostCaps.length > 0 && expected.needsPcAccess === false) {
+        out.push(`marrow.blood declares host capability (${hostCaps.join(", ")}) so needs_pc_access must be true`);
+      }
+    }
+  }
+
+  const pkgEntries = entries.filter((e) => {
+    if (e.isDir) return false;
+    const lower = e.name.toLowerCase();
+    return lower === "package.blood" || lower.endsWith("/package.blood");
+  });
+  if (pkgEntries.length > MAX_PACKAGE_BLOOD_FILES) {
+    out.push(`too many package.blood files in archive (${pkgEntries.length} > ${MAX_PACKAGE_BLOOD_FILES})`);
+    return out;
+  }
+  for (const pe of pkgEntries) {
+    if (totalRead + pe.uncompSize > MAX_TOTAL_MANIFEST_BYTES) {
+      out.push(`total manifest/package.blood size exceeds ${MAX_TOTAL_MANIFEST_BYTES} bytes`);
+      break;
+    }
+    const pkgRead = readZipEntryTextSafe(buf, cdOff, pe, MAX_MANIFEST_BYTES);
+    if (!pkgRead.ok) {
+      out.push(pkgRead.error);
+      continue;
+    }
+    totalRead += pkgRead.byteLen;
+    const policyErr = checkPackageBloodPolicy(pkgRead.text);
+    if (policyErr) {
+      out.push(`${pe.name}: ${policyErr}`);
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -775,10 +1599,19 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
     if (typeof v.mc !== "string" || !v.mc.trim()) errs.push(`${vc}: missing mc version`);
     if (typeof v.released !== "string" || !DATE_RE.test(v.released)) errs.push(`${vc}: released must be YYYY-MM-DD`);
     if (v.yanked !== undefined && typeof v.yanked !== "boolean") errs.push(`${vc}: yanked must be boolean`);
+    if (v.needs_pc_access !== undefined && typeof v.needs_pc_access !== "boolean") {
+      errs.push(`${vc}: needs_pc_access must be boolean`);
+    }
     if (!Array.isArray(v.caps) || v.caps.some((c: unknown) => typeof c !== "string")) {
       errs.push(`${vc}: caps must be an array of strings`);
-    } else if (v.caps.some((c: string) => HOST_CAPS.has(c)) && !v.needs_pc_access) {
-      errs.push(`${vc}: declares host capability (Fs/NetRaw/Process) so needs_pc_access must be true`);
+    } else {
+      const hasHostCap = v.caps.some((c: string) => HOST_CAPS.has(c));
+      if (hasHostCap && !v.needs_pc_access) {
+        errs.push(`${vc}: declares host capability (Fs/NetRaw/Process) so needs_pc_access must be true`);
+      }
+      if ((hasHostCap || v.needs_pc_access === true) && !v.yanked && !obj.needs_pc_access) {
+        errs.push(`${vc}: requests PC access so top-level needs_pc_access must be true`);
+      }
     }
     let versionSdkHash = "";
     if (v.sdk_schema_hash !== undefined) {
@@ -1103,6 +1936,10 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     autoMerge = false;
     reason = `requests PC access in ${file}`;
   }
+  if (prev.side !== cur.side) {
+    autoMerge = false;
+    reason = `side changed in ${file} (${String(prev.side)} -> ${String(cur.side)})`;
+  }
 
   const prevVers = new Map<string, any>((prev.versions ?? []).map((v: any) => [v.version, v]));
   const curVers = new Map<string, any>((cur.versions ?? []).map((v: any) => [v.version, v]));
@@ -1137,9 +1974,10 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
       autoMerge = false;
       reason = `new version ${file}@${ver} requests PC access`;
     }
-    if (prevCaps.size > 0 && (cv.caps ?? []).some((c: string) => !prevCaps.has(c))) {
+    const addedCaps = [...new Set<string>((cv.caps ?? []).filter((c: string) => !prevCaps.has(c)))];
+    if (addedCaps.length > 0) {
       autoMerge = false;
-      reason = `new version ${file}@${ver} adds new capabilities`;
+      reason = `new version ${file}@${ver} adds new capabilities (${addedCaps.join(", ")})`;
     }
     if (versionHasClotOrSchema(cv)) {
       autoMerge = false;
@@ -1203,14 +2041,85 @@ function validateRuntime(obj: any, errs: string[]): void {
   }
 }
 
-async function fetchTrustedClot(startUrl: string, ctx: string, errs: string[]): Promise<Response | null> {
+export interface FetchRetryOptions {
+  fetchFn?: typeof fetch;
+  sleepFn?: (ms: number) => Promise<void>;
+  retryDelaysMs?: readonly number[];
+  maxRetryAfterMs?: number;
+}
+
+export interface LayerVerifyOptions extends ClotScanOptions {
+  expectedSide?: string;
+  expectedMc?: string;
+  expectedCaps?: readonly string[];
+  expectedNeedsPcAccess?: boolean;
+  fetchOptions?: FetchRetryOptions;
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function parseRetryAfterMs(
+  header: string | null,
+  fallbackMs: number,
+  maxMs: number = MAX_RETRY_AFTER_MS
+): number {
+  if (!header) return fallbackMs;
+  const trimmed = header.trim();
+  if (!trimmed) return fallbackMs;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const secs = Number(trimmed);
+    if (Number.isFinite(secs)) return Math.min(Math.max(0, Math.ceil(secs * 1000)), maxMs);
+  }
+  const dateMs = Date.parse(trimmed);
+  if (Number.isFinite(dateMs)) {
+    return Math.min(Math.max(0, dateMs - Date.now()), maxMs);
+  }
+  return fallbackMs;
+}
+
+async function fetchWithRetry(
+  attemptFn: () => Promise<Response | null>,
+  opts: FetchRetryOptions = {}
+): Promise<Response | null> {
+  const delays = opts.retryDelaysMs ?? DEFAULT_FETCH_RETRY_DELAYS_MS;
+  const sleepFn = opts.sleepFn ?? defaultSleep;
+  const maxRetryAfterMs = opts.maxRetryAfterMs ?? MAX_RETRY_AFTER_MS;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    const res = await attemptFn();
+    if (!res) return null;
+    if (!RETRYABLE_HTTP_STATUSES.has(res.status) || attempt === delays.length) {
+      return res;
+    }
+    const waitMs = parseRetryAfterMs(res.headers.get("retry-after"), delays[attempt], maxRetryAfterMs);
+    try {
+      await res.body?.cancel();
+    } catch {
+      // Ignore stream cancellation failures on discarded retry responses.
+    }
+    await sleepFn(waitMs);
+  }
+  return null;
+}
+
+async function fetchTrustedClot(
+  startUrl: string,
+  ctx: string,
+  errs: string[],
+  fetchFn: typeof fetch = fetch
+): Promise<Response | null> {
   if (!isTrustedClotUrl(startUrl)) {
     errs.push(`${ctx}: refusing untrusted clot URL ${startUrl}`);
     return null;
   }
   let current = startUrl;
   for (let hop = 0; hop <= 5; hop++) {
-    const res = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    const res = await fetchFn(current, {
+      redirect: "manual",
+      headers: NO_CACHE_HEADERS,
+      signal: AbortSignal.timeout(60_000),
+    });
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location");
       if (!loc) {
@@ -1222,6 +2131,11 @@ async function fetchTrustedClot(startUrl: string, ctx: string, errs: string[]): 
         errs.push(`${ctx}: refusing clot redirect to untrusted URL ${next}`);
         return null;
       }
+      try {
+        await res.body?.cancel();
+      } catch {
+        // Ignore cancellation failures on redirect responses.
+      }
       current = next;
       continue;
     }
@@ -1231,27 +2145,57 @@ async function fetchTrustedClot(startUrl: string, ctx: string, errs: string[]): 
   return null;
 }
 
-async function fetchAndVerifyLayer(
+export async function fetchAndVerifyLayer(
   layer: any,
   ctx: string,
   errs: string[],
-  clotOpts: ClotScanOptions = {}
+  opts: LayerVerifyOptions = {}
 ): Promise<void> {
+  if (!Array.isArray(layer?.urls) || layer.urls.length === 0 || typeof layer.urls[0] !== "string") {
+    return;
+  }
   const isClot = typeof layer?.kind === "string" && CLOT_LAYER_KINDS.has(layer.kind);
+  const maxBytes = layer?.kind === "code" ? MAX_CODE_BYTES : isClot ? MAX_CLOT_BYTES : MAX_LAYER_BYTES;
   const url = layer.urls[0];
-  let res: Response | null;
+  const fetchOpts = opts.fetchOptions ?? {};
+  const fetchFn = fetchOpts.fetchFn ?? fetch;
+
   if (isClot) {
     if (layer.size > MAX_CLOT_BYTES) {
       errs.push(`${ctx}: clot layer exceeds MAX_CLOT_BYTES (${layer.size} > ${MAX_CLOT_BYTES})`);
       return;
     }
-    res = await fetchTrustedClot(url, ctx, errs);
-    if (!res) return;
   } else {
-    res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(60_000) });
+    if (!isAllowedDownloadUrl(url)) {
+      errs.push(`${ctx}: refusing disallowed download URL ${url}`);
+      return;
+    }
+    if (!Number.isSafeInteger(layer.size) || layer.size <= 0 || layer.size > maxBytes) {
+      return;
+    }
   }
+
+  let res: Response | null;
+  try {
+    res = await fetchWithRetry(
+      () =>
+        isClot
+          ? fetchTrustedClot(url, ctx, errs, fetchFn)
+          : fetchFn(url, {
+              redirect: "follow",
+              headers: NO_CACHE_HEADERS,
+              signal: AbortSignal.timeout(60_000),
+            }),
+      fetchOpts
+    );
+  } catch (e: any) {
+    errs.push(`${ctx}: failed to fetch ${url} (${e?.message ?? String(e)})`);
+    return;
+  }
+  if (!res) return;
   if (!res.ok) {
-    errs.push(`${ctx}: failed to fetch ${url} (HTTP ${res.status})`);
+    const hint = res.status === 404 ? ` ${FRESH_RELEASE_404_HINT}` : "";
+    errs.push(`${ctx}: failed to fetch ${url} (HTTP ${res.status})${hint}`);
     return;
   }
   const finalUrl = new URL(res.url || url);
@@ -1259,9 +2203,18 @@ async function fetchAndVerifyLayer(
     errs.push(`${ctx}: redirect downgraded from HTTPS to ${finalUrl.protocol}`);
     return;
   }
+  const contentLen = Number(res.headers.get("content-length") ?? "");
+  if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+    errs.push(`${ctx}: downloaded layer exceeds size cap (${contentLen} > ${maxBytes})`);
+    return;
+  }
   const bytes = new Uint8Array(await res.arrayBuffer());
-  if (isClot && bytes.length > MAX_CLOT_BYTES) {
-    errs.push(`${ctx}: downloaded clot exceeds MAX_CLOT_BYTES (${bytes.length} > ${MAX_CLOT_BYTES})`);
+  if (bytes.length > maxBytes) {
+    errs.push(
+      isClot
+        ? `${ctx}: downloaded clot exceeds MAX_CLOT_BYTES (${bytes.length} > ${MAX_CLOT_BYTES})`
+        : `${ctx}: downloaded layer exceeds size cap (${bytes.length} > ${maxBytes})`
+    );
     return;
   }
   if (bytes.length !== layer.size) {
@@ -1274,11 +2227,23 @@ async function fetchAndVerifyLayer(
     return;
   }
   if (isClot) {
-    const clotErrs = scanClotBinary(bytes, clotOpts);
+    const clotErrs = scanClotBinary(bytes, opts);
     for (const ce of clotErrs) errs.push(`${ctx}: ${ce}`);
     return;
   }
-  const zipErrs = scanZipSafety(bytes, layer.kind === "code");
+  if (layer.kind === "code") {
+    const codeErrs = verifyCodeArchive(bytes, {
+      id: opts.expectedModId,
+      version: opts.expectedVersion,
+      side: opts.expectedSide,
+      mc: opts.expectedMc,
+      caps: opts.expectedCaps,
+      needsPcAccess: opts.expectedNeedsPcAccess,
+    });
+    for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
+    return;
+  }
+  const zipErrs = scanZipSafety(bytes, false);
   for (const ze of zipErrs) errs.push(`${ctx}: ${ze}`);
 }
 
@@ -1771,6 +2736,10 @@ async function main(): Promise<void> {
               await fetchAndVerifyLayer(l, `${file}@${v.version}`, errs, {
                 expectedModId: cur.id,
                 expectedVersion: v.version,
+                expectedSide: typeof cur.side === "string" ? cur.side : undefined,
+                expectedMc: typeof v?.mc === "string" ? v.mc : undefined,
+                expectedCaps: Array.isArray(v?.caps) ? v.caps.filter((c: unknown): c is string => typeof c === "string") : undefined,
+                expectedNeedsPcAccess: Boolean(v?.needs_pc_access && cur.needs_pc_access),
                 expectedSdkSchemaHash: l?.sdk_schema_hash ?? v?.sdk_schema_hash,
                 expectedBmodAbi: typeof l?.bmod_abi === "number" ? l.bmod_abi : undefined,
               });
@@ -1795,6 +2764,12 @@ async function main(): Promise<void> {
             await fetchAndVerifyLayer(item.layer, item.ctx, errs, {
               expectedModId: cur.id,
               expectedVersion: item.version.version,
+              expectedSide: typeof cur.side === "string" ? cur.side : undefined,
+              expectedMc: typeof item.version?.mc === "string" ? item.version.mc : undefined,
+              expectedCaps: Array.isArray(item.version?.caps)
+                ? item.version.caps.filter((c: unknown): c is string => typeof c === "string")
+                : undefined,
+              expectedNeedsPcAccess: Boolean(item.version?.needs_pc_access && cur.needs_pc_access),
               expectedSdkSchemaHash: item.layer?.sdk_schema_hash ?? item.version?.sdk_schema_hash,
               expectedBmodAbi: typeof item.layer?.bmod_abi === "number" ? item.layer.bmod_abi : undefined,
             });

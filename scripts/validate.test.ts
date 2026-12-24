@@ -1,0 +1,633 @@
+import { describe, expect, test } from "bun:test";
+import { deflateRawSync } from "node:zlib";
+import {
+  blake3Hex,
+  checkPackageBloodPolicy,
+  DEFAULT_FETCH_RETRY_DELAYS_MS,
+  evaluateModDiff,
+  fetchAndVerifyLayer,
+  FRESH_RELEASE_404_HINT,
+  MAX_MANIFEST_BYTES,
+  parseMarrowManifest,
+  parseRetryAfterMs,
+  scanZipSafety,
+  validateMod,
+  verifyCodeArchive,
+} from "./validate.ts";
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+interface ZipSpec {
+  name: string;
+  data: string | Uint8Array;
+  deflate?: boolean;
+  unixMode?: number; // e.g. 0o120777 for symlink, 0o100644 for regular file
+  overrideUncompSize?: number;
+  overrideCrc?: number;
+  lfhName?: string;
+}
+
+function makeZip(specs: ZipSpec[]): Uint8Array {
+  const enc = new TextEncoder();
+  const localParts: Uint8Array[] = [];
+  const cdParts: Uint8Array[] = [];
+  let offset = 0;
+
+  for (const s of specs) {
+    const raw = typeof s.data === "string" ? enc.encode(s.data) : s.data;
+    const method = s.deflate ? 8 : 0;
+    const payload = s.deflate ? new Uint8Array(deflateRawSync(raw)) : raw;
+    const crc = s.overrideCrc ?? crc32(raw);
+    const uncompSize = s.overrideUncompSize ?? raw.length;
+    const compSize = payload.length;
+    const cdName = enc.encode(s.name);
+    const lfhName = enc.encode(s.lfhName ?? s.name);
+
+    const lfh = new Uint8Array(30 + lfhName.length);
+    const ldv = new DataView(lfh.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true);
+    ldv.setUint16(6, 0, true);
+    ldv.setUint16(8, method, true);
+    ldv.setUint32(14, crc, true);
+    ldv.setUint32(18, compSize, true);
+    ldv.setUint32(22, uncompSize, true);
+    ldv.setUint16(26, lfhName.length, true);
+    ldv.setUint16(28, 0, true);
+    lfh.set(lfhName, 30);
+
+    const cd = new Uint8Array(46 + cdName.length);
+    const cdv = new DataView(cd.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, (3 << 8) | 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0, true);
+    cdv.setUint16(10, method, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, compSize, true);
+    cdv.setUint32(24, uncompSize, true);
+    cdv.setUint16(28, cdName.length, true);
+    cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true);
+    const mode = s.unixMode ?? (s.name.endsWith("/") ? 0o040755 : 0o100644);
+    cdv.setUint32(38, (mode << 16) >>> 0, true);
+    cdv.setUint32(42, offset, true);
+    cd.set(cdName, 46);
+
+    localParts.push(lfh, payload);
+    cdParts.push(cd);
+    offset += lfh.length + payload.length;
+  }
+
+  const cdSize = cdParts.reduce((sum, p) => sum + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, specs.length, true);
+  edv.setUint16(10, specs.length, true);
+  edv.setUint32(12, cdSize, true);
+  edv.setUint32(16, offset, true);
+
+  const out = new Uint8Array(offset + cdSize + 22);
+  let pos = 0;
+  for (const p of [...localParts, ...cdParts, eocd]) {
+    out.set(p, pos);
+    pos += p.length;
+  }
+  return out;
+}
+
+const VALID_MANIFEST = `// Voice chat mod
+Mod {
+    id: "earshot"
+    name: "Earshot \\"Voice\\""
+    version: "0.0.1"
+    side: .Both
+    sdk: "^0.3.6"
+    mc: ["26.4.1", "26.4.2",]
+    caps: [.Hud, .Input, .Net, .WorldRead, .Save, .Audio, .Mic, .Render,] // trailing comma
+    hooks: [.Init, .ClientTick, .ServerTick, .Hud2d]
+    deps: ["echo", Dep { id: "helper", req: "^0.1.0" }]
+    license: "MIT"
+    authors: ["G9Pedro"]
+    repo: "https://github.com/G9Pedro/earshot"
+    keeps_state: false
+}
+`;
+
+const VALID_PKG = `Package {
+    name: "earshot"
+    // allow_ffi: true and ffi: Ffi {} in comments are ignored
+    caps: []
+    test_caps: [.Fs, .Env]
+    unloaded: ["marrow.blood"]
+    deps: [
+        Dep { name: "marrow", allow_ffi: false, caps: [] },
+    ]
+}
+`;
+
+const VALID_EXPECTED = {
+  id: "earshot",
+  version: "0.0.1",
+  side: "both",
+  mc: "26.4.1",
+  caps: ["Hud", "Input", "Net", "WorldRead", "Save", "Audio", "Mic", "Render"],
+  needsPcAccess: false,
+};
+
+function makeMod(versions: any[], overrides: Record<string, unknown> = {}) {
+  return {
+    schema: 1,
+    id: "demo",
+    name: "Demo",
+    summary: "A small demo mod for validator tests.",
+    category: "utility",
+    owners: ["alice"],
+    author: "Alice",
+    official: false,
+    license: "MIT",
+    side: "both",
+    repo: "https://github.com/alice/demo",
+    cover: null,
+    needs_pc_access: false,
+    versions,
+    ...overrides,
+  };
+}
+
+function makeVer(overrides: Record<string, unknown> = {}) {
+  return {
+    version: "0.0.1",
+    mc: "26.4.1",
+    released: "2026-12-24",
+    caps: [],
+    needs_pc_access: false,
+    layers: [
+      {
+        kind: "code",
+        blake3: "a".repeat(64),
+        size: 128,
+        urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-0.0.1.marrow"],
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe("parseMarrowManifest (#40)", () => {
+  test("parses comments, escapes, trailing commas, BOM, CRLF, and deduped sorted caps", () => {
+    const res = parseMarrowManifest("\uFEFF" + VALID_MANIFEST.replace(/\n/g, "\r\n"));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.manifest).toEqual({
+      kind: "Mod",
+      id: "earshot",
+      name: 'Earshot "Voice"',
+      version: "0.0.1",
+      side: "both",
+      mc: ["26.4.1", "26.4.2"],
+      caps: ["Audio", "Hud", "Input", "Mic", "Net", "Render", "Save", "WorldRead"],
+      allowCaps: [],
+    });
+  });
+
+  test("parses Library and Kit headings and .Client/.Server sides", () => {
+    const r1 = parseMarrowManifest('Library { id: "echo", version: "0.0.1", side: .Client, mc: ["26.4.1"], caps: [] }');
+    expect(r1.ok).toBe(true);
+    if (r1.ok) {
+      expect(r1.manifest.kind).toBe("Library");
+      expect(r1.manifest.side).toBe("client");
+    }
+    const r2 = parseMarrowManifest('Mod { id: "srv", version: "0.1.0", side: .Server, caps: [.Files, .Files] }');
+    expect(r2.ok).toBe(true);
+    if (r2.ok) {
+      expect(r2.manifest.side).toBe("server");
+      expect(r2.manifest.caps).toEqual(["Files"]);
+    }
+  });
+
+  test("fails closed on malformed manifests, missing required fields, and unknown caps", () => {
+    const bad = [
+      "",
+      "not a manifest",
+      'Mod { version: "0.0.1" }', // missing id
+      'Mod { id: "a" }', // missing version
+      'Mod { id: "", version: "0.0.1" }',
+      'Mod { id: "a", id: "b", version: "0.0.1" }', // duplicate field
+      'Mod { id: "a", version: "0.0.1", side: .Weird }',
+      'Mod { id: "a", version: "0.0.1", caps: [.NotACap] }',
+      'Mod { id: "a", version: "0.0.1", caps: [Mic] }', // missing leading dot
+      'Mod { id: "a", version: "0.0.1", extra: "nope" }', // unknown field
+      'Mod { id: "a", version: "0.0.1" } trailing',
+      'Mod { id: "a", version: "0.0.1"', // unterminated
+      'Mod { id: "a\\q", version: "0.0.1" }', // bad escape
+      'Mod { id: "a\nb", version: "0.0.1" }', // raw newline in string
+      'Library { id: "a", version: "0.0.1", kind: .Mod }', // mismatched kind
+    ];
+    for (const src of bad) {
+      expect(parseMarrowManifest(src).ok).toBe(false);
+    }
+  });
+});
+
+describe("checkPackageBloodPolicy (#40)", () => {
+  test("accepts caps: [], test_caps, allow_ffi: false, and comments/strings mentioning ffi", () => {
+    expect(checkPackageBloodPolicy(VALID_PKG)).toBeNull();
+    expect(
+      checkPackageBloodPolicy('Package { name: "allow_ffi: true ffi: Ffi {}" caps: [] }')
+    ).toBeNull();
+  });
+
+  test("rejects allow_ffi: true, ffi:, non-empty caps, dep caps, missing root caps, and malformed files", () => {
+    const cases: Array<[string, string]> = [
+      ['Package { name: "a" caps: [] deps: [Dep { name: "sys", allow_ffi: true, caps: [] }] }', "allow_ffi"],
+      ['Package { name: "a" caps: [] deps: [Dep { name: "sys", allow_ffi: // c\n true, caps: [] }] }', "allow_ffi"],
+      ['Package { name: "a" caps: [] ffi: Ffi { symbols: [] } }', "ffi"],
+      ['Package { name: "a" caps: [.Fs] }', "caps: []"],
+      ['Package { name: "a" caps: [] deps: [Dep { name: "b", caps: [.Net] }] }', "caps: []"],
+      ['Package { name: "a" }', "caps: []"],
+      ['Package { name: "a" deps: [Dep { name: "b", caps: [] }] }', "caps: []"],
+      ['Package { name: "unterminated\n caps: [] }', "unterminated"],
+      ['Package { name: "a" caps: []', "unbalanced"],
+    ];
+    for (const [src, needle] of cases) {
+      const err = checkPackageBloodPolicy(src);
+      expect(err).not.toBeNull();
+      expect(err!).toContain(needle);
+    }
+  });
+});
+
+describe("verifyCodeArchive (#40)", () => {
+  test("accepts matching stored and deflated .marrow archives including nested package.blood", () => {
+    for (const deflate of [false, true]) {
+      const zip = makeZip([
+        { name: "marrow.blood", data: VALID_MANIFEST, deflate },
+        { name: "package.blood", data: VALID_PKG, deflate },
+        { name: "murmur/package.blood", data: 'Package { name: "murmur" caps: [] }\n', deflate },
+        { name: "lib.blood", data: "namespace earshot\n", deflate },
+      ]);
+      expect(verifyCodeArchive(zip, VALID_EXPECTED)).toEqual([]);
+    }
+  });
+
+  test("reports mismatched id, version, side, mc, and caps (missing and extra)", () => {
+    const zip = makeZip([{ name: "marrow.blood", data: VALID_MANIFEST, deflate: true }]);
+
+    expect(verifyCodeArchive(zip, { ...VALID_EXPECTED, id: "other" }).join("\n")).toContain("id mismatch");
+    expect(verifyCodeArchive(zip, { ...VALID_EXPECTED, version: "0.0.9" }).join("\n")).toContain("version mismatch");
+    expect(verifyCodeArchive(zip, { ...VALID_EXPECTED, side: "client" }).join("\n")).toContain("side mismatch");
+    expect(verifyCodeArchive(zip, { ...VALID_EXPECTED, mc: "26.1.2" }).join("\n")).toContain("mc mismatch");
+
+    const missingMic = verifyCodeArchive(zip, {
+      ...VALID_EXPECTED,
+      caps: VALID_EXPECTED.caps.filter((c) => c !== "Mic"),
+    }).join("\n");
+    expect(missingMic).toContain("caps mismatch");
+    expect(missingMic).toContain("missing from entry: [Mic]");
+
+    const extraCap = verifyCodeArchive(zip, {
+      ...VALID_EXPECTED,
+      caps: [...VALID_EXPECTED.caps, "WorldWrite"],
+    }).join("\n");
+    expect(extraCap).toContain("caps mismatch");
+    expect(extraCap).toContain("extra in entry: [WorldWrite]");
+
+    // Empty entry caps when archive requests Mic and more
+    const emptyCaps = verifyCodeArchive(zip, { ...VALID_EXPECTED, caps: [] }).join("\n");
+    expect(emptyCaps).toContain("missing from entry:");
+    expect(emptyCaps).toContain("Mic");
+  });
+
+  test("rejects missing mc list, Pack manifests, non-empty allow_caps, and unflagged host caps", () => {
+    const noMc = makeZip([{ name: "marrow.blood", data: 'Mod { id: "a", version: "0.0.1", caps: [] }' }]);
+    expect(verifyCodeArchive(noMc, { id: "a", version: "0.0.1", side: "both", mc: "26.4.1", caps: [] }).join("\n")).toContain("mc");
+
+    const packZip = makeZip([{ name: "marrow.blood", data: 'Pack { id: "a", version: "0.0.1", mc: ["26.4.1"] }' }]);
+    expect(verifyCodeArchive(packZip, { id: "a", version: "0.0.1", mc: "26.4.1" }).join("\n")).toContain("Pack");
+
+    const allowCapsZip = makeZip([
+      { name: "marrow.blood", data: 'Mod { id: "a", version: "0.0.1", mc: ["26.4.1"], allow_caps: [.Fs] }' },
+    ]);
+    expect(verifyCodeArchive(allowCapsZip, { id: "a", version: "0.0.1", mc: "26.4.1", caps: [] }).join("\n")).toContain("allow_caps");
+
+    const hostZip = makeZip([
+      { name: "marrow.blood", data: 'Mod { id: "a", version: "0.0.1", mc: ["26.4.1"], caps: [.Fs] }' },
+    ]);
+    expect(
+      verifyCodeArchive(hostZip, { id: "a", version: "0.0.1", mc: "26.4.1", caps: ["Fs"], needsPcAccess: false }).join("\n")
+    ).toContain("needs_pc_access");
+    expect(
+      verifyCodeArchive(hostZip, { id: "a", version: "0.0.1", mc: "26.4.1", caps: ["Fs"], needsPcAccess: true })
+    ).toEqual([]);
+  });
+
+  test("rejects root and nested package.blood with allow_ffi, ffi, or non-empty caps", () => {
+    const nestedFfi = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "package.blood", data: VALID_PKG },
+      { name: "codec/package.blood", data: 'Package { name: "codec" caps: [] deps: [Dep { name: "sys", allow_ffi: true, caps: [] }] }' },
+    ]);
+    const e1 = verifyCodeArchive(nestedFfi, VALID_EXPECTED).join("\n");
+    expect(e1).toContain("codec/package.blood");
+    expect(e1).toContain("allow_ffi");
+
+    const nestedCaps = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "sub/PACKAGE.BLOOD", data: 'Package { name: "sub" caps: [.Process] }' },
+    ]);
+    const e2 = verifyCodeArchive(nestedCaps, VALID_EXPECTED).join("\n");
+    expect(e2).toContain("sub/PACKAGE.BLOOD");
+    expect(e2).toContain("caps: []");
+  });
+
+  test("rejects malformed, oversized, zip-bomb, duplicate, symlink, traversal, CRC-bad, and shadowed marrow.blood", () => {
+    const malformed = makeZip([{ name: "marrow.blood", data: "Mod { id: " }]);
+    expect(verifyCodeArchive(malformed, VALID_EXPECTED).join("\n")).toContain("invalid marrow.blood");
+
+    const oversized = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST + "// " + "x".repeat(MAX_MANIFEST_BYTES) },
+    ]);
+    expect(verifyCodeArchive(oversized, VALID_EXPECTED).join("\n")).toContain("exceeds maximum size");
+
+    // High-ratio deflate bomb (100 KiB of 'a' compresses to ~100 bytes, > 100x)
+    const ratioBomb = makeZip([{ name: "marrow.blood", data: "a".repeat(100 * 1024), deflate: true }]);
+    expect(verifyCodeArchive(ratioBomb, VALID_EXPECTED).join("\n")).toContain("expansion ratio");
+
+    // Lying-header deflate bomb: declares uncompSize = 10 while actual inflated payload is 64 KiB
+    const lyingBomb = makeZip([
+      { name: "marrow.blood", data: "a".repeat(64 * 1024), deflate: true, overrideUncompSize: 10 },
+    ]);
+    expect(verifyCodeArchive(lyingBomb, VALID_EXPECTED).length).toBeGreaterThan(0);
+
+    // Duplicate marrow.blood (exact and case-variant)
+    const dupExact = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "marrow.blood", data: VALID_MANIFEST },
+    ]);
+    expect(verifyCodeArchive(dupExact, VALID_EXPECTED).join("\n")).toContain("duplicate marrow.blood");
+
+    const dupCase = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "MARROW.BLOOD", data: VALID_MANIFEST },
+    ]);
+    expect(verifyCodeArchive(dupCase, VALID_EXPECTED).join("\n")).toContain("duplicate marrow.blood");
+
+    // Symlink
+    const symlink = makeZip([{ name: "marrow.blood", data: "/etc/passwd", unixMode: 0o120777 }]);
+    expect(verifyCodeArchive(symlink, VALID_EXPECTED).join("\n")).toContain("symlink");
+
+    // Path traversal
+    const traversal = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "../evil.blood", data: "x" },
+    ]);
+    expect(scanZipSafety(traversal, true).join("\n")).toContain("unsafe ZIP path");
+
+    // CRC mismatch
+    const badCrc = makeZip([{ name: "marrow.blood", data: VALID_MANIFEST, overrideCrc: 0xdeadbeef }]);
+    expect(verifyCodeArchive(badCrc, VALID_EXPECTED).join("\n")).toContain("CRC-32 mismatch");
+
+    // LFH filename mismatch (CD/LFH shadowing)
+    const shadowed = makeZip([{ name: "marrow.blood", lfhName: "other0.blood", data: VALID_MANIFEST }]);
+    expect(verifyCodeArchive(shadowed, VALID_EXPECTED).join("\n")).toContain("filename mismatch");
+  });
+});
+
+describe("evaluateModDiff & validateMod (#40)", () => {
+  test("requires manual review when caps grow from [] to non-empty", () => {
+    const prev = makeMod([makeVer({ version: "0.0.1", caps: [] })]);
+    const cur = makeMod([
+      makeVer({ version: "0.0.1", caps: [] }),
+      makeVer({ version: "0.0.2", caps: ["Mic", "Net"] }),
+    ]);
+    const diff = evaluateModDiff(prev, cur, "mods/demo.json", "alice");
+    expect(diff.errors).toEqual([]);
+    expect(diff.autoMerge).toBe(false);
+    expect(diff.reason).toContain("adds new capabilities");
+    expect(diff.reason).toContain("Mic");
+  });
+
+  test("requires manual review when adding a cap to non-empty caps, allows narrowing and unchanged", () => {
+    const prevHud = makeMod([makeVer({ version: "0.0.1", caps: ["Hud"] })]);
+    const curHudMic = makeMod([
+      makeVer({ version: "0.0.1", caps: ["Hud"] }),
+      makeVer({ version: "0.0.2", caps: ["Hud", "Mic"] }),
+    ]);
+    expect(evaluateModDiff(prevHud, curHudMic, "mods/demo.json", "alice").autoMerge).toBe(false);
+
+    const prevBoth = makeMod([makeVer({ version: "0.0.1", caps: ["Hud", "Mic"] })]);
+    const curNarrow = makeMod([
+      makeVer({ version: "0.0.1", caps: ["Hud", "Mic"] }),
+      makeVer({ version: "0.0.2", caps: ["Hud"] }),
+    ]);
+    expect(evaluateModDiff(prevBoth, curNarrow, "mods/demo.json", "alice").autoMerge).toBe(true);
+
+    const prevEmpty = makeMod([makeVer({ version: "0.0.1", caps: [] })]);
+    const curEmpty = makeMod([
+      makeVer({ version: "0.0.1", caps: [] }),
+      makeVer({ version: "0.0.2", caps: [] }),
+    ]);
+    expect(evaluateModDiff(prevEmpty, curEmpty, "mods/demo.json", "alice").autoMerge).toBe(true);
+  });
+
+  test("requires manual review on needs_pc_access false -> true and side changes", () => {
+    const prev = makeMod([makeVer({ version: "0.0.1", caps: ["Hud"] })], { side: "client", needs_pc_access: false });
+    const curPc = makeMod([makeVer({ version: "0.0.1", caps: ["Hud"] })], { side: "client", needs_pc_access: true });
+    expect(evaluateModDiff(prev, curPc, "mods/demo.json", "alice").autoMerge).toBe(false);
+
+    const curSide = makeMod([makeVer({ version: "0.0.1", caps: ["Hud"] })], { side: "both", needs_pc_access: false });
+    const sideDiff = evaluateModDiff(prev, curSide, "mods/demo.json", "alice");
+    expect(sideDiff.autoMerge).toBe(false);
+    expect(sideDiff.reason).toContain("side changed");
+  });
+
+  test("requires top-level needs_pc_access when a non-yanked version requests PC access", () => {
+    const errs: string[] = [];
+    validateMod(
+      makeMod([makeVer({ caps: ["Fs"], needs_pc_access: true })], { needs_pc_access: false }),
+      "demo",
+      errs
+    );
+    expect(errs.join("\n")).toContain("top-level needs_pc_access must be true");
+  });
+});
+
+describe("fetchAndVerifyLayer retries and manifest check (#40, #43)", () => {
+  const zip = makeZip([
+    { name: "marrow.blood", data: VALID_MANIFEST, deflate: true },
+    { name: "package.blood", data: VALID_PKG, deflate: true },
+  ]);
+  const layer = {
+    kind: "code",
+    blake3: blake3Hex(zip),
+    size: zip.length,
+    urls: ["https://github.com/G9Pedro/earshot/releases/download/v0.0.1/earshot-0.0.1.marrow"],
+  };
+
+  test("retries HTTP 404 with no-cache headers and succeeds on attempt 2", async () => {
+    let calls = 0;
+    const seenHeaders: Array<[string | null, string | null]> = [];
+    const sleeps: number[] = [];
+    const fetchFn = (async (_url: string, init?: RequestInit) => {
+      calls++;
+      const h = new Headers(init?.headers);
+      seenHeaders.push([h.get("cache-control"), h.get("pragma")]);
+      if (calls === 1) return new Response("not found", { status: 404 });
+      return new Response(zip, { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const errs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", errs, {
+      expectedModId: VALID_EXPECTED.id,
+      expectedVersion: VALID_EXPECTED.version,
+      expectedSide: VALID_EXPECTED.side,
+      expectedMc: VALID_EXPECTED.mc,
+      expectedCaps: VALID_EXPECTED.caps,
+      expectedNeedsPcAccess: false,
+      fetchOptions: {
+        fetchFn,
+        retryDelaysMs: [10, 20, 30],
+        sleepFn: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    });
+    expect(errs).toEqual([]);
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([10]);
+    expect(seenHeaders).toEqual([
+      ["no-cache", "no-cache"],
+      ["no-cache", "no-cache"],
+    ]);
+  });
+
+  test("exhausted 404 runs 4 attempts and includes the fresh-release hint", async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchFn = (async () => {
+      calls++;
+      return new Response("not found", { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const errs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", errs, {
+      fetchOptions: {
+        fetchFn,
+        sleepFn: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    });
+    expect(calls).toBe(DEFAULT_FETCH_RETRY_DELAYS_MS.length + 1);
+    expect(sleeps).toEqual([...DEFAULT_FETCH_RETRY_DELAYS_MS]);
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("HTTP 404");
+    expect(errs[0]).toContain(FRESH_RELEASE_404_HINT);
+  });
+
+  test("retries 429/502/503/504 with capped Retry-After and does not retry 403", async () => {
+    const statuses = [429, 502, 503, 200];
+    let idx = 0;
+    const sleeps: number[] = [];
+    const fetchFn = (async () => {
+      const st = statuses[idx++];
+      if (st === 429) return new Response("slow down", { status: 429, headers: { "Retry-After": "120" } });
+      if (st === 200) return new Response(zip, { status: 200 });
+      return new Response("err", { status: st });
+    }) as unknown as typeof fetch;
+
+    const errs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", errs, {
+      expectedModId: VALID_EXPECTED.id,
+      expectedVersion: VALID_EXPECTED.version,
+      expectedSide: VALID_EXPECTED.side,
+      expectedMc: VALID_EXPECTED.mc,
+      expectedCaps: VALID_EXPECTED.caps,
+      expectedNeedsPcAccess: false,
+      fetchOptions: {
+        fetchFn,
+        retryDelaysMs: [100, 200, 300],
+        maxRetryAfterMs: 500,
+        sleepFn: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    });
+    expect(errs).toEqual([]);
+    expect(sleeps).toEqual([500, 200, 300]);
+    expect(parseRetryAfterMs("3", 1000, 15_000)).toBe(3000);
+    expect(parseRetryAfterMs("bogus", 1000, 15_000)).toBe(1000);
+
+    let calls403 = 0;
+    const errs403: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", errs403, {
+      fetchOptions: {
+        fetchFn: (async () => {
+          calls403++;
+          return new Response("forbidden", { status: 403 });
+        }) as unknown as typeof fetch,
+        sleepFn: async () => {},
+      },
+    });
+    expect(calls403).toBe(1);
+    expect(errs403[0]).toContain("HTTP 403");
+    expect(errs403[0]).not.toContain(FRESH_RELEASE_404_HINT);
+  });
+
+  test("rejects fetched code archive when entry omits Mic or lies about side/version", async () => {
+    const errs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.9", errs, {
+      expectedModId: "earshot",
+      expectedVersion: "0.0.9",
+      expectedSide: "client",
+      expectedMc: "26.4.1",
+      expectedCaps: [],
+      expectedNeedsPcAccess: false,
+      fetchOptions: {
+        fetchFn: (async () => new Response(zip, { status: 200 })) as unknown as typeof fetch,
+        sleepFn: async () => {},
+      },
+    });
+    const joined = errs.join("\n");
+    expect(joined).toContain("version mismatch");
+    expect(joined).toContain("side mismatch");
+    expect(joined).toContain("caps mismatch");
+    expect(joined).toContain("Mic");
+  });
+
+  test("refuses disallowed download URL without calling fetch", async () => {
+    let called = false;
+    const errs: string[] = [];
+    await fetchAndVerifyLayer(
+      { ...layer, urls: ["http://127.0.0.1/evil.marrow"] },
+      "mods/evil.json@0.0.1",
+      errs,
+      {
+        fetchOptions: {
+          fetchFn: (async () => {
+            called = true;
+            return new Response("", { status: 200 });
+          }) as unknown as typeof fetch,
+        },
+      }
+    );
+    expect(called).toBe(false);
+    expect(errs[0]).toContain("refusing disallowed download URL");
+  });
+});

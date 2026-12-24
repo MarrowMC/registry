@@ -21,6 +21,9 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
+      - name: Run validator unit tests
+        run: bun test
+
       - name: Validate registry entries
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

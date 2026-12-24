@@ -17,7 +17,8 @@ Marrow Core/SDK uses SemVer (patch-only `0.3.x` while early, decoupled from Mine
 ### Review rules
 
 - **New mods and packs:** Reviewed and merged manually so nobody squats a name.
-- **Updates from a listed `owner`:** Auto-merged once CI passes, as long as `owners`/`official` do not change, no existing version is edited, and no new capabilities or PC access are requested.
+- **Updates from a listed `owner`:** Auto-merged once CI passes, as long as `owners`, `official`, and `side` do not change, no existing version is edited, and no new capabilities (including going from `[]` to any capability) or PC access are requested.
+- **Manifest match:** During `--fetch-new`, CI reads `marrow.blood` and every root or nested `package.blood` from each `code` archive in memory (strictly bounded, never executed). The entry's `id`, `version`, `side`, `mc`, and `caps` must match `marrow.blood`, and every `package.blood` must declare `caps: []` with no `ffi` or `allow_ffi: true`.
 - **Source only (author submissions):** Authors only ever submit source-only `code` (required) plus optional `assets`, `lang`, `audio`, and `overrides` archives. Those archives may never contain `.dll`, `.so`, `.dylib`, `.exe`, `.class`, `.jar`, or `.wasm`.
 - **Ready-built `.clot` layers (registry CI only):** Registry CI (`.github/workflows/build-clots.yml`) is the only trusted builder of `clot-*` layers. Any PR that adds, removes, or changes a `clot-*` layer or `sdk_schema_hash` is never auto-merged and requires manual maintainer review.
 - **Immutable versions:** Never delete or edit a published version. Append a new version, or set `"yanked": true`. The one additive exception is appending new `clot-*` layers (and setting `sdk_schema_hash` if previously unset) to an existing mod version without editing or removing any prior layer.
