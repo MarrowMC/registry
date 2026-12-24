@@ -30,6 +30,7 @@ export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
 export const MAX_SDK_SERVICES = 64;
 export const MAX_SDK_OP_COUNT = 255;
 export const MAX_BMOD_ABI = 1024;
+export const MAX_COMPAT_SCHEMA_HASHES = 256;
 export const MAX_CLOT_BYTES = 128 * 1024 * 1024;
 const CLOT_MAGIC = "CLOTIMG1";
 const CLOT_FORMAT_VERSION = 1;
@@ -601,6 +602,18 @@ export function isValidBmodAbi(raw: unknown): raw is number {
   return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= MAX_BMOD_ABI;
 }
 
+export function isValidCompatSchemaHashes(raw: unknown): raw is string[] {
+  if (!Array.isArray(raw) || raw.length > MAX_COMPAT_SCHEMA_HASHES) return false;
+  const seen = new Set<string>();
+  for (const h of raw) {
+    if (typeof h !== "string" || !SDK_SCHEMA_HASH_RE.test(h)) return false;
+    const low = h.toLowerCase();
+    if (low === "0x0000000000000000" || seen.has(low)) return false;
+    seen.add(low);
+  }
+  return true;
+}
+
 export function isAllowedDownloadUrl(raw: unknown): boolean {
   if (typeof raw !== "string") return false;
   try {
@@ -1092,6 +1105,11 @@ function validateRuntimeCompat(entry: any, label: string, errs: string[]): void 
   if (entry.sdk_op_counts !== undefined && !isValidSdkOpCounts(entry.sdk_op_counts)) {
     errs.push(`${label}: sdk_op_counts must be an array of 1..${MAX_SDK_SERVICES} integers in 0..${MAX_SDK_OP_COUNT}`);
   }
+  if (entry.compatible_sdk_schema_hashes !== undefined && !isValidCompatSchemaHashes(entry.compatible_sdk_schema_hashes)) {
+    errs.push(
+      `${label}: compatible_sdk_schema_hashes must be an array of 0..${MAX_COMPAT_SCHEMA_HASHES} unique non-zero 0x-prefixed 16-hex hashes`
+    );
+  }
   const hasBmod = entry.bmod_abi !== undefined;
   const hasMarrow = entry.marrow_abi !== undefined;
   const bmodOk = !hasBmod || isValidBmodAbi(entry.bmod_abi);
@@ -1508,21 +1526,39 @@ function runSelfTest(): void {
     bmod_abi: 4,
     sdk_op_counts: v034Counts,
     releases: [
-      { tag: "v0.3.4", version: "0.3.4", marrow_abi: 4, bmod_abi: 4, sdk_schema_hash: "0xB0DCC11B2FC9317A", sdk_op_counts: v034Counts },
+      {
+        tag: "v0.3.4",
+        version: "0.3.4",
+        marrow_abi: 4,
+        bmod_abi: 4,
+        sdk_schema_hash: "0xB0DCC11B2FC9317A",
+        sdk_op_counts: v034Counts,
+        compatible_sdk_schema_hashes: ["0xADA51886094E9D5D"],
+      },
       { tag: "v0.3.3", version: "0.3.3", marrow_abi: 3, sdk_schema_hash: "0x8609CD4896C848AF" },
     ],
   };
   if (checkRt(goodRt).length !== 0) {
     throw new Error(`expected valid runtime.json with sdk_op_counts/bmod_abi to pass: ${checkRt(goodRt).join("; ")}`);
   }
+  if (checkRt({ ...goodRt, compatible_sdk_schema_hashes: [] }).length !== 0) {
+    throw new Error("expected empty compatible_sdk_schema_hashes (explicit disable) to pass");
+  }
+  const tooManyCompat = Array.from({ length: MAX_COMPAT_SCHEMA_HASHES + 1 }, (_, i) => "0x" + (i + 1).toString(16).padStart(16, "0"));
   for (const badRt of [
     { ...goodRt, sdk_op_counts: [] },
     { ...goodRt, sdk_op_counts: [256] },
     { ...goodRt, bmod_abi: 0 },
     { ...goodRt, marrow_abi: 1025 },
     { ...goodRt, bmod_abi: 3 },
+    { ...goodRt, compatible_sdk_schema_hashes: "0xADA51886094E9D5D" },
+    { ...goodRt, compatible_sdk_schema_hashes: ["0xBAD"] },
+    { ...goodRt, compatible_sdk_schema_hashes: ["0x0000000000000000"] },
+    { ...goodRt, compatible_sdk_schema_hashes: ["0xADA51886094E9D5D", "0xada51886094e9d5d"] },
+    { ...goodRt, compatible_sdk_schema_hashes: tooManyCompat },
     { ...goodRt, releases: [{ tag: "v0.3.4", marrow_abi: 4, bmod_abi: 3 }] },
     { ...goodRt, releases: [{ tag: "v0.3.4", sdk_op_counts: [-1] }] },
+    { ...goodRt, releases: [{ tag: "v0.3.4", compatible_sdk_schema_hashes: [123] }] },
   ]) {
     if (checkRt(badRt).length === 0) {
       throw new Error(`expected invalid runtime.json to be rejected: ${JSON.stringify(badRt)}`);
