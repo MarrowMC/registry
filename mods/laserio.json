@@ -207,6 +207,62 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.3-b0dcc11b2fc9/laserio-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6c9e80f79830e7ed871cf7ac28eda9137b93bcc5d4ee8b508a6a05ab46ac8669",
+          "size": 2621184,
+          "sdk_schema_hash": "0x57A83DF823EDF11F",
+          "sdk_op_counts": [
+            17,
+            12,
+            3,
+            4,
+            4,
+            43,
+            24,
+            24,
+            30,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.5",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.3-57a83df823ed/laserio-0.0.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f55ca334ee1c739ecb9ca127b5937731b88ee0fb0932513c902c45d635b5464f",
+          "size": 2614912,
+          "sdk_schema_hash": "0x57A83DF823EDF11F",
+          "sdk_op_counts": [
+            17,
+            12,
+            3,
+            4,
+            4,
+            43,
+            24,
+            24,
+            30,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.5",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.3-57a83df823ed/laserio-0.0.3-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"

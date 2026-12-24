@@ -75,6 +75,62 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-b0dcc11b2fc9/echo-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9181621abe460cd19d9bb1b672d94f0274372c50d4359c9f5009f11d7207de56",
+          "size": 63488,
+          "sdk_schema_hash": "0x57A83DF823EDF11F",
+          "sdk_op_counts": [
+            17,
+            12,
+            3,
+            4,
+            4,
+            43,
+            24,
+            24,
+            30,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.5",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-57a83df823ed/echo-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "1ef6eded2cad54ecc6ea36f893c563f63d47eb4350b41a5369dcf48979b4ae36",
+          "size": 64832,
+          "sdk_schema_hash": "0x57A83DF823EDF11F",
+          "sdk_op_counts": [
+            17,
+            12,
+            3,
+            4,
+            4,
+            43,
+            24,
+            24,
+            30,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.5",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-57a83df823ed/echo-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
