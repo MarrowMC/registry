@@ -17,7 +17,41 @@ import { execFileSync } from "node:child_process";
 const ALLOWED_HOSTS = new Set(["github.com", "codeberg.org", "gitlab.com"]);
 const ALLOWED_CATEGORIES = new Set(["tech", "visuals", "utility", "library"]);
 const ALLOWED_SIDES = new Set(["both", "client", "server"]);
-const ALLOWED_LAYER_KINDS = new Set(["code", "assets", "lang", "audio", "overrides"]);
+export const SOURCE_LAYER_KINDS = new Set(["code", "assets", "lang", "audio", "overrides"]);
+export const CLOT_LAYER_KINDS = new Set(["clot-windows-x86_64", "clot-linux-x86_64", "clot-macos-arm64"]);
+const ALLOWED_LAYER_KINDS = new Set([...SOURCE_LAYER_KINDS, ...CLOT_LAYER_KINDS]);
+export const TRUSTED_CLOT_URL_PREFIX = "https://github.com/MarrowMC/registry/releases/download/";
+const TRUSTED_CLOT_REDIRECT_HOSTS = new Set([
+  "objects.githubusercontent.com",
+  "release-assets.githubusercontent.com",
+  "github-releases.githubusercontent.com",
+]);
+export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
+export const MAX_CLOT_BYTES = 128 * 1024 * 1024;
+const CLOT_MAGIC = "CLOTIMG1";
+const CLOT_FORMAT_VERSION = 1;
+const CLOT_FLAGS_LE_ALIGN64 = 1;
+const CLOT_HEADER_BYTES = 64;
+const CLOT_DIR_ENTRY_BYTES = 16;
+const CLOT_MIN_SECTIONS = 10;
+const CLOT_MAX_SECTIONS = 16;
+const CLOT_HEADER_AND_DIR_BYTES = 320;
+const CLOT_MOD_ENTRY_BYTES = 32;
+const CLOT_SECT_MOD_TABLE = 0;
+const CLOT_SECT_TOPO_ORDER = 1;
+const CLOT_SECT_HOOK_TABLES = 2;
+const CLOT_SECT_CAP_BITMAP = 3;
+const CLOT_SECT_ASSET_VFS = 4;
+const CLOT_SECT_BIN_TABLES = 5;
+const CLOT_SECT_CLASS_PATCHES = 6;
+const CLOT_SECT_TEX_ATLAS = 7;
+const CLOT_SECT_SHADER_CACHE = 8;
+const CLOT_SECT_DATA_ARENA = 9;
+const CLOT_SECT_CONTENT_DEFS = 10;
+const CLOT_SECT_WORLDGEN_DIMS = 15;
+const FOURCC_MMET = 0x54454d4d;
+const MMET_FORMAT_VERSION = 1;
+const MMET_HEADER_BYTES = 48;
 const ALLOWED_LICENSES = new Set([
   "MIT",
   "Apache-2.0",
@@ -304,13 +338,294 @@ export function scanZipSafety(buf: Uint8Array, requireManifest: boolean): string
 }
 
 // ---------------------------------------------------------------------------
+// .clot binary header, section table, digest, and metadata check (no execution)
+// ---------------------------------------------------------------------------
+export interface ClotScanOptions {
+  expectedModId?: string;
+  expectedVersion?: string;
+  expectedSdkSchemaHash?: string;
+}
+
+function alignUp64(n: number): number {
+  const rem = n % 64;
+  return rem === 0 ? n : n + (64 - rem);
+}
+
+function clotDirEntryLayoutOk(
+  sectIdx: number,
+  off: number,
+  elemCount: number,
+  byteLen: number,
+  headerModCount: number,
+  total: number
+): boolean {
+  if (off % 64 !== 0) return false;
+  if (byteLen === 0) {
+    if (elemCount !== 0 || (off !== 0 && (off < CLOT_HEADER_AND_DIR_BYTES || off > total))) {
+      return false;
+    }
+  } else if (
+    off < CLOT_HEADER_AND_DIR_BYTES ||
+    off > total ||
+    byteLen > total - off ||
+    (elemCount === 0 && !(sectIdx >= CLOT_SECT_CONTENT_DEFS && sectIdx <= CLOT_SECT_WORLDGEN_DIMS))
+  ) {
+    return false;
+  }
+  if (sectIdx === CLOT_SECT_MOD_TABLE) {
+    return elemCount === headerModCount && elemCount * CLOT_MOD_ENTRY_BYTES === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_TOPO_ORDER) {
+    return elemCount * 2 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_HOOK_TABLES) {
+    if (byteLen === 0) return elemCount === 0;
+    const hdrBytes = elemCount * 8;
+    return elemCount >= 20 && elemCount <= 64 && byteLen >= hdrBytes && (byteLen - hdrBytes) % 2 === 0;
+  }
+  if (sectIdx === CLOT_SECT_CAP_BITMAP) {
+    return elemCount === headerModCount && elemCount * 8 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_ASSET_VFS) {
+    return elemCount * 32 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_BIN_TABLES) {
+    return byteLen === 0 || elemCount > 0;
+  }
+  if (sectIdx === CLOT_SECT_CLASS_PATCHES) {
+    return elemCount * 28 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_TEX_ATLAS) {
+    return elemCount * 24 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_SHADER_CACHE) {
+    return elemCount * 28 === byteLen;
+  }
+  if (sectIdx === CLOT_SECT_DATA_ARENA) {
+    return byteLen % 64 === 0 && (byteLen === 0 || elemCount > 0);
+  }
+  return sectIdx >= CLOT_SECT_CONTENT_DEFS && sectIdx <= CLOT_SECT_WORLDGEN_DIMS;
+}
+
+export function scanClotBinary(buf: Uint8Array, opts: ClotScanOptions = {}): string[] {
+  if (buf.length > MAX_CLOT_BYTES) {
+    return [`.clot exceeds maximum size (${buf.length} > ${MAX_CLOT_BYTES})`];
+  }
+  if (buf.length < 8) return [".clot truncated: shorter than 8-byte magic"];
+  for (let i = 0; i < 8; i++) {
+    if (buf[i] !== CLOT_MAGIC.charCodeAt(i)) {
+      return [".clot bad magic (expected CLOTIMG1)"];
+    }
+  }
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (buf.length < 12) return [".clot truncated: missing format version"];
+  const ver = dv.getUint32(8, true);
+  if (ver !== CLOT_FORMAT_VERSION) {
+    return [`.clot unsupported format version ${ver} (expected ${CLOT_FORMAT_VERSION})`];
+  }
+  if (buf.length < CLOT_HEADER_AND_DIR_BYTES) {
+    return [`.clot truncated: ${buf.length} bytes (need at least ${CLOT_HEADER_AND_DIR_BYTES})`];
+  }
+  const flags = dv.getUint32(12, true);
+  if (flags !== CLOT_FLAGS_LE_ALIGN64) {
+    return [`.clot unsupported header flags ${flags} (expected ${CLOT_FLAGS_LE_ALIGN64})`];
+  }
+  const totalBig = dv.getBigUint64(16, true);
+  if (totalBig < BigInt(CLOT_HEADER_AND_DIR_BYTES) || (totalBig & 63n) !== 0n) {
+    return [`.clot invalid total_bytes ${totalBig.toString()} (must be >= 320 and 64-byte aligned)`];
+  }
+  if (totalBig > BigInt(buf.length)) {
+    return [`.clot truncated: header declares ${totalBig.toString()} bytes, got ${buf.length}`];
+  }
+  if (totalBig !== BigInt(buf.length)) {
+    return [`.clot trailing bytes: header declares ${totalBig.toString()} bytes, got ${buf.length}`];
+  }
+  const total = Number(totalBig);
+  const modCount = dv.getUint32(24, true);
+  const sectCount = dv.getUint32(28, true);
+  if (sectCount < CLOT_MIN_SECTIONS || sectCount > CLOT_MAX_SECTIONS) {
+    return [`.clot section_count ${sectCount} out of range (${CLOT_MIN_SECTIONS}..${CLOT_MAX_SECTIONS})`];
+  }
+
+  const starts = new Array<number>(CLOT_MAX_SECTIONS).fill(0);
+  const ends = new Array<number>(CLOT_MAX_SECTIONS).fill(0);
+  const offs = new Array<number>(CLOT_MAX_SECTIONS).fill(0);
+  const lens = new Array<number>(CLOT_MAX_SECTIONS).fill(0);
+
+  for (let i = 0; i < CLOT_MAX_SECTIONS; i++) {
+    const base = CLOT_HEADER_BYTES + i * CLOT_DIR_ENTRY_BYTES;
+    const offG = dv.getUint32(base, true);
+    const elemCount = dv.getUint32(base + 4, true);
+    const byteLenBig = dv.getBigUint64(base + 8, true);
+    if (i >= sectCount) {
+      if (offG !== 0 || elemCount !== 0 || byteLenBig !== 0n) {
+        return [`.clot reserved section slot ${i} must be zeroed`];
+      }
+      continue;
+    }
+    if (byteLenBig > BigInt(total)) {
+      return [`.clot section ${i} length exceeds total_bytes`];
+    }
+    const off = offG * 64;
+    const byteLen = Number(byteLenBig);
+    if (!clotDirEntryLayoutOk(i, off, elemCount, byteLen, modCount, total)) {
+      return [`.clot section ${i} has invalid offset, stride, or bounds`];
+    }
+    offs[i] = off;
+    lens[i] = byteLen;
+    if (byteLen > 0) {
+      const paddedEnd = alignUp64(off + byteLen);
+      if (paddedEnd > total) {
+        return [`.clot section ${i} padded end exceeds total_bytes`];
+      }
+      for (let j = 0; j < i; j++) {
+        if (ends[j] > 0 && off < ends[j] && starts[j] < paddedEnd) {
+          return [`.clot section ${i} overlaps section ${j}`];
+        }
+      }
+      starts[i] = off;
+      ends[i] = paddedEnd;
+    }
+  }
+
+  // Verify embedded BLAKE3-256 digest over header[0..32] + image[64..total].
+  let wantDigest = "";
+  for (let i = 32; i < 64; i++) wantDigest += buf[i].toString(16).padStart(2, "0");
+  const digestInput = new Uint8Array(total - 32);
+  digestInput.set(buf.subarray(0, 32), 0);
+  digestInput.set(buf.subarray(64, total), 32);
+  const gotDigest = blake3Hex(digestInput);
+  if (gotDigest !== wantDigest) {
+    return [`.clot embedded header digest mismatch (expected ${wantDigest}, got ${gotDigest})`];
+  }
+
+  const errs: string[] = [];
+  if (modCount === 0) {
+    errs.push(".clot contains zero mods in SECT_MOD_TABLE");
+    return errs;
+  }
+
+  // Inspect SECT_MOD_TABLE records against SECT_DATA_ARENA (strict UTF-8, no execution).
+  const modOff = offs[CLOT_SECT_MOD_TABLE];
+  const arenaOff = offs[CLOT_SECT_DATA_ARENA];
+  const arenaLen = lens[CLOT_SECT_DATA_ARENA];
+  const dec = new TextDecoder("utf-8", { fatal: true });
+  let matchedMod = false;
+  let matchedVer: string | null = null;
+  for (let i = 0; i < modCount; i++) {
+    const rec = modOff + i * CLOT_MOD_ENTRY_BYTES;
+    const idOff = dv.getUint32(rec, true);
+    const idLen = dv.getUint16(rec + 4, true);
+    const verOff = dv.getUint32(rec + 8, true);
+    const verLen = dv.getUint32(rec + 12, true);
+    if (idOff > arenaLen || idLen > arenaLen - idOff) {
+      errs.push(`.clot mod record ${i} id slice out of SECT_DATA_ARENA bounds`);
+      continue;
+    }
+    if (verOff > arenaLen || verLen > arenaLen - verOff) {
+      errs.push(`.clot mod record ${i} version slice out of SECT_DATA_ARENA bounds`);
+      continue;
+    }
+    let id = "";
+    let mver = "";
+    try {
+      id = dec.decode(buf.subarray(arenaOff + idOff, arenaOff + idOff + idLen));
+      mver = dec.decode(buf.subarray(arenaOff + verOff, arenaOff + verOff + verLen));
+    } catch {
+      errs.push(`.clot mod record ${i} has non-UTF-8 id or version`);
+      continue;
+    }
+    if (opts.expectedModId && id === opts.expectedModId) {
+      matchedMod = true;
+      matchedVer = mver;
+    }
+  }
+  if (opts.expectedModId && !matchedMod) {
+    errs.push(`.clot SECT_MOD_TABLE does not contain expected mod id '${opts.expectedModId}'`);
+  } else if (opts.expectedModId && opts.expectedVersion && matchedVer !== opts.expectedVersion) {
+    errs.push(`.clot mod '${opts.expectedModId}' version mismatch (expected '${opts.expectedVersion}', got '${matchedVer}')`);
+  }
+
+  // If SECT_BIN_TABLES carries an MMET metadata subtable, verify its format and sdk_schema_hash.
+  const binOff = offs[CLOT_SECT_BIN_TABLES];
+  const binLen = lens[CLOT_SECT_BIN_TABLES];
+  if (binLen >= 16) {
+    const subCount = dv.getUint32(binOff, true);
+    if (subCount > 0 && subCount <= 1024 && subCount * 16 <= binLen - 16) {
+      for (let i = 0; i < subCount; i++) {
+        const e = binOff + 16 + i * 16;
+        if (dv.getUint32(e, true) !== FOURCC_MMET) continue;
+        const sOff = dv.getUint32(e + 4, true);
+        const sLen = dv.getUint32(e + 8, true);
+        if (sOff > binLen || sLen > binLen - sOff || sLen < MMET_HEADER_BYTES) {
+          errs.push(".clot MMET subtable is truncated or out of bounds");
+          break;
+        }
+        const mBase = binOff + sOff;
+        if (dv.getUint32(mBase, true) !== FOURCC_MMET || dv.getUint32(mBase + 4, true) !== MMET_FORMAT_VERSION) {
+          errs.push(".clot MMET subtable has invalid magic or format version");
+          break;
+        }
+        const mmetHash = "0x" + dv.getBigUint64(mBase + 24, true).toString(16).padStart(16, "0");
+        if (opts.expectedSdkSchemaHash && mmetHash.toLowerCase() !== opts.expectedSdkSchemaHash.toLowerCase()) {
+          errs.push(`.clot MMET sdk_schema_hash mismatch (expected ${opts.expectedSdkSchemaHash}, got ${mmetHash})`);
+        }
+        break;
+      }
+    }
+  }
+  return errs;
+}
+
+// ---------------------------------------------------------------------------
 // Schema & policy checks
 // ---------------------------------------------------------------------------
-function isAllowedDownloadUrl(raw: unknown): boolean {
+export function isAllowedDownloadUrl(raw: unknown): boolean {
   if (typeof raw !== "string") return false;
   try {
     const u = new URL(raw);
     return u.protocol === "https:" && !u.username && !u.password && ALLOWED_HOSTS.has(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+export function isTrustedClotUrl(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  if (!raw.startsWith(TRUSTED_CLOT_URL_PREFIX)) return false;
+  if (raw.includes("?") || raw.includes("#") || raw.includes("\\") || raw.includes("..") || raw.includes("%")) {
+    return false;
+  }
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c <= 0x20 || c === 0x7f) return false;
+  }
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.hostname !== "github.com" || u.port || u.username || u.password) return false;
+    if (u.search || u.hash || u.href !== raw) return false;
+  } catch {
+    return false;
+  }
+  const rest = raw.slice(TRUSTED_CLOT_URL_PREFIX.length);
+  const parts = rest.split("/");
+  if (parts.length !== 2) return false;
+  const [tag, file] = parts;
+  if (!tag || !file || tag === "." || file === ".") return false;
+  return file.endsWith(".clot");
+}
+
+function isTrustedClotRedirectUrl(raw: string): boolean {
+  if (isTrustedClotUrl(raw)) return true;
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === "https:" &&
+      !u.port &&
+      !u.username &&
+      !u.password &&
+      TRUSTED_CLOT_REDIRECT_HOSTS.has(u.hostname.toLowerCase())
+    );
   } catch {
     return false;
   }
@@ -338,7 +653,7 @@ function validateOwners(owners: unknown, ctx: string, errs: string[]): void {
   }
 }
 
-function validateMod(obj: any, fileId: string, errs: string[]): void {
+export function validateMod(obj: any, fileId: string, errs: string[]): void {
   const ctx = `mods/${fileId}.json`;
   if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
   if (obj.schema !== 1) errs.push(`${ctx}: schema must be 1`);
@@ -377,23 +692,69 @@ function validateMod(obj: any, fileId: string, errs: string[]): void {
     } else if (v.caps.some((c: string) => HOST_CAPS.has(c)) && !v.needs_pc_access) {
       errs.push(`${vc}: declares host capability (Fs/NetRaw/Process) so needs_pc_access must be true`);
     }
+    let versionSdkHash = "";
+    if (v.sdk_schema_hash !== undefined) {
+      if (typeof v.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(v.sdk_schema_hash)) {
+        errs.push(`${vc}: sdk_schema_hash must match 0x followed by 16 hex digits`);
+      } else {
+        versionSdkHash = v.sdk_schema_hash;
+      }
+    }
     if (!Array.isArray(v.layers) || v.layers.length === 0) {
       errs.push(`${vc}: layers must be a non-empty array`);
       continue;
     }
     let hasCode = false;
+    const seenClot = new Set<string>();
     for (const l of v.layers) {
+      const isClot = typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind);
       if (!ALLOWED_LAYER_KINDS.has(l?.kind)) errs.push(`${vc}: invalid layer kind '${l?.kind}'`);
       if (l?.kind === "code") hasCode = true;
       if (typeof l?.blake3 !== "string" || !HEX64_RE.test(l.blake3)) {
         errs.push(`${vc}: layer blake3 must be 64 lowercase hex chars`);
       }
-      const cap = l?.kind === "code" ? MAX_CODE_BYTES : MAX_LAYER_BYTES;
+      const cap = l?.kind === "code" ? MAX_CODE_BYTES : isClot ? MAX_CLOT_BYTES : MAX_LAYER_BYTES;
       if (!Number.isSafeInteger(l?.size) || l.size <= 0 || l.size > cap) {
         errs.push(`${vc}: layer size must be 1..${cap}`);
       }
-      if (!Array.isArray(l?.urls) || l.urls.length === 0 || !l.urls.every(isAllowedDownloadUrl)) {
-        errs.push(`${vc}: layer urls must be non-empty HTTPS URLs on github.com, codeberg.org, or gitlab.com`);
+      if (isClot) {
+        if (!Array.isArray(l?.urls) || l.urls.length === 0 || !l.urls.every(isTrustedClotUrl)) {
+          errs.push(
+            `${vc}: clot layer '${l.kind}' urls must be non-empty HTTPS URLs starting with ${TRUSTED_CLOT_URL_PREFIX} (registry CI is the only trusted builder; no '..', query, or fragment)`
+          );
+        }
+        let layerSdkHash = "";
+        let layerSdkInvalid = false;
+        if (l.sdk_schema_hash !== undefined) {
+          if (typeof l.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(l.sdk_schema_hash)) {
+            errs.push(`${vc}: clot layer '${l.kind}' sdk_schema_hash must match 0x followed by 16 hex digits`);
+            layerSdkInvalid = true;
+          } else {
+            layerSdkHash = l.sdk_schema_hash;
+          }
+        }
+        if (l.marrow_version !== undefined && (typeof l.marrow_version !== "string" || !SEMVER_RE.test(l.marrow_version))) {
+          errs.push(`${vc}: clot layer '${l.kind}' marrow_version must be valid semver`);
+        }
+        const effectiveHash = layerSdkHash || (layerSdkInvalid ? "" : versionSdkHash);
+        if (!effectiveHash) {
+          if (!layerSdkInvalid) {
+            errs.push(`${vc}: clot layer '${l.kind}' requires sdk_schema_hash on the layer or version`);
+          }
+        } else {
+          const key = `${l.kind}:${effectiveHash.toLowerCase()}`;
+          if (seenClot.has(key)) {
+            errs.push(`${vc}: duplicate clot layer for (${l.kind}, ${effectiveHash})`);
+          }
+          seenClot.add(key);
+        }
+      } else {
+        if (l?.sdk_schema_hash !== undefined || l?.marrow_version !== undefined) {
+          errs.push(`${vc}: only clot-* layers may set sdk_schema_hash or marrow_version`);
+        }
+        if (!Array.isArray(l?.urls) || l.urls.length === 0 || !l.urls.every(isAllowedDownloadUrl)) {
+          errs.push(`${vc}: layer urls must be non-empty HTTPS URLs on github.com, codeberg.org, or gitlab.com`);
+        }
       }
     }
     if (!hasCode) errs.push(`${vc}: must include a 'code' layer`);
@@ -520,25 +881,258 @@ function validatePack(obj: any, fileId: string, modIds: Set<string>, shaderIds: 
   }
 }
 
+function stableStringify(val: unknown): string {
+  if (val === null || typeof val !== "object") return JSON.stringify(val);
+  if (Array.isArray(val)) return `[${val.map(stableStringify).join(",")}]`;
+  const rec = val as Record<string, unknown>;
+  const keys = Object.keys(rec).filter((k) => rec[k] !== undefined).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(rec[k])}`).join(",")}}`;
+}
+
 function stripYanked(v: any): string {
   const copy = { ...v };
   delete copy.yanked;
   return JSON.stringify(copy);
 }
 
-async function fetchAndVerifyLayer(layer: any, ctx: string, errs: string[]): Promise<void> {
+function stripModVersionMutable(v: any): string {
+  const copy = { ...v };
+  delete copy.yanked;
+  delete copy.sdk_schema_hash;
+  delete copy.layers;
+  return stableStringify(copy);
+}
+
+function versionHasClotOrSchema(v: any): boolean {
+  if (v?.sdk_schema_hash !== undefined) return true;
+  if (!Array.isArray(v?.layers)) return false;
+  return v.layers.some(
+    (l: any) =>
+      (typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind)) ||
+      l?.sdk_schema_hash !== undefined
+  );
+}
+
+export interface PublishedModVersionDiff {
+  errors: string[];
+  addedClotLayers: any[];
+  touchedClotOrSchema: boolean;
+}
+
+/**
+ * Enforces immutability for an already-published mod version while permitting:
+ *   - toggling `yanked`
+ *   - setting version-level `sdk_schema_hash` if previously unset
+ *   - strictly appending new `clot-*` layers after all existing layers
+ */
+export function diffPublishedModVersion(pv: any, cv: any, file: string, ver: string): PublishedModVersionDiff {
+  const errors: string[] = [];
+  const addedClotLayers: any[] = [];
+  let touchedClotOrSchema = false;
+
+  if (stripModVersionMutable(pv) !== stripModVersionMutable(cv)) {
+    errors.push(`${file}: published version ${ver} is immutable (only 'yanked', unset 'sdk_schema_hash', and appended clot-* layers may change)`);
+  }
+
+  if (pv?.sdk_schema_hash === undefined && cv?.sdk_schema_hash !== undefined) {
+    touchedClotOrSchema = true;
+  } else if (pv?.sdk_schema_hash !== undefined && cv?.sdk_schema_hash !== pv.sdk_schema_hash) {
+    touchedClotOrSchema = true;
+    errors.push(`${file}: published version ${ver} cannot modify or remove sdk_schema_hash`);
+  }
+
+  const prevLayers: any[] = Array.isArray(pv?.layers) ? pv.layers : [];
+  const curLayers: any[] = Array.isArray(cv?.layers) ? cv.layers : [];
+
+  if (curLayers.length < prevLayers.length) {
+    for (let i = curLayers.length; i < prevLayers.length; i++) {
+      if (CLOT_LAYER_KINDS.has(prevLayers[i]?.kind)) touchedClotOrSchema = true;
+    }
+    errors.push(`${file}: published version ${ver} cannot remove existing layers`);
+  }
+
+  const shared = Math.min(prevLayers.length, curLayers.length);
+  for (let i = 0; i < shared; i++) {
+    if (stableStringify(prevLayers[i]) !== stableStringify(curLayers[i])) {
+      if (CLOT_LAYER_KINDS.has(prevLayers[i]?.kind) || CLOT_LAYER_KINDS.has(curLayers[i]?.kind)) {
+        touchedClotOrSchema = true;
+      }
+      errors.push(`${file}: published version ${ver} cannot edit or reorder existing layer ${i} ('${prevLayers[i]?.kind}')`);
+    }
+  }
+
+  for (let i = prevLayers.length; i < curLayers.length; i++) {
+    const l = curLayers[i];
+    if (typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind)) {
+      touchedClotOrSchema = true;
+      addedClotLayers.push(l);
+    } else {
+      errors.push(`${file}: published version ${ver} cannot append non-clot layer '${String(l?.kind)}'`);
+    }
+  }
+
+  return { errors, addedClotLayers, touchedClotOrSchema };
+}
+
+export interface ModDiffResult {
+  autoMerge: boolean;
+  reason: string;
+  errors: string[];
+  layersToFetch: Array<{ layer: any; version: any; ctx: string }>;
+}
+
+export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: string): ModDiffResult {
+  let autoMerge = Boolean(prAuthor);
+  let reason = "owner update with no widened permissions";
+  const errors: string[] = [];
+  const layersToFetch: Array<{ layer: any; version: any; ctx: string }> = [];
+
+  const prevOwners = (prev.owners ?? []).map((o: string) => o.toLowerCase());
+  const curOwners = (cur.owners ?? []).map((o: string) => o.toLowerCase());
+  if (prAuthor && !prevOwners.includes(prAuthor.toLowerCase())) {
+    autoMerge = false;
+    reason = `author '${prAuthor}' is not a listed owner of ${file}`;
+  }
+  if (JSON.stringify(prevOwners) !== JSON.stringify(curOwners) || prev.official !== cur.official) {
+    autoMerge = false;
+    reason = `owners or official flag changed in ${file}`;
+  }
+  if (cur.needs_pc_access && !prev.needs_pc_access) {
+    autoMerge = false;
+    reason = `requests PC access in ${file}`;
+  }
+
+  const prevVers = new Map<string, any>((prev.versions ?? []).map((v: any) => [v.version, v]));
+  const curVers = new Map<string, any>((cur.versions ?? []).map((v: any) => [v.version, v]));
+  for (const [ver, pv] of prevVers) {
+    const cv = curVers.get(ver);
+    if (!cv) {
+      errors.push(`${file}: cannot delete published version ${ver} (set yanked: true instead)`);
+      if (versionHasClotOrSchema(pv)) {
+        autoMerge = false;
+        reason = `${file}@${ver} removes clot-* layer or sdk_schema_hash`;
+      }
+      continue;
+    }
+    const d = diffPublishedModVersion(pv, cv, file, ver);
+    for (const e of d.errors) errors.push(e);
+    if (d.touchedClotOrSchema) {
+      autoMerge = false;
+      reason = `${file}@${ver} touches clot-* layers or sdk_schema_hash (manual review required)`;
+    }
+    for (const l of d.addedClotLayers) {
+      layersToFetch.push({ layer: l, version: cv, ctx: `${file}@${ver}` });
+    }
+  }
+
+  const prevCaps = new Set<string>();
+  for (const pv of prev.versions ?? []) {
+    for (const c of pv.caps ?? []) prevCaps.add(c);
+  }
+  for (const [ver, cv] of curVers) {
+    if (prevVers.has(ver)) continue;
+    if (cv.needs_pc_access) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} requests PC access`;
+    }
+    if (prevCaps.size > 0 && (cv.caps ?? []).some((c: string) => !prevCaps.has(c))) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} adds new capabilities`;
+    }
+    if (versionHasClotOrSchema(cv)) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} includes clot-* layers or sdk_schema_hash (manual review required)`;
+    }
+    for (const l of cv.layers ?? []) {
+      layersToFetch.push({ layer: l, version: cv, ctx: `${file}@${ver}` });
+    }
+  }
+
+  if (errors.length > 0) {
+    autoMerge = false;
+  }
+  return { autoMerge, reason, errors, layersToFetch };
+}
+
+function validateRuntime(obj: any, errs: string[]): void {
+  const ctx = "runtime.json";
+  if (!obj || typeof obj !== "object") {
+    errs.push(`${ctx}: must be a JSON object`);
+    return;
+  }
+  if (typeof obj.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(obj.sdk_schema_hash)) {
+    errs.push(`${ctx}: sdk_schema_hash must match 0x followed by 16 hex digits`);
+  }
+  if (Array.isArray(obj.releases)) {
+    for (const r of obj.releases) {
+      if (r?.sdk_schema_hash !== undefined && (typeof r.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(r.sdk_schema_hash))) {
+        errs.push(`${ctx} (${r?.tag ?? "release"}): sdk_schema_hash must match 0x followed by 16 hex digits`);
+      }
+    }
+  }
+}
+
+async function fetchTrustedClot(startUrl: string, ctx: string, errs: string[]): Promise<Response | null> {
+  if (!isTrustedClotUrl(startUrl)) {
+    errs.push(`${ctx}: refusing untrusted clot URL ${startUrl}`);
+    return null;
+  }
+  let current = startUrl;
+  for (let hop = 0; hop <= 5; hop++) {
+    const res = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("location");
+      if (!loc) {
+        errs.push(`${ctx}: redirect from ${current} missing Location header`);
+        return null;
+      }
+      const next = new URL(loc, current).toString();
+      if (!isTrustedClotRedirectUrl(next)) {
+        errs.push(`${ctx}: refusing clot redirect to untrusted URL ${next}`);
+        return null;
+      }
+      current = next;
+      continue;
+    }
+    return res;
+  }
+  errs.push(`${ctx}: too many redirects fetching ${startUrl}`);
+  return null;
+}
+
+async function fetchAndVerifyLayer(
+  layer: any,
+  ctx: string,
+  errs: string[],
+  clotOpts: ClotScanOptions = {}
+): Promise<void> {
+  const isClot = typeof layer?.kind === "string" && CLOT_LAYER_KINDS.has(layer.kind);
   const url = layer.urls[0];
-  const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(60_000) });
+  let res: Response | null;
+  if (isClot) {
+    if (layer.size > MAX_CLOT_BYTES) {
+      errs.push(`${ctx}: clot layer exceeds MAX_CLOT_BYTES (${layer.size} > ${MAX_CLOT_BYTES})`);
+      return;
+    }
+    res = await fetchTrustedClot(url, ctx, errs);
+    if (!res) return;
+  } else {
+    res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(60_000) });
+  }
   if (!res.ok) {
     errs.push(`${ctx}: failed to fetch ${url} (HTTP ${res.status})`);
     return;
   }
-  const finalUrl = new URL(res.url);
+  const finalUrl = new URL(res.url || url);
   if (finalUrl.protocol !== "https:") {
     errs.push(`${ctx}: redirect downgraded from HTTPS to ${finalUrl.protocol}`);
     return;
   }
   const bytes = new Uint8Array(await res.arrayBuffer());
+  if (isClot && bytes.length > MAX_CLOT_BYTES) {
+    errs.push(`${ctx}: downloaded clot exceeds MAX_CLOT_BYTES (${bytes.length} > ${MAX_CLOT_BYTES})`);
+    return;
+  }
   if (bytes.length !== layer.size) {
     errs.push(`${ctx}: size mismatch for ${url} (expected ${layer.size}, got ${bytes.length})`);
     return;
@@ -546,6 +1140,11 @@ async function fetchAndVerifyLayer(layer: any, ctx: string, errs: string[]): Pro
   const actual = blake3Hex(bytes);
   if (actual !== layer.blake3) {
     errs.push(`${ctx}: blake3 mismatch for ${url} (expected ${layer.blake3}, got ${actual})`);
+    return;
+  }
+  if (isClot) {
+    const clotErrs = scanClotBinary(bytes, clotOpts);
+    for (const ce of clotErrs) errs.push(`${ctx}: ${ce}`);
     return;
   }
   const zipErrs = scanZipSafety(bytes, layer.kind === "code");
@@ -581,6 +1180,224 @@ function runSelfTest(): void {
   if (!isLegacyIrisShaderPath("shaders/gbuffers_terrain.fsh")) throw new Error("expected gbuffers_terrain.fsh rejected");
   if (!isLegacyIrisShaderPath("shaders/shaders.properties")) throw new Error("expected shaders.properties rejected");
   if (isLegacyIrisShaderPath("shader.blood")) throw new Error("expected shader.blood allowed");
+
+  // Trusted .clot URL and redirect checks.
+  const goodClotUrl = "https://github.com/MarrowMC/registry/releases/download/clots-demo-0.0.1-8609cd4896c8/demo-0.0.1-linux-x86_64.clot";
+  if (!isTrustedClotUrl(goodClotUrl)) throw new Error("expected trusted registry clot URL to be allowed");
+  const badClotUrls = [
+    "https://github.com/MarrowMC/laserio/releases/download/v0.0.1/a.clot",
+    "https://github.com/evil/registry/releases/download/v0.0.1/a.clot",
+    "https://codeberg.org/MarrowMC/registry/releases/download/v0.0.1/a.clot",
+    "http://github.com/MarrowMC/registry/releases/download/v0.0.1/a.clot",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/../evil/a.clot",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/%2e%2e/a.clot",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/a.clot?token=1",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/a.clot#frag",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/sub/a.clot",
+    "https://github.com/MarrowMC/registry/releases/download/v0.0.1/a.zip",
+  ];
+  for (const u of badClotUrls) {
+    if (isTrustedClotUrl(u)) throw new Error(`expected untrusted clot URL to be rejected: ${u}`);
+  }
+  if (!isTrustedClotRedirectUrl("https://objects.githubusercontent.com/github-production-release-asset/1/2?sig=x")) {
+    throw new Error("expected GitHub release-asset CDN redirect to be allowed");
+  }
+  if (isTrustedClotRedirectUrl("https://evil.example/a.clot")) {
+    throw new Error("expected untrusted clot redirect host to be rejected");
+  }
+  if (isTrustedClotRedirectUrl("https://github.com/evil/repo/releases/download/v1/a.clot")) {
+    throw new Error("expected redirect to another github.com repo to be rejected");
+  }
+
+  // Helper building a minimal valid CLOTIMG1 image (with 1 mod + optional MMET).
+  const makeTestClot = (modId: string, modVer: string, sdkHash?: bigint): Uint8Array => {
+    const enc = new TextEncoder();
+    const idBytes = enc.encode(modId);
+    const verBytes = enc.encode(modVer);
+    const arenaRawLen = idBytes.length + verBytes.length;
+    const arenaLen = alignUp64(Math.max(1, arenaRawLen));
+    const modOff = 320; // 32 B -> padded 64 B (320..384)
+    const capOff = 384; // 8 B -> padded 64 B (384..448)
+    const binOff = 448;
+    const binLen = sdkHash !== undefined ? 16 + 16 + MMET_HEADER_BYTES : 0; // 80 B -> padded 128 B
+    const arenaOff = sdkHash !== undefined ? binOff + alignUp64(binLen) : 448;
+    const total = arenaOff + arenaLen;
+    const buf = new Uint8Array(total);
+    const dv = new DataView(buf.buffer);
+    for (let i = 0; i < 8; i++) buf[i] = CLOT_MAGIC.charCodeAt(i);
+    dv.setUint32(8, CLOT_FORMAT_VERSION, true);
+    dv.setUint32(12, CLOT_FLAGS_LE_ALIGN64, true);
+    dv.setBigUint64(16, BigInt(total), true);
+    dv.setUint32(24, 1, true); // mod_count
+    dv.setUint32(28, 10, true); // sect_count
+    const putDir = (idx: number, off: number, elems: number, len: number) => {
+      const b = 64 + idx * 16;
+      dv.setUint32(b, off / 64, true);
+      dv.setUint32(b + 4, elems, true);
+      dv.setBigUint64(b + 8, BigInt(len), true);
+    };
+    putDir(CLOT_SECT_MOD_TABLE, modOff, 1, 32);
+    putDir(CLOT_SECT_CAP_BITMAP, capOff, 1, 8);
+    if (sdkHash !== undefined) {
+      putDir(CLOT_SECT_BIN_TABLES, binOff, 1, binLen);
+      dv.setUint32(binOff, 1, true);
+      dv.setUint32(binOff + 16, FOURCC_MMET, true);
+      dv.setUint32(binOff + 20, 32, true);
+      dv.setUint32(binOff + 24, MMET_HEADER_BYTES, true);
+      const mBase = binOff + 32;
+      dv.setUint32(mBase, FOURCC_MMET, true);
+      dv.setUint32(mBase + 4, MMET_FORMAT_VERSION, true);
+      dv.setUint32(mBase + 8, 260401, true);
+      dv.setUint32(mBase + 12, 3, true);
+      dv.setUint32(mBase + 16, 3, true);
+      dv.setUint32(mBase + 20, 1, true);
+      dv.setBigUint64(mBase + 24, sdkHash, true);
+    }
+    putDir(CLOT_SECT_DATA_ARENA, arenaOff, arenaRawLen, arenaLen);
+    dv.setUint32(modOff, 0, true);
+    dv.setUint16(modOff + 4, idBytes.length, true);
+    buf[modOff + 6] = 2;
+    dv.setUint32(modOff + 8, idBytes.length, true);
+    dv.setUint32(modOff + 12, verBytes.length, true);
+    buf.set(idBytes, arenaOff);
+    buf.set(verBytes, arenaOff + idBytes.length);
+    const di = new Uint8Array(total - 32);
+    di.set(buf.subarray(0, 32), 0);
+    di.set(buf.subarray(64, total), 32);
+    const hex = blake3Hex(di);
+    for (let i = 0; i < 32; i++) buf[32 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    return buf;
+  };
+
+  const validClot = makeTestClot("demo", "0.0.1", 0x8609cd4896c848afn);
+  if (scanClotBinary(validClot, { expectedModId: "demo", expectedVersion: "0.0.1", expectedSdkSchemaHash: "0x8609CD4896C848AF" }).length !== 0) {
+    throw new Error("expected valid .clot to pass scanClotBinary");
+  }
+  if (scanClotBinary(validClot, { expectedModId: "other" }).length === 0) {
+    throw new Error("expected .clot mod id mismatch to be rejected");
+  }
+  if (scanClotBinary(validClot, { expectedModId: "demo", expectedVersion: "0.0.2" }).length === 0) {
+    throw new Error("expected .clot mod version mismatch to be rejected");
+  }
+  if (scanClotBinary(validClot, { expectedSdkSchemaHash: "0x0000000000000001" }).length === 0) {
+    throw new Error("expected .clot MMET sdk_schema_hash mismatch to be rejected");
+  }
+  const badMagic = new Uint8Array(validClot);
+  badMagic[0] = 0x50;
+  if (scanClotBinary(badMagic).length === 0) throw new Error("expected bad .clot magic to be rejected");
+  if (scanClotBinary(validClot.subarray(0, 100)).length === 0) throw new Error("expected truncated .clot header to be rejected");
+  const badDigest = new Uint8Array(validClot);
+  badDigest[badDigest.length - 1] ^= 0xff;
+  if (scanClotBinary(badDigest).length === 0) throw new Error("expected tampered .clot digest to be rejected");
+  const badSect = new Uint8Array(validClot);
+  new DataView(badSect.buffer).setUint32(64, 9999, true);
+  if (scanClotBinary(badSect).length === 0) throw new Error("expected out-of-bounds .clot section to be rejected");
+
+  // Mod schema validation for clot-* layers.
+  const h1 = "a".repeat(64);
+  const h2 = "b".repeat(64);
+  const h3 = "c".repeat(64);
+  const codeLayer = { kind: "code", blake3: h1, size: 123, urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo.marrow"] };
+  const clotLayer = { kind: "clot-linux-x86_64", blake3: h2, size: 512, urls: [goodClotUrl], marrow_version: "0.3.3" };
+  const mkMod = (versions: any[]) => ({
+    schema: 1,
+    id: "demo",
+    name: "Demo",
+    summary: "A small demo mod for validator self-tests.",
+    category: "utility",
+    owners: ["alice"],
+    author: "Alice",
+    official: false,
+    license: "MIT",
+    side: "both",
+    repo: "https://github.com/alice/demo",
+    cover: null,
+    needs_pc_access: false,
+    versions,
+  });
+  const mkVer = (extra: Record<string, unknown>) => ({
+    version: "0.0.1",
+    mc: "26.4.1",
+    released: "2026-12-24",
+    caps: [],
+    needs_pc_access: false,
+    ...extra,
+  });
+  const checkMod = (versions: any[]) => {
+    const e: string[] = [];
+    validateMod(mkMod(versions), "demo", e);
+    return e;
+  };
+
+  if (checkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer] })]).length !== 0) {
+    throw new Error("expected valid clot-* with version sdk_schema_hash to pass");
+  }
+  if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayer, sdk_schema_hash: "0x8609cd4896c848af" }] })]).length !== 0) {
+    throw new Error("expected valid clot-* with per-layer sdk_schema_hash to pass");
+  }
+  if (checkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, { ...clotLayer, urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo.clot"] }] })]).length === 0) {
+    throw new Error("expected third-party clot-* URL to be rejected");
+  }
+  if (checkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [clotLayer] })]).length === 0) {
+    throw new Error("expected missing code layer to be rejected");
+  }
+  if (checkMod([mkVer({ layers: [codeLayer, clotLayer] })]).length === 0) {
+    throw new Error("expected missing sdk_schema_hash to be rejected");
+  }
+  if (checkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer, { ...clotLayer, blake3: h3, sdk_schema_hash: "0x8609cd4896c848af" }] })]).length === 0) {
+    throw new Error("expected duplicate (kind, sdk_schema_hash) to be rejected");
+  }
+  const clotLayerNewSchema = {
+    kind: "clot-linux-x86_64",
+    blake3: h3,
+    size: 512,
+    sdk_schema_hash: "0xCB01C6DB2DD78A1C",
+    marrow_version: "0.3.4",
+    urls: ["https://github.com/MarrowMC/registry/releases/download/clots-demo-0.0.1-cb01c6db2dd7/demo-0.0.1-linux-x86_64.clot"],
+  };
+  if (checkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer, clotLayerNewSchema] })]).length !== 0) {
+    throw new Error("expected second clot-* with different sdk_schema_hash to be allowed");
+  }
+
+  // Immutability & auto-merge policy tests.
+  const baseMod = mkMod([mkVer({ layers: [codeLayer] })]);
+  const withClot = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer] })]);
+  const addDiff = evaluateModDiff(baseMod, withClot, "mods/demo.json", "alice");
+  if (addDiff.errors.length !== 0) throw new Error(`expected additive clot append allowed, got: ${addDiff.errors.join("; ")}`);
+  if (addDiff.autoMerge !== false) throw new Error("expected auto_merge_eligible === false when clot-* is added");
+  if (addDiff.layersToFetch.length !== 1) throw new Error("expected newly appended clot-* layer queued for fetch verification");
+
+  const withSecondClot = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer, clotLayerNewSchema] })]);
+  const rebuildDiff = evaluateModDiff(withClot, withSecondClot, "mods/demo.json", "alice");
+  if (rebuildDiff.errors.length !== 0 || rebuildDiff.autoMerge !== false) {
+    throw new Error("expected additive clot rebuild for new sdk_schema_hash allowed with autoMerge=false");
+  }
+
+  const editedCode = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [{ ...codeLayer, blake3: h3 }, clotLayer] })]);
+  if (evaluateModDiff(withClot, editedCode, "mods/demo.json", "alice").errors.length === 0) {
+    throw new Error("expected editing existing code layer to be rejected");
+  }
+  const editedClot = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, { ...clotLayer, blake3: h3 }] })]);
+  if (evaluateModDiff(withClot, editedClot, "mods/demo.json", "alice").errors.length === 0) {
+    throw new Error("expected editing existing clot-* layer to be rejected");
+  }
+  const removedClot = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer] })]);
+  if (evaluateModDiff(withClot, removedClot, "mods/demo.json", "alice").errors.length === 0) {
+    throw new Error("expected removing existing clot-* layer to be rejected");
+  }
+  const changedHash = mkMod([mkVer({ sdk_schema_hash: "0xCB01C6DB2DD78A1C", layers: [codeLayer, clotLayer] })]);
+  if (evaluateModDiff(withClot, changedHash, "mods/demo.json", "alice").errors.length === 0) {
+    throw new Error("expected changing published version sdk_schema_hash to be rejected");
+  }
+  const newVerWithClot = mkMod([mkVer({ layers: [codeLayer] }), mkVer({ version: "0.0.2", sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, clotLayer] })]);
+  if (evaluateModDiff(baseMod, newVerWithClot, "mods/demo.json", "alice").autoMerge !== false) {
+    throw new Error("expected new version with clot-* to disable auto-merge");
+  }
+  const newVerSourceOnly = mkMod([mkVer({ layers: [codeLayer] }), mkVer({ version: "0.0.2", layers: [codeLayer] })]);
+  const srcDiff = evaluateModDiff(baseMod, newVerSourceOnly, "mods/demo.json", "alice");
+  if (srcDiff.errors.length !== 0 || srcDiff.autoMerge !== true) {
+    throw new Error("expected source-only owner update to remain auto-merge eligible");
+  }
 }
 
 async function main(): Promise<void> {
@@ -637,6 +1454,15 @@ async function main(): Promise<void> {
       errs.push(`shaders/${f}: invalid JSON (${e.message})`);
     }
   }
+  if (existsSync("runtime.json")) {
+    const raw = readFileSync("runtime.json", "utf8");
+    if (raw.includes("\u2014")) errs.push("runtime.json: contains em dash (U+2014)");
+    try {
+      validateRuntime(JSON.parse(raw), errs);
+    } catch (e: any) {
+      errs.push(`runtime.json: invalid JSON (${e.message})`);
+    }
+  }
 
   let autoMerge = Boolean(baseRef && prAuthor);
   let reason = "owner update with no widened permissions";
@@ -663,7 +1489,11 @@ async function main(): Promise<void> {
           const cur = JSON.parse(readFileSync(file, "utf8"));
           for (const v of cur.versions ?? []) {
             for (const l of v.layers ?? []) {
-              await fetchAndVerifyLayer(l, `${file}@${v.version}`, errs);
+              await fetchAndVerifyLayer(l, `${file}@${v.version}`, errs, {
+                expectedModId: cur.id,
+                expectedVersion: v.version,
+                expectedSdkSchemaHash: l?.sdk_schema_hash ?? v?.sdk_schema_hash,
+              });
             }
           }
         }
@@ -672,6 +1502,26 @@ async function main(): Promise<void> {
 
       const prev = JSON.parse(execFileSync("git", ["show", `${baseRef}:${file}`], { encoding: "utf8" }));
       const cur = JSON.parse(readFileSync(file, "utf8"));
+
+      if (file.startsWith("mods/")) {
+        const md = evaluateModDiff(prev, cur, file, prAuthor);
+        for (const e of md.errors) errs.push(e);
+        if (!md.autoMerge) {
+          autoMerge = false;
+          reason = md.reason;
+        }
+        if (fetchNew) {
+          for (const item of md.layersToFetch) {
+            await fetchAndVerifyLayer(item.layer, item.ctx, errs, {
+              expectedModId: cur.id,
+              expectedVersion: item.version.version,
+              expectedSdkSchemaHash: item.layer?.sdk_schema_hash ?? item.version?.sdk_schema_hash,
+            });
+          }
+        }
+        continue;
+      }
+
       const prevOwners = (prev.owners ?? []).map((o: string) => o.toLowerCase());
       const curOwners = (cur.owners ?? []).map((o: string) => o.toLowerCase());
 
@@ -699,26 +1549,11 @@ async function main(): Promise<void> {
         }
       }
 
-      const prevCaps = new Set<string>();
-      for (const pv of prev.versions ?? []) {
-        for (const c of pv.caps ?? []) prevCaps.add(c);
-      }
       for (const [ver, cv] of curVers) {
         if (prevVers.has(ver)) continue;
         if (cv.needs_pc_access) {
           autoMerge = false;
           reason = `new version ${file}@${ver} requests PC access`;
-        }
-        if (file.startsWith("mods/")) {
-          if (prevCaps.size > 0 && (cv.caps ?? []).some((c: string) => !prevCaps.has(c))) {
-            autoMerge = false;
-            reason = `new version ${file}@${ver} adds new capabilities`;
-          }
-          if (fetchNew) {
-            for (const l of cv.layers ?? []) {
-              await fetchAndVerifyLayer(l, `${file}@${ver}`, errs);
-            }
-          }
         }
       }
     }
@@ -740,7 +1575,9 @@ async function main(): Promise<void> {
   process.exit(ok ? 0 : 1);
 }
 
-main().catch((e) => {
-  console.error(`fatal: ${e?.message ?? e}`);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((e) => {
+    console.error(`fatal: ${e?.message ?? e}`);
+    process.exit(1);
+  });
+}

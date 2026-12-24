@@ -18,9 +18,26 @@ While Marrow is early, Marrow itself and every mod and pack use `0.0.x` (`0.0.1`
 
 - **New mods and packs:** Reviewed and merged manually so nobody squats a name.
 - **Updates from a listed `owner`:** Auto-merged once CI passes, as long as `owners`/`official` do not change, no existing version is edited, and no new capabilities or PC access are requested.
-- **Source only:** Archives may never contain `.dll`, `.so`, `.dylib`, `.exe`, `.class`, `.jar`, or `.wasm`.
-- **Immutable versions:** Never delete or edit a published version. Append a new version, or set `"yanked": true`.
-- **Allowed hosts (v1):** `github.com`, `codeberg.org`, `gitlab.com` over HTTPS only.
+- **Source only (author submissions):** Authors only ever submit source-only `code` (required) plus optional `assets`, `lang`, `audio`, and `overrides` archives. Those archives may never contain `.dll`, `.so`, `.dylib`, `.exe`, `.class`, `.jar`, or `.wasm`.
+- **Ready-built `.clot` layers (registry CI only):** Registry CI (`.github/workflows/build-clots.yml`) is the only trusted builder of `clot-*` layers. Any PR that adds, removes, or changes a `clot-*` layer or `sdk_schema_hash` is never auto-merged and requires manual maintainer review.
+- **Immutable versions:** Never delete or edit a published version. Append a new version, or set `"yanked": true`. The one additive exception is appending new `clot-*` layers (and setting `sdk_schema_hash` if previously unset) to an existing mod version without editing or removing any prior layer.
+- **Allowed hosts (v1):** `github.com`, `codeberg.org`, `gitlab.com` over HTTPS for source/asset layers. `clot-*` layers must live under `https://github.com/MarrowMC/registry/releases/download/`.
+
+### Ready-built `.clot` layers
+
+Players should not need Blood or a C toolchain to install a mod. Once a source-only mod version merges, registry CI builds it on all three supported targets and opens a PR appending the matching `clot-*` layers next to the required `code` layer:
+
+| Layer kind | Target |
+|---|---|
+| `clot-windows-x86_64` | Windows x86_64 |
+| `clot-linux-x86_64` | Linux x86_64 |
+| `clot-macos-arm64` | macOS Apple Silicon (arm64) |
+
+- **Trusted origin:** Every `clot-*` URL must start with `https://github.com/MarrowMC/registry/releases/download/<tag>/<file>.clot` (no `..`, query string, or fragment). Author-hosted or third-party `.clot` URLs are rejected.
+- **`sdk_schema_hash`:** Matches `^0x[0-9A-Fa-f]{16}$`. Required on the mod version or on every `clot-*` layer whenever any `clot-*` layer is present. Launchers and `marrow add` compare this against the local runtime's `SDK_SCHEMA_HASH` (case-insensitive) and skip mismatched `.clot` files before downloading.
+- **`marrow_version` (optional per `clot-*` layer):** SemVer string recording which Marrow release built that `.clot` (for example `"0.3.3"`).
+- **Rebuilds across Marrow releases:** A single mod version may carry multiple `clot-<target>` layers only when their effective `sdk_schema_hash` differs (no duplicate `(kind, sdk_schema_hash)` pairs). That lets registry CI append rebuilt `.clot` files for a newer Marrow schema without changing the immutable `code` layer.
+- **No mod code execution in CI:** The `build` matrix job runs with `permissions: {}`, zero secrets, `persist-credentials: false`, SHA-256-verified Marrow and Blood archives, BLAKE3-verified safe ZIP extraction, and `marrow fuse --compile --no-export-content`.
 
 ## Launcher and CLI contract (`/registry/v1/`)
 
