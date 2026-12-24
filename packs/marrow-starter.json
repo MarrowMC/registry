@@ -99,6 +99,28 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Update bloodstream to 0.0.2 (interactive 5-tab B drawer) for Marrow v0.3.6.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.4"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.2"
+        }
+      ]
     }
   ]
 }

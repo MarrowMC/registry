@@ -17,7 +17,8 @@
     "Graphics & shaders",
     "Read nearby world",
     "On-screen UI",
-    "Keyboard shortcuts"
+    "Keyboard shortcuts",
+    "Save mod settings"
   ],
   "needs_pc_access": false,
   "versions": [
@@ -209,6 +210,31 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Interactive 5-tab SDK v3 B drawer (Packs, Tune, FX, Photo, Perf), 14 Signature Shaders, 30 classic presets, Looks, and .zip packs, live split-screen and peek, Photo Mode, and 20 Hz GPU profiler. Adds Save capability for bloodstream.* config sync; pairs with Marrow v0.3.6+.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "14be59e7ad90779b29c59f0f462223edef2c87b27416984a9190fe11e6aba777",
+          "size": 60405,
+          "urls": [
+            "https://github.com/MarrowMC/bloodstream/releases/download/v0.0.2/bloodstream-0.0.2.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
