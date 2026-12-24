@@ -84,7 +84,7 @@ const ALLOWED_LICENSES = new Set([
   "MIT OR Apache-2.0",
   "MIT AND CC0-1.0",
 ]);
-// Canonical player-facing permission labels for all 16 engine capabilities (bits 0..15)
+// Canonical player-facing permission labels for all 17 engine capabilities (bits 0..15 and 19)
 // and 3 privileged host capabilities (bits 16..18), mirroring
 // packages/core/manifest/caps.blood in MarrowMC/marrow.
 export const ENGINE_CAP_PERMISSIONS = Object.freeze({
@@ -104,6 +104,7 @@ export const ENGINE_CAP_PERMISSIONS = Object.freeze({
   Audio: "Play sound",
   Mic: "Use your microphone",
   Files: "Read mod config files",
+  Cache: "Store local cache data",
 } as const satisfies Record<string, string>);
 
 export const HOST_CAP_PERMISSIONS = Object.freeze({
@@ -132,6 +133,7 @@ export const CAP_DISPLAY_ORDER = Object.freeze([
   "Net",
   "Files",
   "Save",
+  "Cache",
   "Machine",
   "Gen",
   "Render",

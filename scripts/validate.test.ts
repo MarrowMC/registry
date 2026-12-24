@@ -671,8 +671,8 @@ describe("categories (#41)", () => {
 });
 
 describe("canonical capability permissions (#42)", () => {
-  test("maps all 16 engine caps and 3 host caps to unique, non-empty labels without em dashes", () => {
-    const engine16 = [
+  test("maps all 17 engine caps and 3 host caps to unique, non-empty labels without em dashes", () => {
+    const engine17 = [
       "Render",
       "WorldRead",
       "WorldWrite",
@@ -689,14 +689,16 @@ describe("canonical capability permissions (#42)", () => {
       "Audio",
       "Mic",
       "Files",
+      "Cache",
     ];
     const host3 = ["Fs", "NetRaw", "Process"];
-    expect(Object.keys(ENGINE_CAP_PERMISSIONS)).toEqual(engine16);
-    expect(ENGINE_CAPS.size).toBe(16);
+    expect(Object.keys(ENGINE_CAP_PERMISSIONS)).toEqual(engine17);
+    expect(ENGINE_CAPS.size).toBe(17);
     expect(Object.keys(HOST_CAP_PERMISSIONS)).toEqual(host3);
     expect(HOST_CAPS.size).toBe(3);
-    expect(Object.keys(CAP_PERMISSIONS).length).toBe(19);
-    expect([...CAP_DISPLAY_ORDER].sort()).toEqual([...engine16, ...host3].sort());
+    expect(Object.keys(CAP_PERMISSIONS).length).toBe(20);
+    expect([...CAP_DISPLAY_ORDER].sort()).toEqual([...engine17, ...host3].sort());
+    expect(CAP_DISPLAY_ORDER.indexOf("Cache")).toBe(CAP_DISPLAY_ORDER.indexOf("Save") + 1);
 
     const labels = Object.values(CAP_PERMISSIONS);
     expect(new Set(labels).size).toBe(labels.length);
@@ -706,6 +708,7 @@ describe("canonical capability permissions (#42)", () => {
     }
     expect(CAP_PERMISSIONS.Mic).toBe("Use your microphone");
     expect(CAP_PERMISSIONS.Files).toBe("Read mod config files");
+    expect(CAP_PERMISSIONS.Cache).toBe("Store local cache data");
     expect(CAP_PERMISSIONS.Audio).toBe("Play sound");
   });
 
