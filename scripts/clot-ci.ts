@@ -3,13 +3,13 @@
  * Zero-dependency CI helper for building and publishing registry-owned .clot layers.
  *
  * Subcommands:
- *   plan             -> outputs JSON plan for missing clot-* layers (reads env: MOD_ID, MOD_VERSION, MARROW_VERSION)
+ *   plan             -> outputs JSON plan for missing clot-* layers (reads env: MOD_ID, MOD_VERSION, MARROW_VERSION, TARGET)
  *   fetch-extract    -> downloads, verifies (size + BLAKE3 + scanZipSafety), and safely extracts source layers
  *                       (args: <mod_id> <version> <out_dir>)
  *   record           -> verifies a built .clot with scanClotBinary and writes <meta.json>
  *                       (args: <clot_path> <meta_path> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash>)
  *   prepare-publish  -> re-verifies downloaded .clot artifacts, writes release notes + manifest.json
- *                       (args: <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash>)
+ *                       (args: <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash> [target])
  *   apply            -> additively appends verified clot-* layers from manifest.json to mods/<id>.json
  *                       (args: <manifest_json>)
  *   self-test        -> runs unit checks for plan, safe ZIP extraction, and additive apply
@@ -57,6 +57,7 @@ const TARGETS: readonly TargetSpec[] = [
   { target: "windows-x86_64", kind: "clot-windows-x86_64", os: "windows-latest", ext: "zip", cli_name: "marrow.exe" },
   { target: "macos-arm64", kind: "clot-macos-arm64", os: "macos-15", ext: "tar.gz", cli_name: "marrow" },
 ];
+const VALID_TARGETS = new Set<string>(TARGETS.map((t) => t.target));
 
 export function shortSdkHash(sdkHash: string): string {
   return sdkHash.slice(2, 14).toLowerCase();
@@ -94,7 +95,8 @@ export function buildPlan(
   mods: any[],
   rt: { marrow_version: string; sdk_schema_hash: string; blood_version: string; mc: string },
   filterModId: string,
-  filterVersion: string
+  filterVersion: string,
+  filterTarget = ""
 ) {
   if (filterModId && !ID_RE.test(filterModId)) {
     throw new Error(`invalid mod_id '${filterModId}'`);
@@ -102,6 +104,10 @@ export function buildPlan(
   if (filterVersion && !SAFE_TAG_VER_RE.test(filterVersion)) {
     throw new Error(`invalid version '${filterVersion}'`);
   }
+  if (filterTarget && !VALID_TARGETS.has(filterTarget)) {
+    throw new Error(`invalid target '${filterTarget}' (expected linux-x86_64, windows-x86_64, or macos-arm64)`);
+  }
+  const activeTargets = filterTarget ? TARGETS.filter((t) => t.target === filterTarget) : TARGETS;
   const wantHashLower = rt.sdk_schema_hash.toLowerCase();
   const include: any[] = [];
   for (const mod of mods) {
@@ -120,7 +126,7 @@ export function buildPlan(
         const eff = typeof l.sdk_schema_hash === "string" ? l.sdk_schema_hash.toLowerCase() : vHash;
         if (eff === wantHashLower) present.add(l.kind);
       }
-      for (const t of TARGETS) {
+      for (const t of activeTargets) {
         if (present.has(t.kind)) continue;
         include.push({
           mod_id: mod.id,
@@ -137,15 +143,30 @@ export function buildPlan(
       }
     }
   }
-  if (include.length > MAX_MATRIX_JOBS) {
-    throw new Error(`plan produced ${include.length} jobs (max ${MAX_MATRIX_JOBS}); pass mod_id to scope the run`);
+  const linuxInclude = include.filter((x) => x.target === "linux-x86_64");
+  const windowsInclude = include.filter((x) => x.target === "windows-x86_64");
+  const macosInclude = include.filter((x) => x.target === "macos-arm64");
+  for (const [targetName, list] of [
+    ["linux-x86_64", linuxInclude],
+    ["windows-x86_64", windowsInclude],
+    ["macos-arm64", macosInclude],
+  ] as const) {
+    if (list.length > MAX_MATRIX_JOBS) {
+      throw new Error(`plan produced ${list.length} jobs for ${targetName} (max ${MAX_MATRIX_JOBS}); pass mod_id to scope the run`);
+    }
   }
   return {
     has_work: include.length > 0,
+    has_work_linux: linuxInclude.length > 0,
+    has_work_windows: windowsInclude.length > 0,
+    has_work_macos: macosInclude.length > 0,
     marrow_version: rt.marrow_version,
     sdk_schema_hash: rt.sdk_schema_hash,
     blood_version: rt.blood_version,
     matrix: { include },
+    matrix_linux: { include: linuxInclude },
+    matrix_windows: { include: windowsInclude },
+    matrix_macos: { include: macosInclude },
   };
 }
 
@@ -343,14 +364,25 @@ function cmdPreparePublish(
   artifactsDir: string,
   outDir: string,
   marrowVersion: string,
-  sdkSchemaHash: string
+  sdkSchemaHash: string,
+  expectedTarget = ""
 ): void {
   if (!SEMVER_RE.test(marrowVersion) || !SDK_SCHEMA_HASH_RE.test(sdkSchemaHash)) {
     throw new Error("invalid marrow_version or sdk_schema_hash");
   }
+  if (expectedTarget && !VALID_TARGETS.has(expectedTarget)) {
+    throw new Error(`invalid target '${expectedTarget}'`);
+  }
   mkdirSync(outDir, { recursive: true });
-  const metaFiles = readdirSync(artifactsDir).filter((f) => f.endsWith(".json")).sort();
-  if (metaFiles.length === 0) throw new Error(`no artifact metadata JSON files found in ${artifactsDir}`);
+  const metaFiles = existsSync(artifactsDir)
+    ? readdirSync(artifactsDir).filter((f) => f.endsWith(".json")).sort()
+    : [];
+  if (metaFiles.length === 0) {
+    const manifestPath = resolve(outDir, "manifest.json");
+    writeFileSync(manifestPath, JSON.stringify({ releases: [] }, null, 2) + "\n", "utf8");
+    console.log(`prepared 0 release(s) -> ${manifestPath}`);
+    return;
+  }
 
   const shortHash = shortSdkHash(sdkSchemaHash);
   const byRelease = new Map<string, {
@@ -371,6 +403,9 @@ function cmdPreparePublish(
     const kind = `clot-${target}`;
     if (!ID_RE.test(modId) || !SAFE_TAG_VER_RE.test(version) || !CLOT_LAYER_KINDS.has(kind)) {
       throw new Error(`invalid metadata in ${mf}`);
+    }
+    if (expectedTarget && target !== expectedTarget) {
+      throw new Error(`artifact ${mf} has target '${target}', expected '${expectedTarget}'`);
     }
     if (meta.marrow_version !== marrowVersion || String(meta.sdk_schema_hash).toLowerCase() !== sdkSchemaHash.toLowerCase()) {
       throw new Error(`artifact ${mf} does not match planned marrow_version/sdk_schema_hash`);
@@ -575,6 +610,23 @@ function runSelfTest(): void {
   if (targets.join(",") !== "macos-arm64,windows-x86_64") {
     throw new Error(`unexpected planned targets: ${targets.join(",")}`);
   }
+  if (plan.has_work_linux || !plan.has_work_windows || !plan.has_work_macos) {
+    throw new Error("unexpected per-target has_work flags");
+  }
+  if (plan.matrix_linux.include.length !== 0 || plan.matrix_windows.include.length !== 1 || plan.matrix_macos.include.length !== 1) {
+    throw new Error("unexpected per-target matrix lengths");
+  }
+  const winOnly = buildPlan([mod], rt, "", "", "windows-x86_64");
+  if (!winOnly.has_work || !winOnly.has_work_windows || winOnly.has_work_macos || winOnly.has_work_linux || winOnly.matrix.include.length !== 1) {
+    throw new Error("expected windows-x86_64 target filter to isolate windows");
+  }
+  const linOnly = buildPlan([mod], rt, "", "", "linux-x86_64");
+  if (linOnly.has_work || linOnly.has_work_linux || linOnly.has_work_windows || linOnly.has_work_macos) {
+    throw new Error("expected linux-x86_64 target filter to have no work when already present");
+  }
+  let threwTarget = false;
+  try { buildPlan([mod], rt, "", "", "freebsd-x86_64"); } catch { threwTarget = true; }
+  if (!threwTarget) throw new Error("expected invalid target to be rejected");
 
   // Safe ZIP extraction tests.
   const tmp = mkdtempSync(join(tmpdir(), "marrow-clot-ci-test-"));
@@ -603,6 +655,25 @@ function runSelfTest(): void {
     let threwSym = false;
     try { extractZipSafe(symZip, join(tmp, "sym"), true); } catch { threwSym = true; }
     if (!threwSym) throw new Error("expected symlink ZIP entry to be rejected");
+
+    // Empty and missing artifact directories produce an empty manifest cleanly.
+    const missingOut = join(tmp, "pub-missing");
+    cmdPreparePublish(join(tmp, "does-not-exist"), missingOut, rt.marrow_version, rt.sdk_schema_hash, "linux-x86_64");
+    const missingManifest = JSON.parse(readFileSync(join(missingOut, "manifest.json"), "utf8"));
+    if (!Array.isArray(missingManifest.releases) || missingManifest.releases.length !== 0) {
+      throw new Error("expected empty manifest for missing artifacts dir");
+    }
+    const emptyArt = join(tmp, "art-empty");
+    mkdirSync(emptyArt, { recursive: true });
+    const emptyOut = join(tmp, "pub-empty");
+    cmdPreparePublish(emptyArt, emptyOut, rt.marrow_version, rt.sdk_schema_hash, "windows-x86_64");
+    const emptyManifest = JSON.parse(readFileSync(join(emptyOut, "manifest.json"), "utf8"));
+    if (!Array.isArray(emptyManifest.releases) || emptyManifest.releases.length !== 0) {
+      throw new Error("expected empty manifest for empty artifacts dir");
+    }
+    let threwBadPubTarget = false;
+    try { cmdPreparePublish(emptyArt, emptyOut, rt.marrow_version, rt.sdk_schema_hash, "bad-target"); } catch { threwBadPubTarget = true; }
+    if (!threwBadPubTarget) throw new Error("expected invalid prepare-publish target to be rejected");
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -621,6 +692,18 @@ function runSelfTest(): void {
   if (added !== 1 || mod.versions[0].layers.length !== 3) {
     throw new Error(`expected 1 new layer added, got ${added}`);
   }
+  const addedMac = applyManifestToMod(mod, {
+    mod_id: "demo",
+    version: "0.0.1",
+    marrow_version: "0.3.3",
+    sdk_schema_hash: "0x8609CD4896C848AF",
+    assets: [
+      { kind: "clot-macos-arm64", blake3: "e".repeat(64), size: 320, url: "https://github.com/MarrowMC/registry/releases/download/t/m.clot" },
+    ],
+  });
+  if (addedMac !== 1 || mod.versions[0].layers.length !== 4) {
+    throw new Error(`expected 1 macos layer added, got ${addedMac}`);
+  }
   console.log("clot-ci self-test ok");
 }
 
@@ -635,7 +718,13 @@ async function main(): Promise<void> {
     const rt = resolveRuntimeTarget(runtime, process.env.MARROW_VERSION ?? "");
     const modFiles = existsSync("mods") ? readdirSync("mods").filter((f) => f.endsWith(".json")).sort() : [];
     const mods = modFiles.map((f) => JSON.parse(readFileSync(join("mods", f), "utf8")));
-    const plan = buildPlan(mods, rt, (process.env.MOD_ID ?? "").trim(), (process.env.MOD_VERSION ?? "").trim());
+    const plan = buildPlan(
+      mods,
+      rt,
+      (process.env.MOD_ID ?? "").trim(),
+      (process.env.MOD_VERSION ?? "").trim(),
+      (process.env.TARGET ?? "").trim()
+    );
     console.log(JSON.stringify(plan));
     return;
   }
@@ -650,8 +739,10 @@ async function main(): Promise<void> {
     return;
   }
   if (cmd === "prepare-publish") {
-    if (rest.length !== 4) throw new Error("usage: prepare-publish <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash>");
-    cmdPreparePublish(rest[0], rest[1], rest[2], rest[3]);
+    if (rest.length !== 4 && rest.length !== 5) {
+      throw new Error("usage: prepare-publish <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash> [target]");
+    }
+    cmdPreparePublish(rest[0], rest[1], rest[2], rest[3], (rest[4] ?? "").trim());
     return;
   }
   if (cmd === "apply") {

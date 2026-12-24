@@ -19,13 +19,16 @@ on:
         description: "Optional Marrow release version from runtime.json (defaults to latest.stable)"
         required: false
         type: string
+      target:
+        description: "Optional target OS: linux-x86_64, windows-x86_64, or macos-arm64 (defaults to all)"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
-concurrency:
-  group: build-clots-${{ github.ref }}-${{ github.event.inputs.mod_id || 'all' }}-${{ github.event.inputs.version || 'all' }}
-  cancel-in-progress: false
-
+# Concurrency is set per job (not workflow-wide) so a slow or queued OS runner
+# never blocks another OS from building or publishing, or blocks newer pushes.
 jobs:
   plan:
     name: Plan missing .clot layers
@@ -35,7 +38,12 @@ jobs:
       contents: read
     outputs:
       has_work: ${{ steps.plan.outputs.has_work }}
-      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work_linux: ${{ steps.plan.outputs.has_work_linux }}
+      has_work_windows: ${{ steps.plan.outputs.has_work_windows }}
+      has_work_macos: ${{ steps.plan.outputs.has_work_macos }}
+      matrix_linux: ${{ steps.plan.outputs.matrix_linux }}
+      matrix_windows: ${{ steps.plan.outputs.matrix_windows }}
+      matrix_macos: ${{ steps.plan.outputs.matrix_macos }}
       marrow_version: ${{ steps.plan.outputs.marrow_version }}
       sdk_schema_hash: ${{ steps.plan.outputs.sdk_schema_hash }}
       blood_version: ${{ steps.plan.outputs.blood_version }}
@@ -46,312 +54,130 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - name: Compute missing (mod, version, target) matrix
+      - name: Compute missing (mod, version, target) matrices
         id: plan
         shell: bash
         env:
           MOD_ID: ${{ github.event.inputs.mod_id }}
           MOD_VERSION: ${{ github.event.inputs.version }}
           MARROW_VERSION: ${{ github.event.inputs.marrow_version }}
+          TARGET: ${{ github.event.inputs.target }}
         run: |
           set -euo pipefail
           PLAN_JSON="$(bun scripts/clot-ci.ts plan)"
           HAS_WORK="$(printf '%s' "$PLAN_JSON" | jq -r '.has_work')"
-          MATRIX="$(printf '%s' "$PLAN_JSON" | jq -c '.matrix')"
+          HAS_LINUX="$(printf '%s' "$PLAN_JSON" | jq -r '.has_work_linux')"
+          HAS_WINDOWS="$(printf '%s' "$PLAN_JSON" | jq -r '.has_work_windows')"
+          HAS_MACOS="$(printf '%s' "$PLAN_JSON" | jq -r '.has_work_macos')"
+          MATRIX_LINUX="$(printf '%s' "$PLAN_JSON" | jq -c '.matrix_linux')"
+          MATRIX_WINDOWS="$(printf '%s' "$PLAN_JSON" | jq -c '.matrix_windows')"
+          MATRIX_MACOS="$(printf '%s' "$PLAN_JSON" | jq -c '.matrix_macos')"
           MVER="$(printf '%s' "$PLAN_JSON" | jq -r '.marrow_version')"
           SHASH="$(printf '%s' "$PLAN_JSON" | jq -r '.sdk_schema_hash')"
           BVER="$(printf '%s' "$PLAN_JSON" | jq -r '.blood_version')"
           {
             echo "has_work=${HAS_WORK}"
-            echo "matrix=${MATRIX}"
+            echo "has_work_linux=${HAS_LINUX}"
+            echo "has_work_windows=${HAS_WINDOWS}"
+            echo "has_work_macos=${HAS_MACOS}"
+            echo "matrix_linux=${MATRIX_LINUX}"
+            echo "matrix_windows=${MATRIX_WINDOWS}"
+            echo "matrix_macos=${MATRIX_MACOS}"
             echo "marrow_version=${MVER}"
             echo "sdk_schema_hash=${SHASH}"
             echo "blood_version=${BVER}"
           } >> "$GITHUB_OUTPUT"
-          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} jobs=$(printf '%s' "$MATRIX" | jq '.include | length')"
+          N_LINUX="$(printf '%s' "$MATRIX_LINUX" | jq '.include | length')"
+          N_WINDOWS="$(printf '%s' "$MATRIX_WINDOWS" | jq '.include | length')"
+          N_MACOS="$(printf '%s' "$MATRIX_MACOS" | jq '.include | length')"
+          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} linux=${N_LINUX} windows=${N_WINDOWS} macos=${N_MACOS}"
 
-  build:
-    name: Build ${{ matrix.mod_id }}@${{ matrix.version }} (${{ matrix.target }})
+  build-linux:
+    name: Build (linux-x86_64)
     needs: plan
-    if: needs.plan.outputs.has_work == 'true'
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    if: needs.plan.outputs.has_work_linux == 'true'
     # Zero permissions and zero secrets while compiling third-party mod source.
     permissions: {}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+    concurrency:
+      group: build-clots-linux-x86_64-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/build-clot-target.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix_linux }}
 
-      - uses: oven-sh/setup-bun@v2
-
-      - name: Install Linux OpenGL link library
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -e /usr/lib/x86_64-linux-gnu/libGL.so ]; then
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl-dev
-          fi
-
-      - name: Download and verify Marrow release + Blood toolchain
-        shell: pwsh
-        env:
-          TARGET: ${{ matrix.target }}
-          EXT: ${{ matrix.ext }}
-          CLI_NAME: ${{ matrix.cli_name }}
-          MARROW_VERSION: ${{ matrix.marrow_version }}
-          SDK_SCHEMA_HASH: ${{ matrix.sdk_schema_hash }}
-          BLOOD_VERSION: ${{ matrix.blood_version }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $curl = if ($IsWindows) { 'curl.exe' } else { 'curl' }
-          function Assert-Sha256FromSums([string]$filePath, [string]$assetName, [string]$sumsPath) {
-            $lines = Get-Content -LiteralPath $sumsPath
-            $want = $null
-            foreach ($line in $lines) {
-              if ($line -match '^([0-9a-fA-F]{64})\s+\*?(.+)$' -and $Matches[2].Trim() -eq $assetName) {
-                $want = $Matches[1].ToLowerInvariant()
-                break
-              }
-            }
-            if (-not $want) { throw "Missing SHA-256 entry for $assetName in $sumsPath" }
-            $got = (Get-FileHash -Algorithm SHA256 -Path $filePath).Hash.ToLowerInvariant()
-            if ($got -ne $want) { throw "SHA-256 mismatch for $assetName (expected $want, got $got)" }
-          }
-
-          $dl = Join-Path $env:RUNNER_TEMP 'dl'
-          $marrowDir = Join-Path $env:RUNNER_TEMP 'marrow-bin'
-          $sdkDir = Join-Path $env:RUNNER_TEMP 'marrow-sdk'
-          $bloodStage = Join-Path $env:RUNNER_TEMP 'blood-stage'
-          $bloodDir = Join-Path $env:RUNNER_TEMP 'blood'
-          New-Item -ItemType Directory -Force -Path $dl, $marrowDir, $sdkDir, $bloodStage, $bloodDir | Out-Null
-
-          # 1. Marrow release bundle, SDK archive, and release.json (verified against SHA256SUMS).
-          $tag = "v$($env:MARROW_VERSION)"
-          $mBase = "https://github.com/MarrowMC/marrow/releases/download/$tag"
-          $mBundle = "marrow-$tag-$($env:TARGET).$($env:EXT)"
-          $mSdk = "marrow-sdk-$tag.$($env:EXT)"
-          $mSums = Join-Path $dl 'marrow.SHA256SUMS'
-          & $curl -fsSL --retry 3 -o $mSums "$mBase/SHA256SUMS"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          foreach ($name in @($mBundle, $mSdk, 'release.json')) {
-            $dst = Join-Path $dl $name
-            & $curl -fsSL --retry 3 -o $dst "$mBase/$name"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            Assert-Sha256FromSums $dst $name $mSums
-          }
-          $relMeta = Get-Content -LiteralPath (Join-Path $dl 'release.json') -Raw | ConvertFrom-Json
-          if ("$($relMeta.sdk_schema_hash)".ToLowerInvariant() -ne $env:SDK_SCHEMA_HASH.ToLowerInvariant()) {
-            throw "release.json sdk_schema_hash '$($relMeta.sdk_schema_hash)' does not match planned '$($env:SDK_SCHEMA_HASH)'"
-          }
-          if ($env:EXT -eq 'zip') {
-            Expand-Archive -Path (Join-Path $dl $mBundle) -DestinationPath $marrowDir -Force
-            Expand-Archive -Path (Join-Path $dl $mSdk) -DestinationPath $sdkDir -Force
-          } else {
-            & tar -xzf (Join-Path $dl $mBundle) -C $marrowDir
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            & tar -xzf (Join-Path $dl $mSdk) -C $sdkDir
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-          }
-          $marrowBin = Join-Path $marrowDir "bin/$($env:CLI_NAME)"
-          if (-not $IsWindows) { & chmod +x $marrowBin }
-
-          # 2. Blood toolchain (verified against SHA256SUMS.txt).
-          $bVer = $env:BLOOD_VERSION
-          $bBase = "https://github.com/anomalyco/blood/releases/download/v$bVer"
-          $bAsset = "blood-$bVer-$($env:TARGET).$($env:EXT)"
-          $bSums = Join-Path $dl 'blood.SHA256SUMS.txt'
-          $bArc = Join-Path $dl $bAsset
-          & $curl -fsSL --retry 3 -o $bSums "$bBase/SHA256SUMS.txt"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          & $curl -fsSL --retry 3 -o $bArc "$bBase/$bAsset"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Assert-Sha256FromSums $bArc $bAsset $bSums
-          if ($env:EXT -eq 'zip') {
-            Expand-Archive -Path $bArc -DestinationPath $bloodStage -Force
-          } else {
-            & tar -xzf $bArc -C $bloodStage
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-          }
-          $top = @(Get-ChildItem -LiteralPath $bloodStage -Force)
-          if ($top.Count -eq 1 -and $top[0].PSIsContainer -and -not (Test-Path (Join-Path $bloodStage 'bin/blood')) -and -not (Test-Path (Join-Path $bloodStage 'bin/blood.exe'))) {
-            Get-ChildItem -LiteralPath $top[0].FullName -Force | Move-Item -Destination $bloodDir
-          } else {
-            Get-ChildItem -LiteralPath $bloodStage -Force | Move-Item -Destination $bloodDir
-          }
-          $exe = if ($IsWindows) { 'blood.exe' } else { 'blood' }
-          $bloodBin = (Get-ChildItem -LiteralPath $bloodDir -Recurse -Depth 3 -File -Filter $exe | Select-Object -First 1).FullName
-          if (-not $IsWindows) { & chmod +x $bloodBin }
-          $std = @((Join-Path $bloodDir 'share/blood/std-store'), (Join-Path $bloodDir 'std-store')) | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if ($std) { "BLOOD_STD_STORE=$std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 }
-          "MARROW_BIN=$marrowBin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "MARROW_SDK_DIR=$sdkDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          (Split-Path -Parent $bloodBin) | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          & $bloodBin --version
-          & $marrowBin --version
-
-      - name: Fetch source layers and compile .clot (no mod code execution)
-        shell: pwsh
-        env:
-          MOD_ID: ${{ matrix.mod_id }}
-          MOD_VERSION: ${{ matrix.version }}
-          MC_VERSION: ${{ matrix.mc }}
-          TARGET: ${{ matrix.target }}
-          MARROW_VERSION: ${{ matrix.marrow_version }}
-          SDK_SCHEMA_HASH: ${{ matrix.sdk_schema_hash }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $srcDir = Join-Path $env:RUNNER_TEMP 'mod-src'
-          $dbDir = Join-Path $env:RUNNER_TEMP 'blood-db'
-          $outDir = Join-Path $env:RUNNER_TEMP 'clot-out'
-          New-Item -ItemType Directory -Force -Path $srcDir, $outDir | Out-Null
-
-          & bun scripts/clot-ci.ts fetch-extract $env:MOD_ID $env:MOD_VERSION $srcDir
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-          $stem = "$($env:MOD_ID)-$($env:MOD_VERSION)-$($env:TARGET)"
-          $clotPath = Join-Path $outDir "$stem.clot"
-          $metaPath = Join-Path $outDir "$stem.json"
-
-          # content_exporter imports mods with caps: [], and this job has zero permissions/secrets.
-          # Enable content export (MCNT blocks/items) for official: true mods; keep --no-export-content for third-party mods.
-          $modMeta = Get-Content -LiteralPath (Join-Path 'mods' "$($env:MOD_ID).json") -Raw | ConvertFrom-Json
-          # Multi-mod Pack archives (such as vessel) ship a root marrow.blood (no root package.blood)
-          # with bundled sub-mods under mods/; Marrow v0.3.3 fuse discovers them from mods/ directly.
-          $fuseDir = $srcDir
-          if ((Test-Path (Join-Path $srcDir 'mods') -PathType Container) -and -not (Test-Path (Join-Path $srcDir 'package.blood'))) {
-            $fuseDir = Join-Path $srcDir 'mods'
-          }
-          $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
-          if ($modMeta.official -ne $true) {
-            $fuseArgs += '--no-export-content'
-          }
-          $fuseArgs += @('-o', $clotPath)
-          & $env:MARROW_BIN @fuseArgs
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-          & bun scripts/clot-ci.ts record $clotPath $metaPath $env:MOD_ID $env:MOD_VERSION $env:TARGET $env:MARROW_VERSION $env:SDK_SCHEMA_HASH
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: clot-${{ matrix.mod_id }}-${{ matrix.version }}-${{ matrix.target }}
-          path: ${{ runner.temp }}/clot-out/*
-          if-no-files-found: error
-          retention-days: 7
-
-  publish:
-    name: Verify, upload .clot releases, and open PR
-    needs: [plan, build]
-    if: always() && needs.plan.outputs.has_work == 'true' && (needs.build.result == 'success' || needs.build.result == 'failure')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  publish-linux:
+    name: Publish (linux-x86_64)
+    needs: [plan, build-linux]
+    if: always() && needs.plan.outputs.has_work_linux == 'true' && (needs.build-linux.result == 'success' || needs.build-linux.result == 'failure')
     permissions:
       contents: write
       pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+    concurrency:
+      group: publish-clots-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/publish-clot-target.yml
+    with:
+      target: linux-x86_64
+      marrow_version: ${{ needs.plan.outputs.marrow_version }}
+      sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}
 
-      - uses: oven-sh/setup-bun@v2
+  build-windows:
+    name: Build (windows-x86_64)
+    needs: plan
+    if: needs.plan.outputs.has_work_windows == 'true'
+    # Zero permissions and zero secrets while compiling third-party mod source.
+    permissions: {}
+    concurrency:
+      group: build-clots-windows-x86_64-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/build-clot-target.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix_windows }}
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: clot-*
-          path: ${{ runner.temp }}/clot-artifacts
-          merge-multiple: true
+  publish-windows:
+    name: Publish (windows-x86_64)
+    needs: [plan, build-windows]
+    if: always() && needs.plan.outputs.has_work_windows == 'true' && (needs.build-windows.result == 'success' || needs.build-windows.result == 'failure')
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: publish-clots-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/publish-clot-target.yml
+    with:
+      target: windows-x86_64
+      marrow_version: ${{ needs.plan.outputs.marrow_version }}
+      sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}
 
-      - name: Re-verify .clot artifacts, upload releases, and open PR
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          MARROW_VERSION: ${{ needs.plan.outputs.marrow_version }}
-          SDK_SCHEMA_HASH: ${{ needs.plan.outputs.sdk_schema_hash }}
-        run: |
-          set -euo pipefail
-          ART_DIR="$RUNNER_TEMP/clot-artifacts"
-          PUB_DIR="$RUNNER_TEMP/clot-publish"
-          bun scripts/clot-ci.ts prepare-publish "$ART_DIR" "$PUB_DIR" "$MARROW_VERSION" "$SDK_SCHEMA_HASH"
-          MANIFEST="$PUB_DIR/manifest.json"
+  build-macos:
+    name: Build (macos-arm64)
+    needs: plan
+    if: needs.plan.outputs.has_work_macos == 'true'
+    # Zero permissions and zero secrets while compiling third-party mod source.
+    permissions: {}
+    concurrency:
+      group: build-clots-macos-arm64-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/build-clot-target.yml
+    with:
+      matrix: ${{ needs.plan.outputs.matrix_macos }}
 
-          # Upload each (mod, version, short_sdk_hash) release without overwriting existing assets.
-          COUNT="$(jq '.releases | length' "$MANIFEST")"
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No built .clot artifacts to publish."
-            exit 0
-          fi
-          for i in $(seq 0 $((COUNT - 1))); do
-            TAG="$(jq -r ".releases[$i].tag" "$MANIFEST")"
-            NOTES="$(jq -r ".releases[$i].notes_file" "$MANIFEST")"
-            MOD_ID="$(jq -r ".releases[$i].mod_id" "$MANIFEST")"
-            MOD_VER="$(jq -r ".releases[$i].version" "$MANIFEST")"
-            mapfile -t FILES < <(jq -r ".releases[$i].assets[].path" "$MANIFEST")
-            if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-              EXISTING="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')"
-              TO_UPLOAD=()
-              for f in "${FILES[@]}"; do
-                base="$(basename "$f")"
-                if ! printf '%s\n' "$EXISTING" | grep -Fxq "$base"; then
-                  TO_UPLOAD+=("$f")
-                fi
-              done
-              if [ "${#TO_UPLOAD[@]}" -gt 0 ]; then
-                gh release upload "$TAG" "${TO_UPLOAD[@]}" --repo "$REPO"
-              fi
-            else
-              gh release create "$TAG" "${FILES[@]}" \
-                --repo "$REPO" \
-                --title "${MOD_ID} ${MOD_VER} .clot (Marrow v${MARROW_VERSION})" \
-                --notes-file "$NOTES" \
-                --latest=false
-            fi
-          done
-
-          bun scripts/clot-ci.ts apply "$MANIFEST"
-          if git diff --quiet -- mods/; then
-            echo "No mods/*.json changes needed."
-            exit 0
-          fi
-
-          SHORT_HASH="$(printf '%s' "$SDK_SCHEMA_HASH" | cut -c3-14 | tr '[:upper:]' '[:lower:]')"
-          BRANCH="ci/clots-${SHORT_HASH}-${RUN_ID}"
-          BASE_SHA="$(git rev-parse HEAD)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add mods/
-          git commit -m "chore(clots): attach .clot layers for Marrow v${MARROW_VERSION} (${SHORT_HASH})"
-
-          bun scripts/validate.ts --base "$BASE_SHA" --fetch-new
-
-          BODY_FILE="$PUB_DIR/pr-body.md"
-          {
-            echo "## Summary"
-            echo ""
-            echo "Attach registry-built \`.clot\` layers compiled from reviewed source layers for Marrow \`v${MARROW_VERSION}\` (\`sdk_schema_hash\`: \`${SDK_SCHEMA_HASH}\`)."
-            echo ""
-            echo "This PR requires manual maintainer review and is never auto-merged."
-            echo ""
-            echo "## Releases"
-            echo ""
-            jq -r '.releases[] | "- `\(.tag)` (`\(.mod_id)@\(.version)`): " + ([.assets[].kind] | join(", "))' "$MANIFEST"
-          } > "$BODY_FILE"
-
-          git push -u origin "$BRANCH"
-          if ! gh pr create \
-            --repo "$REPO" \
-            --base main \
-            --head "$BRANCH" \
-            --title "chore(clots): attach .clot layers for Marrow v${MARROW_VERSION} (${SHORT_HASH})" \
-            --body-file "$BODY_FILE"; then
-            echo "::notice::Pushed branch $BRANCH (org policy blocks GITHUB_TOKEN PR creation). Open PR: https://github.com/$REPO/compare/main...$BRANCH"
-            echo "Branch `$BRANCH` pushed. Open PR: https://github.com/$REPO/compare/main...$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          fi
+  publish-macos:
+    name: Publish (macos-arm64)
+    needs: [plan, build-macos]
+    if: always() && needs.plan.outputs.has_work_macos == 'true' && (needs.build-macos.result == 'success' || needs.build-macos.result == 'failure')
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: publish-clots-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/publish-clot-target.yml
+    with:
+      target: macos-arm64
+      marrow_version: ${{ needs.plan.outputs.marrow_version }}
+      sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}

@@ -1,0 +1,151 @@
+name: Publish .clot target
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: "Target OS to publish (linux-x86_64, windows-x86_64, or macos-arm64)"
+        required: true
+        type: string
+      marrow_version:
+        description: "Planned Marrow release version"
+        required: true
+        type: string
+      sdk_schema_hash:
+        description: "Planned SDK schema hash"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Verify, upload .clot releases, and open PR (${{ inputs.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clot-*-${{ inputs.target }}
+          path: ${{ runner.temp }}/clot-artifacts
+          merge-multiple: true
+
+      - name: Re-verify .clot artifacts, upload releases, and open PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          TARGET: ${{ inputs.target }}
+          MARROW_VERSION: ${{ inputs.marrow_version }}
+          SDK_SCHEMA_HASH: ${{ inputs.sdk_schema_hash }}
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            linux-x86_64|windows-x86_64|macos-arm64) ;;
+            *) echo "::error::Invalid target: $TARGET"; exit 1 ;;
+          esac
+
+          ART_DIR="$RUNNER_TEMP/clot-artifacts"
+          PUB_DIR="$RUNNER_TEMP/clot-publish"
+          bun scripts/clot-ci.ts prepare-publish "$ART_DIR" "$PUB_DIR" "$MARROW_VERSION" "$SDK_SCHEMA_HASH" "$TARGET"
+          MANIFEST="$PUB_DIR/manifest.json"
+
+          # Upload each (mod, version, short_sdk_hash) release without overwriting existing assets.
+          COUNT="$(jq '.releases | length' "$MANIFEST")"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No built .clot artifacts to publish for ${TARGET}."
+            exit 0
+          fi
+
+          upload_missing_assets() {
+            local tag="$1"
+            shift
+            local existing
+            existing="$(gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[].name')"
+            local to_upload=()
+            local f base
+            for f in "$@"; do
+              base="$(basename "$f")"
+              if ! printf '%s\n' "$existing" | grep -Fxq "$base"; then
+                to_upload+=("$f")
+              fi
+            done
+            if [ "${#to_upload[@]}" -gt 0 ]; then
+              gh release upload "$tag" "${to_upload[@]}" --repo "$REPO"
+            fi
+          }
+
+          for i in $(seq 0 $((COUNT - 1))); do
+            TAG="$(jq -r ".releases[$i].tag" "$MANIFEST")"
+            NOTES="$(jq -r ".releases[$i].notes_file" "$MANIFEST")"
+            MOD_ID="$(jq -r ".releases[$i].mod_id" "$MANIFEST")"
+            MOD_VER="$(jq -r ".releases[$i].version" "$MANIFEST")"
+            mapfile -t FILES < <(jq -r ".releases[$i].assets[].path" "$MANIFEST")
+            if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+              upload_missing_assets "$TAG" "${FILES[@]}"
+            elif ! gh release create "$TAG" "${FILES[@]}" \
+              --repo "$REPO" \
+              --title "${MOD_ID} ${MOD_VER} .clot (Marrow v${MARROW_VERSION})" \
+              --notes-file "$NOTES" \
+              --latest=false; then
+              # Another target OS may have just created the same release tag.
+              if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+                upload_missing_assets "$TAG" "${FILES[@]}"
+              else
+                echo "::error::Failed to create release $TAG and tag does not exist."
+                exit 1
+              fi
+            fi
+          done
+
+          bun scripts/clot-ci.ts apply "$MANIFEST"
+          if git diff --quiet -- mods/; then
+            echo "No mods/*.json changes needed for ${TARGET}."
+            exit 0
+          fi
+
+          SHORT_HASH="$(printf '%s' "$SDK_SCHEMA_HASH" | cut -c3-14 | tr '[:upper:]' '[:lower:]')"
+          BRANCH="ci/clots-${SHORT_HASH}-${TARGET}-${RUN_ID}"
+          BASE_SHA="$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add mods/
+          git commit -m "chore(clots): attach ${TARGET} .clot layers for Marrow v${MARROW_VERSION} (${SHORT_HASH})"
+
+          bun scripts/validate.ts --base "$BASE_SHA" --fetch-new
+
+          BODY_FILE="$PUB_DIR/pr-body.md"
+          {
+            echo "## Summary"
+            echo ""
+            echo "Attach registry-built \`${TARGET}\` \`.clot\` layers compiled from reviewed source layers for Marrow \`v${MARROW_VERSION}\` (\`sdk_schema_hash\`: \`${SDK_SCHEMA_HASH}\`)."
+            echo ""
+            echo "This PR requires manual maintainer review and is never auto-merged."
+            echo ""
+            echo "## Releases"
+            echo ""
+            jq -r '.releases[] | "- `\(.tag)` (`\(.mod_id)@\(.version)`): " + ([.assets[].kind] | join(", "))' "$MANIFEST"
+          } > "$BODY_FILE"
+
+          git push -u origin "$BRANCH"
+          if ! gh pr create \
+            --repo "$REPO" \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore(clots): attach ${TARGET} .clot layers for Marrow v${MARROW_VERSION} (${SHORT_HASH})" \
+            --body-file "$BODY_FILE"; then
+            echo "::notice::Pushed branch $BRANCH (org policy blocks GITHUB_TOKEN PR creation). Open PR: https://github.com/$REPO/compare/main...$BRANCH"
+            echo "Branch \`$BRANCH\` pushed. Open PR: https://github.com/$REPO/compare/main...$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          fi
