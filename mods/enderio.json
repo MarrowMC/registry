@@ -117,8 +117,29 @@
           "urls": [
             "https://github.com/MarrowMC/enderio/releases/download/v0.0.3/enderio-assets-17afd7d2.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "b48fb8b6a22977610eaa19b124d91da4e9a44077e1a5955a012c4f7f2a2f5660",
+          "size": 8442496,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.3-8609cd4896c8/enderio-0.0.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "11e473b7b84f0d70c08f772cdfee47d166a6983f10f33f5dfba128da424c850a",
+          "size": 8547904,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.3-8609cd4896c8/enderio-0.0.3-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
     }
   ]
 }

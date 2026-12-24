@@ -110,8 +110,29 @@
           "urls": [
             "https://github.com/MarrowMC/laserio/releases/download/v0.0.2/laserio-assets-e1be5d3c.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d94fc6f7ab4dee53475311f66ec843bdab2211303444e1cf9a92208b80b7b52b",
+          "size": 2612544,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.2-8609cd4896c8/laserio-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6e032f5e338c38a8d25328cad0d6aa3b214da2e9ea6ce843f304f9595f138345",
+          "size": 2593024,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.2-8609cd4896c8/laserio-0.0.2-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
     }
   ]
 }

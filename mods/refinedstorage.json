@@ -109,8 +109,29 @@
           "urls": [
             "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.2/refinedstorage-assets-3dbeffc2.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5a6d18b051ad3a51a2dab5a63db59a7b9f8565418f0bbee05a35a73c39dbd5ed",
+          "size": 10103104,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.2-8609cd4896c8/refinedstorage-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "40b7433bb35d81b3d35bab78c5da35ddaf8db0e61f90567aaf8a740d171bf06d",
+          "size": 10267328,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.2-8609cd4896c8/refinedstorage-0.0.2-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
     }
   ]
 }
