@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "aetherblock",
+  "name": "Aetherblock",
+  "summary": "Bright blocky Vanilla+ lighting with sculpted voxel clouds, glowing ores, and clear water.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 32,
+  "category": "Vanilla+",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-aetherblock.webp",
+  "about": [
+    "Aetherblock keeps Minecraft's blocky silhouette intact while adding crisp shadows, vivid skies, 3D blocky clouds, and boosted emissive ores.",
+    "Styled for everyday survival with ACES tone mapping, readable shadows, subtle night aurora, and clean stylized water."
+  ]
+}

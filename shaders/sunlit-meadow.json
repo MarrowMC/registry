@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "sunlit-meadow",
+  "name": "Sunlit Meadow",
+  "summary": "Warm cel-shaded painterly look with soft outlines, bright skies, and anime water.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 33,
+  "category": "Painterly",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-sunlit-meadow.webp",
+  "about": [
+    "Sunlit Meadow shifts the world into a warm, hand-painted palette using three-band cel shading, subtle warm-brown outlines, and light paper grain.",
+    "Painterly clouds and bright turquoise anime water keep outdoor builds lively and easy to read."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "neon-rain",
+  "name": "Neon Rain",
+  "summary": "Cyberpunk noir with rain-slick surfaces, heavy colored voxel light, and glowing bloom.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 34,
+  "category": "Stylized",
+  "before": "https://marrowmc.com/media/bs-v2-van-s5-night.webp",
+  "after": "https://marrowmc.com/media/bs-v2-neon-rain.webp",
+  "about": [
+    "Neon Rain coats stone and roofs in persistent wetness so lanterns, sea lanterns, and emissive blocks bounce across puddles with strong colored voxel lighting.",
+    "Cool smog-noir skies, storm clouds, halation, and fine film grain give night cities and bases a sharp retro-future mood."
+  ]
+}

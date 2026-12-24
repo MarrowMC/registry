@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "prism",
+  "name": "Prism",
+  "summary": "Dreamy pastel skies paired with shimmering iridescent water and soft glowing highlights.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 42,
+  "category": "Stylized",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-prism.webp",
+  "about": [
+    "Prism wraps the landscape in lavender and peach pastel skies, painterly clouds, and soft iridescent shimmer across water surfaces.",
+    "Gentle halation, subtle aurora, and AgX tone mapping keep bright scenes airy instead of washed out."
+  ]
+}

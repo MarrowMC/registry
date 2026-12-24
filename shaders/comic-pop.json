@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "comic-pop",
+  "name": "Comic Pop",
+  "summary": "Graphic novel shading with crisp black ink outlines, halftone dots, and bold color.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 41,
+  "category": "Stylized",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-comic-pop.webp",
+  "about": [
+    "Comic Pop turns every frame into a printed panel with full-strength dark ink contours, three-band cel shading, halftone shadow dots, and subtle paper grain.",
+    "High contrast and PBR Neutral tone mapping keep bright greens, skies, and anime water snapping cleanly."
+  ]
+}

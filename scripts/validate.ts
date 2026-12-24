@@ -1962,19 +1962,47 @@ function validateLookParams(params: any, ctx: string, errs: string[]): void {
   }
 }
 
-function validateShader(obj: any, fileId: string, errs: string[]): void {
+const MAX_SIGNATURE_ABOUT_ITEMS = 8;
+const MAX_SIGNATURE_ABOUT_LEN = 500;
+const MAX_SIGNATURE_PRESET = 65535;
+const MAX_SIGNATURE_CATEGORY_LEN = 32;
+const ALLOWED_SIGNATURE_SHADER_KEYS = new Set([
+  "schema",
+  "id",
+  "name",
+  "summary",
+  "kind",
+  "owners",
+  "author",
+  "official",
+  "license",
+  "requires",
+  "latest",
+  "preset",
+  "category",
+  "before",
+  "after",
+  "about",
+]);
+
+export function validateShader(
+  obj: any,
+  fileId: string,
+  errs: string[],
+  bloodstreamVersions?: ReadonlySet<string>,
+): void {
   const ctx = `shaders/${fileId}.json`;
-  if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) { errs.push(`${ctx}: must be a JSON object`); return; }
   if (obj.schema !== 1) errs.push(`${ctx}: schema must be 1`);
   if (obj.id !== fileId || !ID_RE.test(obj.id)) errs.push(`${ctx}: id must match filename and ${ID_RE}`);
-  if (typeof obj.name !== "string" || obj.name.trim().length < 2 || obj.name.length > 64) {
+  if (typeof obj.name !== "string" || obj.name.trim().length < 2 || obj.name.length > 64 || /[\x00-\x1f\x7f]/.test(obj.name)) {
     errs.push(`${ctx}: name must be 2..64 chars`);
   }
-  if (typeof obj.summary !== "string" || obj.summary.trim().length < 8 || obj.summary.length > 160) {
+  if (typeof obj.summary !== "string" || obj.summary.trim().length < 8 || obj.summary.length > 160 || /[\x00-\x1f\x7f]/.test(obj.summary)) {
     errs.push(`${ctx}: summary must be 8..160 chars`);
   }
-  if (obj.kind !== "look" && obj.kind !== "pack") {
-    errs.push(`${ctx}: kind must be 'look' or 'pack'`);
+  if (obj.kind !== "look" && obj.kind !== "pack" && obj.kind !== "signature") {
+    errs.push(`${ctx}: kind must be 'look', 'pack', or 'signature'`);
   }
   if (obj.kind === "pack" && !NATIVE_SHADER_PACKS_OPEN) {
     errs.push(`${ctx}: full native shader packs (bloodstream-v1) are not open yet; submit a 'look' for now`);
@@ -1990,6 +2018,55 @@ function validateShader(obj: any, fileId: string, errs: string[]): void {
     errs.push(`${ctx}: after must be an HTTPS URL or null`);
   }
   validateOwners(obj.owners, ctx, errs);
+  if (obj.kind === "signature") {
+    if (obj.official !== true) {
+      errs.push(`${ctx}: signature shaders must set official: true (built into Bloodstream)`);
+    }
+    if (obj.versions !== undefined) {
+      errs.push(`${ctx}: signature shaders must not define 'versions'`);
+    }
+    if (obj.params !== undefined) {
+      errs.push(`${ctx}: signature shaders must not define 'params'`);
+    }
+    for (const key of Object.keys(obj)) {
+      if (!ALLOWED_SIGNATURE_SHADER_KEYS.has(key)) {
+        errs.push(`${ctx}: unknown field '${key}' for signature shader`);
+      }
+    }
+    if (typeof obj.latest !== "string" || !SEMVER_RE.test(obj.latest)) {
+      errs.push(`${ctx}: signature shader 'latest' must be a valid semver (first Bloodstream version with this shader)`);
+    } else if (bloodstreamVersions && bloodstreamVersions.size > 0 && !bloodstreamVersions.has(obj.latest)) {
+      errs.push(`${ctx}: signature shader 'latest' (${obj.latest}) does not match any version in mods/bloodstream.json`);
+    }
+    if (obj.preset !== undefined) {
+      if (!Number.isSafeInteger(obj.preset) || obj.preset < 0 || obj.preset > MAX_SIGNATURE_PRESET) {
+        errs.push(`${ctx}: preset must be an integer in 0..${MAX_SIGNATURE_PRESET}`);
+      }
+    }
+    if (obj.category !== undefined) {
+      if (
+        typeof obj.category !== "string" ||
+        obj.category.trim().length === 0 ||
+        obj.category.length > MAX_SIGNATURE_CATEGORY_LEN ||
+        /[\x00-\x1f\x7f]/.test(obj.category)
+      ) {
+        errs.push(`${ctx}: category must be a non-empty string of at most ${MAX_SIGNATURE_CATEGORY_LEN} chars`);
+      }
+    }
+    if (obj.about !== undefined) {
+      if (!Array.isArray(obj.about) || obj.about.length === 0 || obj.about.length > MAX_SIGNATURE_ABOUT_ITEMS) {
+        errs.push(`${ctx}: about must be an array of 1..${MAX_SIGNATURE_ABOUT_ITEMS} strings`);
+      } else {
+        for (const p of obj.about) {
+          if (typeof p !== "string" || p.trim().length === 0 || p.length > MAX_SIGNATURE_ABOUT_LEN || /[\x00-\x1f\x7f]/.test(p)) {
+            errs.push(`${ctx}: each about paragraph must be 1..${MAX_SIGNATURE_ABOUT_LEN} chars with no control characters`);
+            break;
+          }
+        }
+      }
+    }
+    return;
+  }
   if (!Array.isArray(obj.versions) || obj.versions.length === 0) {
     errs.push(`${ctx}: versions must be a non-empty array`);
     return;
@@ -2029,7 +2106,7 @@ function validatePack(obj: any, fileId: string, modIds: Set<string>, shaderIds: 
   }
   if (obj.recommended_shader !== undefined && obj.recommended_shader !== null) {
     if (typeof obj.recommended_shader !== "string" || !shaderIds.has(obj.recommended_shader)) {
-      errs.push(`${ctx}: recommended_shader '${String(obj.recommended_shader)}' does not exist in shaders/`);
+      errs.push(`${ctx}: recommended_shader '${String(obj.recommended_shader)}' must name an installable 'look' in shaders/`);
     }
   }
   validateOwners(obj.owners, ctx, errs);
@@ -2920,24 +2997,24 @@ async function main(): Promise<void> {
   const packFiles = existsSync(packsDir) ? readdirSync(packsDir).filter((f) => f.endsWith(".json")).sort() : [];
   const shaderFiles = existsSync(shadersDir) ? readdirSync(shadersDir).filter((f) => f.endsWith(".json")).sort() : [];
   const modIds = new Set(modFiles.map((f) => basename(f, ".json")));
-  const shaderIds = new Set(shaderFiles.map((f) => basename(f, ".json")));
+  const bloodstreamVersions = new Set<string>();
+  const lookShaderIds = new Set<string>();
+  const seenSignaturePresets = new Map<number, string>();
 
   for (const f of modFiles) {
     const raw = readFileSync(join(modsDir, f), "utf8");
     if (raw.includes("\u2014")) errs.push(`mods/${f}: contains em dash (U+2014)`);
     try {
-      validateMod(JSON.parse(raw), basename(f, ".json"), errs);
+      const parsed = JSON.parse(raw);
+      const id = basename(f, ".json");
+      validateMod(parsed, id, errs);
+      if (id === "bloodstream" && Array.isArray(parsed?.versions)) {
+        for (const v of parsed.versions) {
+          if (typeof v?.version === "string") bloodstreamVersions.add(v.version);
+        }
+      }
     } catch (e: any) {
       errs.push(`mods/${f}: invalid JSON (${e.message})`);
-    }
-  }
-  for (const f of packFiles) {
-    const raw = readFileSync(join(packsDir, f), "utf8");
-    if (raw.includes("\u2014")) errs.push(`packs/${f}: contains em dash (U+2014)`);
-    try {
-      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, shaderIds, errs);
-    } catch (e: any) {
-      errs.push(`packs/${f}: invalid JSON (${e.message})`);
     }
   }
 
@@ -2945,9 +3022,31 @@ async function main(): Promise<void> {
     const raw = readFileSync(join(shadersDir, f), "utf8");
     if (raw.includes("\u2014")) errs.push(`shaders/${f}: contains em dash (U+2014)`);
     try {
-      validateShader(JSON.parse(raw), basename(f, ".json"), errs);
+      const parsed = JSON.parse(raw);
+      const id = basename(f, ".json");
+      validateShader(parsed, id, errs, bloodstreamVersions);
+      if (parsed?.kind === "look") {
+        lookShaderIds.add(id);
+      } else if (parsed?.kind === "signature" && Number.isSafeInteger(parsed?.preset)) {
+        const prevId = seenSignaturePresets.get(parsed.preset);
+        if (prevId) {
+          errs.push(`shaders/${f}: duplicate signature preset ${parsed.preset} (already used by shaders/${prevId}.json)`);
+        } else {
+          seenSignaturePresets.set(parsed.preset, id);
+        }
+      }
     } catch (e: any) {
       errs.push(`shaders/${f}: invalid JSON (${e.message})`);
+    }
+  }
+
+  for (const f of packFiles) {
+    const raw = readFileSync(join(packsDir, f), "utf8");
+    if (raw.includes("\u2014")) errs.push(`packs/${f}: contains em dash (U+2014)`);
+    try {
+      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, lookShaderIds, errs);
+    } catch (e: any) {
+      errs.push(`packs/${f}: invalid JSON (${e.message})`);
     }
   }
   if (existsSync("runtime.json")) {
@@ -3046,6 +3145,10 @@ async function main(): Promise<void> {
       if (cur.needs_pc_access && !prev.needs_pc_access) {
         autoMerge = false;
         reason = `requests PC access in ${file}`;
+      }
+      if (file.startsWith("shaders/") && (prev.kind !== cur.kind || prev.kind === "signature" || cur.kind === "signature")) {
+        autoMerge = false;
+        reason = `signature shader or kind change requires manual review: ${file}`;
       }
 
       const prevVers = new Map<string, any>((prev.versions ?? []).map((v: any) => [v.version, v]));

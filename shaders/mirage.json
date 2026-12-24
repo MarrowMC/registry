@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "mirage",
+  "name": "Mirage",
+  "summary": "Scorched desert cinema with amber dust skies, strong sun shafts, and rising heat haze.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 43,
+  "category": "Film",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-mirage.webp",
+  "about": [
+    "Mirage casts the world in dry, sun-baked amber with dusty skies, deep shadow contrast, strong godrays, and shimmering heat haze.",
+    "Surfaces stay bone dry with light halation, film grain, and AgX Punchy tone mapping for sweeping canyon and desert shots."
+  ]
+}

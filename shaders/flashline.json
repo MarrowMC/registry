@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "flashline",
+  "name": "Flashline",
+  "summary": "Ultra-fast, crisp clarity with minimal fog, zero vignette, and sharp readable sightlines.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 44,
+  "category": "Fast",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-flashline.webp",
+  "about": [
+    "Flashline is tuned for snappy, high-visibility play. It trims bloom, fog, and vignette down to the essentials while keeping clean shadows, vivid skies, and clear stylized water.",
+    "Pair it with the Flash quality profile in the B drawer for the lightest native HDR path."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "solstice",
+  "name": "Solstice",
+  "summary": "Photoreal HDR flagship with physical sky, volumetric clouds, and crisp water reflections.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 31,
+  "category": "Photoreal",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-solstice.webp",
+  "about": [
+    "Solstice is Bloodstream's flagship photoreal HDR shader. It pairs a physical sky, volumetric Nubis clouds, soft shadows, and realistic water with AgX Punchy tone mapping.",
+    "Built directly into Bloodstream for Minecraft 26.4.1 on Vulkan and Metal 3. Press B in game to switch to Solstice or scale it across 5 quality profiles."
+  ]
+}

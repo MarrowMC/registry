@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { deflateRawSync } from "node:zlib";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MAX_FEED_FILE_BYTES, verifyFeedDir } from "./verify-feed";
 import {
   ALLOWED_CATEGORIES,
   blake3Hex,
@@ -23,6 +26,7 @@ import {
   scanZipSafety,
   validateEntryPermissions,
   validateMod,
+  validateShader,
   verifyCodeArchive,
 } from "./validate.ts";
 
@@ -928,5 +932,163 @@ describe("canonical capability permissions (#42)", () => {
     const omitDiff = evaluateModDiff(legacyPrev, newVerOmitted, "mods/demo.json", "alice");
     expect(omitDiff.errors).toEqual([]);
     expect(omitDiff.autoMerge).toBe(true);
+  });
+});
+
+describe("signature shader validation", () => {
+  const makeSig = (overrides: Record<string, unknown> = {}) => ({
+    schema: 1,
+    id: "solstice",
+    name: "Solstice",
+    summary: "Photoreal HDR flagship with physical sky and crisp water.",
+    kind: "signature",
+    owners: ["Hona"],
+    author: "MarrowMC",
+    official: true,
+    license: "MIT",
+    requires: "bloodstream",
+    latest: "0.0.2",
+    preset: 31,
+    category: "Photoreal",
+    before: "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+    after: "https://marrowmc.com/media/bs-v2-solstice.webp",
+    about: ["First paragraph.", "Second paragraph."],
+    ...overrides,
+  });
+  const bsVers = new Set(["0.0.1", "0.0.2"]);
+
+  test("accepts a valid kind: signature entry without versions or params", () => {
+    const errs: string[] = [];
+    validateShader(makeSig(), "solstice", errs, bsVers);
+    expect(errs).toEqual([]);
+  });
+
+  test("rejects versions, params, non-official, unknown fields, and bad latest/about/preset", () => {
+    const badCases: Array<Record<string, unknown>> = [
+      { official: false },
+      { versions: [] },
+      { params: { warmth: 0.1 } },
+      { layers: [] },
+      { extra: true },
+      { latest: "not-semver" },
+      { latest: "0.9.0" },
+      { latest: undefined },
+      { preset: -1 },
+      { preset: 1.5 },
+      { preset: 70000 },
+      { category: "" },
+      { about: [] },
+      { about: ["bad\nline"] },
+      { about: ["x".repeat(501)] },
+      { about: Array(9).fill("ok") },
+      { before: "http://marrowmc.com/a.webp" },
+      { after: "javascript:alert(1)" },
+      { requires: "other" },
+    ];
+    for (const overrides of badCases) {
+      const errs: string[] = [];
+      validateShader(makeSig(overrides), "solstice", errs, bsVers);
+      expect(errs.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("verifyFeedDir", () => {
+  function makeValidFeed(): string {
+    const dir = mkdtempSync(join(tmpdir(), "marrow-verify-feed-"));
+    mkdirSync(join(dir, "mods"), { recursive: true });
+    mkdirSync(join(dir, "packs"), { recursive: true });
+    mkdirSync(join(dir, "shaders"), { recursive: true });
+    writeFileSync(
+      join(dir, "index.json"),
+      JSON.stringify({
+        schema: 1,
+        mc: "26.4.1",
+        mods: [{ id: "demo" }],
+        packs: [{ id: "starter" }],
+        shaders: [
+          { id: "amber-dusk", kind: "look", latest: "0.0.1" },
+          { id: "solstice", kind: "signature", latest: "0.0.2", about: ["Flagship."] },
+        ],
+      })
+    );
+    writeFileSync(join(dir, "runtime.json"), JSON.stringify({ schema: 1, mc: "26.4.1" }));
+    writeFileSync(join(dir, "mods", "demo.json"), JSON.stringify({ schema: 1, id: "demo" }));
+    writeFileSync(join(dir, "packs", "starter.json"), JSON.stringify({ schema: 1, id: "starter" }));
+    writeFileSync(join(dir, "shaders", "amber-dusk.json"), JSON.stringify({ schema: 1, id: "amber-dusk", kind: "look" }));
+    writeFileSync(join(dir, "shaders", "solstice.json"), JSON.stringify({ schema: 1, id: "solstice", kind: "signature", latest: "0.0.2" }));
+    return dir;
+  }
+
+  test("accepts a clean /registry/v1/ output tree including signature shaders", () => {
+    const dir = makeValidFeed();
+    try {
+      const res = verifyFeedDir(dir);
+      expect(res.ok).toBe(true);
+      expect(res.fileCount).toBe(6);
+      expect(res.errors).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("rejects unexpected files, dirs, bad JSON, empty mods, orphans, bad signature shaders, missing runtime, and oversized files", () => {
+    const mutateAndCheck = (mutate: (dir: string) => void, needle: string) => {
+      const dir = makeValidFeed();
+      try {
+        mutate(dir);
+        const res = verifyFeedDir(dir);
+        expect(res.ok).toBe(false);
+        expect(res.errors.join("\n")).toContain(needle);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    mutateAndCheck((d) => writeFileSync(join(d, "index.html"), "<p>no</p>"), "allowlist");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "Bad.json"), '{"schema":1}'), "allowlist");
+    mutateAndCheck((d) => mkdirSync(join(d, "extra")), "unexpected directory");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "demo.json"), ""), "empty");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "demo.json"), "{bad"), "invalid JSON");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "demo.json"), '{"schema":2,"id":"demo"}'), "schema must be 1");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "demo.json"), '{"schema":1,"id":"other"}'), "does not match filename");
+    mutateAndCheck((d) => writeFileSync(join(d, "mods", "orphan.json"), '{"schema":1,"id":"orphan"}'), "orphan file");
+    mutateAndCheck((d) => rmSync(join(d, "mods", "demo.json")), "missing mods/demo.json");
+    mutateAndCheck((d) => rmSync(join(d, "runtime.json")), "runtime.json: missing");
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "shaders", "solstice.json"),
+          JSON.stringify({ schema: 1, id: "solstice", kind: "signature", latest: "0.0.2", versions: [] })
+        ),
+      "must not include versions or params"
+    );
+    mutateAndCheck(
+      (d) => writeFileSync(join(d, "index.json"), JSON.stringify({ schema: 1, mc: "26.4.1", mods: [], packs: [], shaders: [] })),
+      "non-empty array"
+    );
+    mutateAndCheck(
+      (d) => writeFileSync(join(d, "mods", "demo.json"), " ".repeat(MAX_FEED_FILE_BYTES + 1)),
+      "exceeds"
+    );
+
+    // Symlink rejection (skip cleanly on Windows if EPERM without Developer Mode).
+    const dir = makeValidFeed();
+    try {
+      let created = false;
+      try {
+        symlinkSync(join(dir, "runtime.json"), join(dir, "mods", "link.json"));
+        created = true;
+      } catch (e: any) {
+        if (e?.code !== "EPERM") throw e;
+      }
+      if (created) {
+        const res = verifyFeedDir(dir);
+        expect(res.ok).toBe(false);
+        expect(res.errors.join("\n")).toContain("symlink");
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

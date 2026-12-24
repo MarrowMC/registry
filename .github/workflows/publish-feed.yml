@@ -1,0 +1,137 @@
+name: Publish registry feed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mods/**"
+      - "packs/**"
+      - "shaders/**"
+      - "runtime.json"
+      - "scripts/**"
+      - ".github/workflows/publish-feed.yml"
+  # Auto-merge uses GITHUB_TOKEN, which suppresses downstream push events.
+  workflow_run:
+    workflows: ["Auto-merge owner updates"]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: publish-feed-main
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Build, verify, and publish feed/v1
+    if: ${{ github.repository == 'MarrowMC/registry' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out MarrowMC/registry (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Validate registry entries
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun scripts/validate.ts
+
+      - name: Check out MarrowMC/marrow registry generator
+        uses: actions/checkout@v4
+        with:
+          repository: MarrowMC/marrow
+          ref: main
+          path: .marrow
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            site/scripts/gen_registry.ts
+            site/src/data/catalogSeed.ts
+            site/src/lib/capabilities.ts
+
+      - name: Generate and verify /registry/v1/ feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT_DIR="$RUNNER_TEMP/feed-v1"
+          GEN_TS="$RUNNER_TEMP/registry.ts"
+          rm -rf "$OUT_DIR" "$GEN_TS"
+          REGISTRY_DIR="$GITHUB_WORKSPACE" bun .marrow/site/scripts/gen_registry.ts \
+            --require-registry \
+            --out "$OUT_DIR" \
+            --gen-ts "$GEN_TS"
+          bun scripts/verify-feed.ts "$OUT_DIR"
+
+      - name: Publish feed/v1 when changed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$RUNNER_TEMP/feed-v1"
+          FEED_REPO="$RUNNER_TEMP/feed-repo"
+          SOURCE_SHA="$(git rev-parse --short=12 HEAD)"
+          MARROW_SHA="$(git -C .marrow rev-parse --short=12 HEAD)"
+          REMOTE_URL="https://github.com/${REPO}.git"
+
+          AUTH_B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          unset AUTH_B64
+
+          rm -rf "$FEED_REPO"
+          mkdir -p "$FEED_REPO"
+          git -C "$FEED_REPO" init --quiet
+          git -C "$FEED_REPO" config core.autocrlf false
+          git -C "$FEED_REPO" config user.name "github-actions[bot]"
+          git -C "$FEED_REPO" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$FEED_REPO" remote add origin "$REMOTE_URL"
+
+          set +e
+          git -C "$FEED_REPO" ls-remote --exit-code --heads origin refs/heads/feed/v1 >/dev/null
+          LS_RC=$?
+          set -e
+
+          HAS_PARENT=0
+          if [ "$LS_RC" -eq 0 ]; then
+            git -C "$FEED_REPO" fetch --quiet --no-tags --depth=1 origin refs/heads/feed/v1
+            git -C "$FEED_REPO" checkout --quiet -B feed/v1 FETCH_HEAD
+            OLD_TREE="$(git -C "$FEED_REPO" rev-parse 'HEAD^{tree}')"
+            find "$FEED_REPO" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            HAS_PARENT=1
+          elif [ "$LS_RC" -eq 2 ]; then
+            git -C "$FEED_REPO" checkout --quiet --orphan feed/v1
+            OLD_TREE=""
+          else
+            echo "::error::git ls-remote failed with exit code ${LS_RC}."
+            exit 1
+          fi
+
+          cp -R "$OUT_DIR/." "$FEED_REPO/"
+          git -C "$FEED_REPO" add -A
+          NEW_TREE="$(git -C "$FEED_REPO" write-tree)"
+
+          if [ "$HAS_PARENT" -eq 1 ] && [ "$NEW_TREE" = "$OLD_TREE" ]; then
+            echo "feed/v1 is already up to date (tree ${OLD_TREE}); skipping commit and push."
+            exit 0
+          fi
+
+          git -C "$FEED_REPO" commit --quiet -m "chore(feed): publish registry v1 from ${SOURCE_SHA} (marrow ${MARROW_SHA})"
+          git -C "$FEED_REPO" push --quiet origin HEAD:refs/heads/feed/v1
+          echo "Published feed/v1 commit $(git -C "$FEED_REPO" rev-parse --short=12 HEAD) (tree ${NEW_TREE}) from registry ${SOURCE_SHA} and marrow ${MARROW_SHA}."

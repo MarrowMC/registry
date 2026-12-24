@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "borealis",
+  "name": "Borealis",
+  "summary": "Cold arctic nights lit by bright aurora curtains, icy water, and glowing emissives.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 36,
+  "category": "Stylized",
+  "before": "https://marrowmc.com/media/bs-v2-van-s2-night.webp",
+  "after": "https://marrowmc.com/media/bs-v2-borealis.webp",
+  "about": [
+    "Borealis washes the sky in vivid teal and violet aurora ribbons paired with cool moonlight, crisp snow contrast, and icy water shading.",
+    "Lifted emissives and colored lighting make cabins, lanterns, and torches pop warmly against deep winter forests."
+  ]
+}

@@ -91,15 +91,27 @@ Players should not need Blood or a C toolchain to install a mod. Once a source-o
 
 ## Launcher and CLI contract (`/registry/v1/`)
 
-Every deploy of `marrowmc.com` publishes minified, CDN-cached JSON:
+`.github/workflows/publish-feed.yml` validates the repo, generates the minified `/registry/v1/` JSON with `MarrowMC/marrow`'s `site/scripts/gen_registry.ts`, checks every output file with `scripts/verify-feed.ts`, and commits changes to the `feed/v1` branch (using only `GITHUB_TOKEN`, no external secrets). It runs on every push to `main` touching registry data or scripts, after `Auto-merge owner updates` succeeds, hourly (`17 * * * *`), and on `workflow_dispatch`. If any step fails, `feed/v1` is left untouched.
+
+`marrowmc.com`'s Worker serves `/registry/v1/*` live from `feed/v1` (edge-cached for 60 seconds; allow roughly 1 to 5 minutes for GitHub's raw CDN cache to refresh after a merge) and falls back to the last deployed static `dist` snapshot on any upstream error or timeout. The site's own HTML/JS deploy stays manual.
 
 | Endpoint | Purpose |
 |---|---|
 | `GET https://marrowmc.com/registry/v1/index.json` | Compact catalog for search and grids (no full descriptions or version histories) |
 | `GET https://marrowmc.com/registry/v1/mods/<id>.json` | Full mod entry and all versions |
 | `GET https://marrowmc.com/registry/v1/packs/<id>.json` | Full pack entry, pinned mod lists, and optional `recommended_shader` |
-| `GET https://marrowmc.com/registry/v1/shaders/<id>.json` | Native Bloodstream shader entry (inline `look` params; no legacy Iris/OptiFine zips) |
+| `GET https://marrowmc.com/registry/v1/shaders/<id>.json` | Native Bloodstream shader entry (inline `look` params or built-in `signature` metadata; no legacy Iris/OptiFine zips) |
 | `GET https://marrowmc.com/registry/v1/runtime.json` | Supported Minecraft, Blood, and Marrow ABI metadata |
+
+### Signature Shaders (`kind: "signature"`)
+
+Built-in Bloodstream Signature Shaders live alongside installable Looks under `shaders/<id>.json` and in `index.json`'s `shaders` array with `kind: "signature"`.
+
+- `id` matches the exact built-in preset slug in `MarrowMC/marrow`'s `packages/engine/gpu/shader_presets.blood` (for example `solstice`, `halcyon-35`, `flashline`). Launchers select one in a pack's `config/bloodstream.bcfg` with `source_kind = builtin` and `pack = <id>`.
+- `latest` is the first `bloodstream` version that ships the shader (for example `"0.0.2"`).
+- There are no `versions` and no `params` because nothing is downloaded beyond Bloodstream itself.
+- `index.json` emits `id`, `name`, `summary`, `kind`, `author`, `official`, `license`, `requires`, `latest`, `before`, `after`, and `about` (array of short paragraphs). `shaders/<id>.json` also carries `schema`, `owners`, and optional `preset` (engine catalog ID) and `category`.
+- Older launchers skip any `kind` other than `"look"`, and `marrow add shader:<id>` refuses non-`look` entries without writing a file. `packs/*.json` `recommended_shader` stays restricted to installable `kind: "look"` entries. Adding or editing a `signature` shader requires `official: true` and manual maintainer review.
 
 ### Caching and network IO
 

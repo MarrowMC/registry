@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "sumi-e",
+  "name": "Sumi-e",
+  "summary": "Woodblock and ink print look with bold dark contours, paper grain, and patterned waves.",
+  "kind": "signature",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "requires": "bloodstream",
+  "latest": "0.0.2",
+  "preset": 35,
+  "category": "Painterly",
+  "before": "https://marrowmc.com/media/bs-v2-van-s1-day.webp",
+  "after": "https://marrowmc.com/media/bs-v2-sumi-e.webp",
+  "about": [
+    "Sumi-e reimagines terrain as a woodblock print with four-band shading, strong charcoal ink outlines, muted parchment skies, and textured paper grain.",
+    "Rivers and oceans switch to stylized woodblock water with deep indigo bands and crisp white wave crests."
+  ]
+}
