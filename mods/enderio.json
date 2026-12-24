@@ -33,7 +33,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -52,6 +52,34 @@
           "size": 965277,
           "urls": [
             "https://github.com/MarrowMC/enderio/releases/download/v0.0.1/enderio-0.0.1.marrow"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Fixes Blood 0.0.22 --release compile error (cannot_mutate_immutable_borrow) from 0.0.1.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2a987396a2e749676b31b65e258a1260ab84a17397c78d5d9568ad94f06774b5",
+          "size": 965289,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.2/enderio-0.0.2.marrow"
           ]
         }
       ]

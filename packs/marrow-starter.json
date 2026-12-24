@@ -33,6 +33,28 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Update jei 0.0.2 for Blood 0.0.22 release builds.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.2"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }
