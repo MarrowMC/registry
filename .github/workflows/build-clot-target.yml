@@ -7,6 +7,11 @@ on:
         description: "JSON matrix object ({ include: [...] }) for a single target OS"
         required: true
         type: string
+      max_parallel:
+        description: "Maximum concurrent matrix jobs for this target OS"
+        required: false
+        type: number
+        default: 256
 
 permissions: {}
 
@@ -19,6 +24,7 @@ jobs:
     permissions: {}
     strategy:
       fail-fast: false
+      max-parallel: ${{ inputs.max_parallel }}
       matrix: ${{ fromJson(inputs.matrix) }}
     steps:
       - uses: actions/checkout@v4

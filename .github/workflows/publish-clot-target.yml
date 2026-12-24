@@ -15,15 +15,30 @@ on:
         description: "Planned SDK schema hash"
         required: true
         type: string
+      source_run_id:
+        description: "Optional numeric run ID of a MarrowMC/registry build-clots.yml run on main to recover artifacts from"
+        required: false
+        type: string
+        default: ""
+      build_result:
+        description: "Optional upstream build job result for diagnostics"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
 jobs:
   publish:
     name: Verify, upload .clot releases, and open PR (${{ inputs.target }})
+    # Override the implicit success() so this job still runs when the caller
+    # invokes it via always() after an abandoned or cancelled build job.
+    # Individual steps keep default success() so any failed check stops the job.
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     steps:
@@ -34,9 +49,77 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - uses: actions/download-artifact@v4
+      - name: Validate target and optional source run
+        id: validate_source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TARGET: ${{ inputs.target }}
+          MARROW_VERSION: ${{ inputs.marrow_version }}
+          SDK_SCHEMA_HASH: ${{ inputs.sdk_schema_hash }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          BUILD_RESULT: ${{ inputs.build_result }}
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            linux-x86_64|windows-x86_64|macos-arm64) ;;
+            *) echo "::error::Invalid target: $TARGET"; exit 1 ;;
+          esac
+          if [ -n "$SOURCE_RUN_ID" ]; then
+            if [ "$REPO" != "MarrowMC/registry" ]; then
+              echo "::error::Cross-run artifact recovery is restricted to MarrowMC/registry."
+              exit 1
+            fi
+            if ! [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::source_run_id must contain digits only."
+              exit 1
+            fi
+            RUN_JSON="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}")"
+            RUN_REPO="$(printf '%s' "$RUN_JSON" | jq -r '.repository.full_name // empty')"
+            HEAD_REPO="$(printf '%s' "$RUN_JSON" | jq -r '.head_repository.full_name // empty')"
+            HEAD_FORK="$(printf '%s' "$RUN_JSON" | jq -r '.head_repository.fork')"
+            RUN_PATH="$(printf '%s' "$RUN_JSON" | jq -r '.path // empty')"
+            HEAD_BRANCH="$(printf '%s' "$RUN_JSON" | jq -r '.head_branch // empty')"
+            HEAD_SHA="$(printf '%s' "$RUN_JSON" | jq -r '.head_sha // empty')"
+            RUN_EVENT="$(printf '%s' "$RUN_JSON" | jq -r '.event // empty')"
+            if [ "$RUN_REPO" != "MarrowMC/registry" ] || [ "$HEAD_REPO" != "MarrowMC/registry" ] || [ "$HEAD_FORK" != "false" ]; then
+              echo "::error::Source run ${SOURCE_RUN_ID} is not from non-fork MarrowMC/registry."
+              exit 1
+            fi
+            if [ "$RUN_PATH" != ".github/workflows/build-clots.yml" ] || [ "$HEAD_BRANCH" != "main" ]; then
+              echo "::error::Source run ${SOURCE_RUN_ID} must be .github/workflows/build-clots.yml on main."
+              exit 1
+            fi
+            case "$RUN_EVENT" in
+              push|workflow_dispatch) ;;
+              *) echo "::error::Source run ${SOURCE_RUN_ID} event '${RUN_EVENT}' is not allowed."; exit 1 ;;
+            esac
+            if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$HEAD_SHA" HEAD; then
+              echo "::error::Source run ${SOURCE_RUN_ID} head_sha is not an ancestor of main."
+              exit 1
+            fi
+            echo "source_run_id=${SOURCE_RUN_ID}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "target=${TARGET} marrow_version=${MARROW_VERSION} sdk_schema_hash=${SDK_SCHEMA_HASH} build_result=${BUILD_RESULT:-n/a} source_run_id=${SOURCE_RUN_ID:-current}"
+          echo "target=${TARGET}" >> "$GITHUB_OUTPUT"
+
+      - name: Download .clot artifacts (current run)
+        if: inputs.source_run_id == ''
+        uses: actions/download-artifact@v4
         with:
-          pattern: clot-*-${{ inputs.target }}
+          pattern: clot-*-${{ steps.validate_source.outputs.target }}
+          path: ${{ runner.temp }}/clot-artifacts
+          merge-multiple: true
+
+      - name: Download .clot artifacts (source run)
+        if: inputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.validate_source.outputs.source_run_id }}
+          pattern: clot-*-${{ steps.validate_source.outputs.target }}
           path: ${{ runner.temp }}/clot-artifacts
           merge-multiple: true
 
@@ -46,7 +129,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-          TARGET: ${{ inputs.target }}
+          SOURCE_RUN_ID: ${{ steps.validate_source.outputs.source_run_id }}
+          TARGET: ${{ steps.validate_source.outputs.target }}
           MARROW_VERSION: ${{ inputs.marrow_version }}
           SDK_SCHEMA_HASH: ${{ inputs.sdk_schema_hash }}
         run: |
@@ -132,6 +216,10 @@ jobs:
             echo ""
             echo "Attach registry-built \`${TARGET}\` \`.clot\` layers compiled from reviewed source layers for Marrow \`v${MARROW_VERSION}\` (\`sdk_schema_hash\`: \`${SDK_SCHEMA_HASH}\`)."
             echo ""
+            if [ -n "$SOURCE_RUN_ID" ]; then
+              echo "Recovered from verified \`build-clots.yml\` run \`${SOURCE_RUN_ID}\` via publish run \`${RUN_ID}\`."
+              echo ""
+            fi
             echo "This PR requires manual maintainer review and is never auto-merged."
             echo ""
             echo "## Releases"

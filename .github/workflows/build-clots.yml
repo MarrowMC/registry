@@ -105,15 +105,19 @@ jobs:
     with:
       matrix: ${{ needs.plan.outputs.matrix_linux }}
 
-  # Use !cancelled() instead of always() so a manually cancelled workflow run
-  # still skips publishing, while accepting needs.build-*.result == 'cancelled'
-  # preserves completed .clot artifacts when only a subset of matrix jobs is
-  # cancelled (for example, hosted runner-acquisition failures).
+  # Use always() and check needs.build-*.result != 'skipped' (not an allowlist).
+  # When a hosted runner is never acquired ("The job was not acquired by Runner
+  # of type hosted even after multiple attempts"), the REST API reports the leg
+  # as cancelled, but GitHub Actions sets needs.build-*.result to the
+  # undocumented value 'abandoned', and cancelled() can also become true if a
+  # run is cancelled after some builds finish. Any completed .clot artifacts are
+  # still re-verified and pushed to a review branch; 0 artifacts is a clean no-op.
   publish-linux:
     name: Publish (linux-x86_64)
     needs: [plan, build-linux]
-    if: ${{ !cancelled() && needs.plan.outputs.has_work_linux == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-linux.result) }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.has_work_linux == 'true' && needs.build-linux.result != 'skipped' }}
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     concurrency:
@@ -125,6 +129,7 @@ jobs:
       target: linux-x86_64
       marrow_version: ${{ needs.plan.outputs.marrow_version }}
       sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}
+      build_result: ${{ needs.build-linux.result }}
 
   build-windows:
     name: Build (windows-x86_64)
@@ -142,8 +147,9 @@ jobs:
   publish-windows:
     name: Publish (windows-x86_64)
     needs: [plan, build-windows]
-    if: ${{ !cancelled() && needs.plan.outputs.has_work_windows == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-windows.result) }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.has_work_windows == 'true' && needs.build-windows.result != 'skipped' }}
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     concurrency:
@@ -155,6 +161,7 @@ jobs:
       target: windows-x86_64
       marrow_version: ${{ needs.plan.outputs.marrow_version }}
       sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}
+      build_result: ${{ needs.build-windows.result }}
 
   build-macos:
     name: Build (macos-arm64)
@@ -168,12 +175,16 @@ jobs:
     uses: ./.github/workflows/build-clot-target.yml
     with:
       matrix: ${{ needs.plan.outputs.matrix_macos }}
+      # Cap concurrent macOS arm64 jobs so large matrices do not all start
+      # GitHub's hosted-runner acquisition timeout at the same instant.
+      max_parallel: 4
 
   publish-macos:
     name: Publish (macos-arm64)
     needs: [plan, build-macos]
-    if: ${{ !cancelled() && needs.plan.outputs.has_work_macos == 'true' && contains(fromJSON('["success","failure","cancelled"]'), needs.build-macos.result) }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.has_work_macos == 'true' && needs.build-macos.result != 'skipped' }}
     permissions:
+      actions: read
       contents: write
       pull-requests: write
     concurrency:
@@ -185,3 +196,4 @@ jobs:
       target: macos-arm64
       marrow_version: ${{ needs.plan.outputs.marrow_version }}
       sdk_schema_hash: ${{ needs.plan.outputs.sdk_schema_hash }}
+      build_result: ${{ needs.build-macos.result }}

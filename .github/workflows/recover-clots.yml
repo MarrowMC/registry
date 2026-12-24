@@ -1,0 +1,149 @@
+name: Recover .clot layers
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Numeric run ID of a MarrowMC/registry build-clots.yml run on main"
+        required: true
+        type: string
+      target:
+        description: "Target OS to recover and publish"
+        required: true
+        type: choice
+        options:
+          - macos-arm64
+          - linux-x86_64
+          - windows-x86_64
+      marrow_version:
+        description: "Optional Marrow release version from runtime.json (defaults to latest.stable)"
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Validate source run (${{ inputs.target }})
+    if: github.repository == 'MarrowMC/registry' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      source_run_id: ${{ steps.check.outputs.source_run_id }}
+      target: ${{ steps.check.outputs.target }}
+      marrow_version: ${{ steps.check.outputs.marrow_version }}
+      sdk_schema_hash: ${{ steps.check.outputs.sdk_schema_hash }}
+      artifact_count: ${{ steps.check.outputs.artifact_count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Validate source run and resolve runtime metadata
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ inputs.run_id }}
+          TARGET: ${{ inputs.target }}
+          MARROW_VERSION: ${{ inputs.marrow_version }}
+        run: |
+          set -euo pipefail
+          if [ "$REPO" != "MarrowMC/registry" ]; then
+            echo "::error::Recovery is restricted to MarrowMC/registry (got $REPO)."
+            exit 1
+          fi
+          if ! [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::run_id must contain digits only."
+            exit 1
+          fi
+          case "$TARGET" in
+            linux-x86_64|windows-x86_64|macos-arm64) ;;
+            *) echo "::error::Invalid target: $TARGET"; exit 1 ;;
+          esac
+
+          RUN_JSON="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}")"
+          RUN_REPO="$(printf '%s' "$RUN_JSON" | jq -r '.repository.full_name // empty')"
+          HEAD_REPO="$(printf '%s' "$RUN_JSON" | jq -r '.head_repository.full_name // empty')"
+          HEAD_FORK="$(printf '%s' "$RUN_JSON" | jq -r '.head_repository.fork')"
+          RUN_PATH="$(printf '%s' "$RUN_JSON" | jq -r '.path // empty')"
+          HEAD_BRANCH="$(printf '%s' "$RUN_JSON" | jq -r '.head_branch // empty')"
+          HEAD_SHA="$(printf '%s' "$RUN_JSON" | jq -r '.head_sha // empty')"
+          RUN_EVENT="$(printf '%s' "$RUN_JSON" | jq -r '.event // empty')"
+          RUN_STATUS="$(printf '%s' "$RUN_JSON" | jq -r '.status // empty')"
+          RUN_CONCLUSION="$(printf '%s' "$RUN_JSON" | jq -r '.conclusion // empty')"
+
+          if [ "$RUN_REPO" != "MarrowMC/registry" ] || [ "$HEAD_REPO" != "MarrowMC/registry" ] || [ "$HEAD_FORK" != "false" ]; then
+            echo "::error::Source run ${SOURCE_RUN_ID} is not from non-fork MarrowMC/registry (repo=${RUN_REPO}, head_repo=${HEAD_REPO}, fork=${HEAD_FORK})."
+            exit 1
+          fi
+          if [ "$RUN_PATH" != ".github/workflows/build-clots.yml" ]; then
+            echo "::error::Source run ${SOURCE_RUN_ID} workflow path '${RUN_PATH}' is not .github/workflows/build-clots.yml."
+            exit 1
+          fi
+          if [ "$HEAD_BRANCH" != "main" ]; then
+            echo "::error::Source run ${SOURCE_RUN_ID} head_branch '${HEAD_BRANCH}' is not main."
+            exit 1
+          fi
+          case "$RUN_EVENT" in
+            push|workflow_dispatch) ;;
+            *) echo "::error::Source run ${SOURCE_RUN_ID} event '${RUN_EVENT}' is not allowed."; exit 1 ;;
+          esac
+          if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$HEAD_SHA" HEAD; then
+            echo "::error::Source run ${SOURCE_RUN_ID} head_sha '${HEAD_SHA}' is not an ancestor of main."
+            exit 1
+          fi
+
+          PLAN_JSON="$(bun scripts/clot-ci.ts plan)"
+          MVER="$(printf '%s' "$PLAN_JSON" | jq -r '.marrow_version')"
+          SHASH="$(printf '%s' "$PLAN_JSON" | jq -r '.sdk_schema_hash')"
+
+          ALL_ARTS="$(gh api --paginate "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name')"
+          MATCHED="$(printf '%s\n' "$ALL_ARTS" | grep -E "^clot-.+-${TARGET}$" || true)"
+          if [ -n "$MATCHED" ]; then
+            ART_COUNT="$(printf '%s\n' "$MATCHED" | wc -l | tr -d ' ')"
+          else
+            ART_COUNT="0"
+          fi
+
+          echo "Verified run ${SOURCE_RUN_ID}: event=${RUN_EVENT} status=${RUN_STATUS} conclusion=${RUN_CONCLUSION:-none} head_sha=${HEAD_SHA}"
+          echo "Target=${TARGET} marrow=${MVER} sdk_schema_hash=${SHASH} matching_artifacts=${ART_COUNT}"
+          if [ "$ART_COUNT" -gt 0 ]; then
+            printf '%s\n' "$MATCHED"
+          fi
+
+          {
+            echo "source_run_id=${SOURCE_RUN_ID}"
+            echo "target=${TARGET}"
+            echo "marrow_version=${MVER}"
+            echo "sdk_schema_hash=${SHASH}"
+            echo "artifact_count=${ART_COUNT}"
+          } >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish recovered (${{ inputs.target }})
+    needs: validate
+    if: needs.validate.outputs.artifact_count != '0'
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: publish-clots-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/publish-clot-target.yml
+    with:
+      target: ${{ needs.validate.outputs.target }}
+      marrow_version: ${{ needs.validate.outputs.marrow_version }}
+      sdk_schema_hash: ${{ needs.validate.outputs.sdk_schema_hash }}
+      source_run_id: ${{ needs.validate.outputs.source_run_id }}
