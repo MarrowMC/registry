@@ -27,6 +27,9 @@ const TRUSTED_CLOT_REDIRECT_HOSTS = new Set([
   "github-releases.githubusercontent.com",
 ]);
 export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
+export const MAX_SDK_SERVICES = 64;
+export const MAX_SDK_OP_COUNT = 255;
+export const MAX_BMOD_ABI = 1024;
 export const MAX_CLOT_BYTES = 128 * 1024 * 1024;
 const CLOT_MAGIC = "CLOTIMG1";
 const CLOT_FORMAT_VERSION = 1;
@@ -344,6 +347,7 @@ export interface ClotScanOptions {
   expectedModId?: string;
   expectedVersion?: string;
   expectedSdkSchemaHash?: string;
+  expectedBmodAbi?: number;
 }
 
 function alignUp64(n: number): number {
@@ -566,6 +570,10 @@ export function scanClotBinary(buf: Uint8Array, opts: ClotScanOptions = {}): str
           errs.push(".clot MMET subtable has invalid magic or format version");
           break;
         }
+        const mmetBmodAbi = dv.getUint32(mBase + 12, true);
+        if (opts.expectedBmodAbi !== undefined && mmetBmodAbi !== opts.expectedBmodAbi) {
+          errs.push(`.clot MMET bmod_abi mismatch (expected ${opts.expectedBmodAbi}, got ${mmetBmodAbi})`);
+        }
         const mmetHash = "0x" + dv.getBigUint64(mBase + 24, true).toString(16).padStart(16, "0");
         if (opts.expectedSdkSchemaHash && mmetHash.toLowerCase() !== opts.expectedSdkSchemaHash.toLowerCase()) {
           errs.push(`.clot MMET sdk_schema_hash mismatch (expected ${opts.expectedSdkSchemaHash}, got ${mmetHash})`);
@@ -580,6 +588,19 @@ export function scanClotBinary(buf: Uint8Array, opts: ClotScanOptions = {}): str
 // ---------------------------------------------------------------------------
 // Schema & policy checks
 // ---------------------------------------------------------------------------
+export function isValidSdkOpCounts(raw: unknown): raw is number[] {
+  return (
+    Array.isArray(raw) &&
+    raw.length >= 1 &&
+    raw.length <= MAX_SDK_SERVICES &&
+    raw.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= MAX_SDK_OP_COUNT)
+  );
+}
+
+export function isValidBmodAbi(raw: unknown): raw is number {
+  return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= MAX_BMOD_ABI;
+}
+
 export function isAllowedDownloadUrl(raw: unknown): boolean {
   if (typeof raw !== "string") return false;
   try {
@@ -733,6 +754,12 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
             layerSdkHash = l.sdk_schema_hash;
           }
         }
+        if (l.sdk_op_counts !== undefined && !isValidSdkOpCounts(l.sdk_op_counts)) {
+          errs.push(`${vc}: clot layer '${l.kind}' sdk_op_counts must be an array of 1..${MAX_SDK_SERVICES} integers in 0..${MAX_SDK_OP_COUNT}`);
+        }
+        if (l.bmod_abi !== undefined && !isValidBmodAbi(l.bmod_abi)) {
+          errs.push(`${vc}: clot layer '${l.kind}' bmod_abi must be an integer in 1..${MAX_BMOD_ABI}`);
+        }
         if (l.marrow_version !== undefined && (typeof l.marrow_version !== "string" || !SEMVER_RE.test(l.marrow_version))) {
           errs.push(`${vc}: clot layer '${l.kind}' marrow_version must be valid semver`);
         }
@@ -749,8 +776,13 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
           seenClot.add(key);
         }
       } else {
-        if (l?.sdk_schema_hash !== undefined || l?.marrow_version !== undefined) {
-          errs.push(`${vc}: only clot-* layers may set sdk_schema_hash or marrow_version`);
+        if (
+          l?.sdk_schema_hash !== undefined ||
+          l?.sdk_op_counts !== undefined ||
+          l?.bmod_abi !== undefined ||
+          l?.marrow_version !== undefined
+        ) {
+          errs.push(`${vc}: only clot-* layers may set sdk_schema_hash, sdk_op_counts, bmod_abi, or marrow_version`);
         }
         if (!Array.isArray(l?.urls) || l.urls.length === 0 || !l.urls.every(isAllowedDownloadUrl)) {
           errs.push(`${vc}: layer urls must be non-empty HTTPS URLs on github.com, codeberg.org, or gitlab.com`);
@@ -909,7 +941,9 @@ function versionHasClotOrSchema(v: any): boolean {
   return v.layers.some(
     (l: any) =>
       (typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind)) ||
-      l?.sdk_schema_hash !== undefined
+      l?.sdk_schema_hash !== undefined ||
+      l?.sdk_op_counts !== undefined ||
+      l?.bmod_abi !== undefined
   );
 }
 
@@ -1054,6 +1088,25 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
   return { autoMerge, reason, errors, layersToFetch };
 }
 
+function validateRuntimeCompat(entry: any, label: string, errs: string[]): void {
+  if (entry.sdk_op_counts !== undefined && !isValidSdkOpCounts(entry.sdk_op_counts)) {
+    errs.push(`${label}: sdk_op_counts must be an array of 1..${MAX_SDK_SERVICES} integers in 0..${MAX_SDK_OP_COUNT}`);
+  }
+  const hasBmod = entry.bmod_abi !== undefined;
+  const hasMarrow = entry.marrow_abi !== undefined;
+  const bmodOk = !hasBmod || isValidBmodAbi(entry.bmod_abi);
+  const marrowOk = !hasMarrow || isValidBmodAbi(entry.marrow_abi);
+  if (!bmodOk) {
+    errs.push(`${label}: bmod_abi must be an integer in 1..${MAX_BMOD_ABI}`);
+  }
+  if (!marrowOk) {
+    errs.push(`${label}: marrow_abi must be an integer in 1..${MAX_BMOD_ABI}`);
+  }
+  if (hasBmod && hasMarrow && bmodOk && marrowOk && entry.bmod_abi !== entry.marrow_abi) {
+    errs.push(`${label}: bmod_abi (${entry.bmod_abi}) must match marrow_abi (${entry.marrow_abi})`);
+  }
+}
+
 function validateRuntime(obj: any, errs: string[]): void {
   const ctx = "runtime.json";
   if (!obj || typeof obj !== "object") {
@@ -1063,10 +1116,15 @@ function validateRuntime(obj: any, errs: string[]): void {
   if (typeof obj.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(obj.sdk_schema_hash)) {
     errs.push(`${ctx}: sdk_schema_hash must match 0x followed by 16 hex digits`);
   }
+  validateRuntimeCompat(obj, ctx, errs);
   if (Array.isArray(obj.releases)) {
     for (const r of obj.releases) {
+      const label = `${ctx} (${r?.tag ?? "release"})`;
       if (r?.sdk_schema_hash !== undefined && (typeof r.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(r.sdk_schema_hash))) {
-        errs.push(`${ctx} (${r?.tag ?? "release"}): sdk_schema_hash must match 0x followed by 16 hex digits`);
+        errs.push(`${label}: sdk_schema_hash must match 0x followed by 16 hex digits`);
+      }
+      if (r && typeof r === "object") {
+        validateRuntimeCompat(r, label, errs);
       }
     }
   }
@@ -1282,6 +1340,12 @@ function runSelfTest(): void {
   if (scanClotBinary(validClot, { expectedSdkSchemaHash: "0x0000000000000001" }).length === 0) {
     throw new Error("expected .clot MMET sdk_schema_hash mismatch to be rejected");
   }
+  if (scanClotBinary(validClot, { expectedBmodAbi: 3 }).length !== 0) {
+    throw new Error("expected matching .clot MMET bmod_abi to pass");
+  }
+  if (scanClotBinary(validClot, { expectedBmodAbi: 4 }).length === 0) {
+    throw new Error("expected .clot MMET bmod_abi mismatch to be rejected");
+  }
   const badMagic = new Uint8Array(validClot);
   badMagic[0] = 0x50;
   if (scanClotBinary(badMagic).length === 0) throw new Error("expected bad .clot magic to be rejected");
@@ -1398,6 +1462,72 @@ function runSelfTest(): void {
   if (srcDiff.errors.length !== 0 || srcDiff.autoMerge !== true) {
     throw new Error("expected source-only owner update to remain auto-merge eligible");
   }
+
+  // sdk_op_counts and bmod_abi validation on clot-* layers, source layers, and runtime.json.
+  const v034Counts = [17, 12, 3, 4, 4, 43, 24, 20, 30, 5, 5, 3, 4];
+  const clotV4 = { ...clotLayerNewSchema, sdk_op_counts: v034Counts, bmod_abi: 4 };
+  if (checkMod([mkVer({ layers: [codeLayer, clotV4] })]).length !== 0) {
+    throw new Error("expected valid clot-* with sdk_op_counts and bmod_abi to pass");
+  }
+  const maxCounts = Array.from({ length: MAX_SDK_SERVICES }, (_, i) => (i === 0 ? 0 : MAX_SDK_OP_COUNT));
+  if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, sdk_op_counts: maxCounts, bmod_abi: MAX_BMOD_ABI }] })]).length !== 0) {
+    throw new Error("expected boundary sdk_op_counts (64 entries, 0..255) and bmod_abi (1024) to pass");
+  }
+  for (const badCounts of [[], Array(MAX_SDK_SERVICES + 1).fill(1), [-1], [256], [1.5], ["17"], "17", null]) {
+    if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, sdk_op_counts: badCounts }] })]).length === 0) {
+      throw new Error(`expected invalid sdk_op_counts ${JSON.stringify(badCounts)} to be rejected`);
+    }
+  }
+  for (const badAbi of [0, -1, MAX_BMOD_ABI + 1, 4.5, "4", null]) {
+    if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, bmod_abi: badAbi }] })]).length === 0) {
+      throw new Error(`expected invalid bmod_abi ${JSON.stringify(badAbi)} to be rejected`);
+    }
+  }
+  if (checkMod([mkVer({ layers: [{ ...codeLayer, sdk_op_counts: v034Counts }] })]).length === 0) {
+    throw new Error("expected sdk_op_counts on non-clot layer to be rejected");
+  }
+  if (checkMod([mkVer({ layers: [{ ...codeLayer, bmod_abi: 4 }] })]).length === 0) {
+    throw new Error("expected bmod_abi on non-clot layer to be rejected");
+  }
+  const editedClotCompat = mkMod([mkVer({ sdk_schema_hash: "0x8609CD4896C848AF", layers: [codeLayer, { ...clotLayer, bmod_abi: 3 }] })]);
+  if (evaluateModDiff(withClot, editedClotCompat, "mods/demo.json", "alice").errors.length === 0) {
+    throw new Error("expected editing existing clot-* layer to add bmod_abi to be rejected");
+  }
+  const newVerSneakyCompat = mkMod([mkVer({ layers: [codeLayer] }), mkVer({ version: "0.0.2", layers: [{ ...codeLayer, bmod_abi: 4 }] })]);
+  if (evaluateModDiff(baseMod, newVerSneakyCompat, "mods/demo.json", "alice").autoMerge !== false) {
+    throw new Error("expected layer bmod_abi to disable auto-merge");
+  }
+  const checkRt = (rt: any): string[] => {
+    const e: string[] = [];
+    validateRuntime(rt, e);
+    return e;
+  };
+  const goodRt = {
+    sdk_schema_hash: "0xB0DCC11B2FC9317A",
+    marrow_abi: 4,
+    bmod_abi: 4,
+    sdk_op_counts: v034Counts,
+    releases: [
+      { tag: "v0.3.4", version: "0.3.4", marrow_abi: 4, bmod_abi: 4, sdk_schema_hash: "0xB0DCC11B2FC9317A", sdk_op_counts: v034Counts },
+      { tag: "v0.3.3", version: "0.3.3", marrow_abi: 3, sdk_schema_hash: "0x8609CD4896C848AF" },
+    ],
+  };
+  if (checkRt(goodRt).length !== 0) {
+    throw new Error(`expected valid runtime.json with sdk_op_counts/bmod_abi to pass: ${checkRt(goodRt).join("; ")}`);
+  }
+  for (const badRt of [
+    { ...goodRt, sdk_op_counts: [] },
+    { ...goodRt, sdk_op_counts: [256] },
+    { ...goodRt, bmod_abi: 0 },
+    { ...goodRt, marrow_abi: 1025 },
+    { ...goodRt, bmod_abi: 3 },
+    { ...goodRt, releases: [{ tag: "v0.3.4", marrow_abi: 4, bmod_abi: 3 }] },
+    { ...goodRt, releases: [{ tag: "v0.3.4", sdk_op_counts: [-1] }] },
+  ]) {
+    if (checkRt(badRt).length === 0) {
+      throw new Error(`expected invalid runtime.json to be rejected: ${JSON.stringify(badRt)}`);
+    }
+  }
 }
 
 async function main(): Promise<void> {
@@ -1493,6 +1623,7 @@ async function main(): Promise<void> {
                 expectedModId: cur.id,
                 expectedVersion: v.version,
                 expectedSdkSchemaHash: l?.sdk_schema_hash ?? v?.sdk_schema_hash,
+                expectedBmodAbi: typeof l?.bmod_abi === "number" ? l.bmod_abi : undefined,
               });
             }
           }
@@ -1516,6 +1647,7 @@ async function main(): Promise<void> {
               expectedModId: cur.id,
               expectedVersion: item.version.version,
               expectedSdkSchemaHash: item.layer?.sdk_schema_hash ?? item.version?.sdk_schema_hash,
+              expectedBmodAbi: typeof item.layer?.bmod_abi === "number" ? item.layer.bmod_abi : undefined,
             });
           }
         }

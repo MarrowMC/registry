@@ -7,7 +7,7 @@
  *   fetch-extract    -> downloads, verifies (size + BLAKE3 + scanZipSafety), and safely extracts source layers
  *                       (args: <mod_id> <version> <out_dir>)
  *   record           -> verifies a built .clot with scanClotBinary and writes <meta.json>
- *                       (args: <clot_path> <meta_path> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash>)
+ *                       (args: <clot_path> <meta_path> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash> [release_json])
  *   prepare-publish  -> re-verifies downloaded .clot artifacts, writes release notes + manifest.json
  *                       (args: <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash> [target])
  *   apply            -> additively appends verified clot-* layers from manifest.json to mods/<id>.json
@@ -30,6 +30,8 @@ import {
   blake3Hex,
   CLOT_LAYER_KINDS,
   isAllowedDownloadUrl,
+  isValidBmodAbi,
+  isValidSdkOpCounts,
   MAX_CLOT_BYTES,
   scanClotBinary,
   scanZipSafety,
@@ -63,11 +65,45 @@ export function shortSdkHash(sdkHash: string): string {
   return sdkHash.slice(2, 14).toLowerCase();
 }
 
+export interface CompatMetadata {
+  bmod_abi?: number;
+  sdk_op_counts?: number[];
+}
+
+function sameOpCounts(a: number[], b: number[]): boolean {
+  return a.length === b.length && a.every((n, i) => n === b[i]);
+}
+
+function extractEntryCompat(src: any, label: string): CompatMetadata {
+  const out: CompatMetadata = {};
+  if (!src || typeof src !== "object") return out;
+  if (src.bmod_abi !== undefined && !isValidBmodAbi(src.bmod_abi)) {
+    throw new Error(`invalid bmod_abi in ${label}`);
+  }
+  if (src.marrow_abi !== undefined && !isValidBmodAbi(src.marrow_abi)) {
+    throw new Error(`invalid marrow_abi in ${label}`);
+  }
+  if (src.bmod_abi !== undefined && src.marrow_abi !== undefined && src.bmod_abi !== src.marrow_abi) {
+    throw new Error(`bmod_abi (${src.bmod_abi}) does not match marrow_abi (${src.marrow_abi}) in ${label}`);
+  }
+  const abi = src.bmod_abi ?? src.marrow_abi;
+  if (abi !== undefined) out.bmod_abi = abi;
+  if (src.sdk_op_counts !== undefined) {
+    if (!isValidSdkOpCounts(src.sdk_op_counts)) {
+      throw new Error(`invalid sdk_op_counts in ${label}`);
+    }
+    out.sdk_op_counts = [...src.sdk_op_counts];
+  }
+  return out;
+}
+
 export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): {
   marrow_version: string;
   sdk_schema_hash: string;
   blood_version: string;
   mc: string;
+  bmod_abi?: number;
+  sdk_op_counts?: number[];
 } {
   const cleanReq = requestedMarrowVer.trim().replace(/^v/, "");
   const wanted = cleanReq || String(runtime?.latest?.stable ?? "");
@@ -88,7 +124,63 @@ export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): 
     throw new Error(`invalid blood version '${bloodVer}' in runtime.json`);
   }
   const mc = String(rel?.mc ?? runtime?.mc ?? "26.4.1");
-  return { marrow_version: wanted, sdk_schema_hash: sdkHash, blood_version: bloodVer, mc };
+  // Never inherit top-level bmod_abi or sdk_op_counts onto a distinct older release entry.
+  const compat = extractEntryCompat(rel ?? runtime, `runtime.json for ${wanted}`);
+  return { marrow_version: wanted, sdk_schema_hash: sdkHash, blood_version: bloodVer, mc, ...compat };
+}
+
+export function resolveCompatMetadata(
+  marrowVersion: string,
+  sdkSchemaHash: string,
+  releaseJsonPath = "",
+  runtimePath = "runtime.json"
+): CompatMetadata {
+  let rtCompat: CompatMetadata = {};
+  if (runtimePath && existsSync(runtimePath)) {
+    const runtime = JSON.parse(readFileSync(runtimePath, "utf8"));
+    const releases: any[] = Array.isArray(runtime?.releases) ? runtime.releases : [];
+    const hasRel = releases.some((r) => r?.version === marrowVersion || r?.tag === `v${marrowVersion}`);
+    if (hasRel) {
+      const rt = resolveRuntimeTarget(runtime, marrowVersion);
+      if (rt.sdk_schema_hash.toLowerCase() !== sdkSchemaHash.toLowerCase()) {
+        throw new Error(
+          `runtime.json sdk_schema_hash '${rt.sdk_schema_hash}' does not match planned '${sdkSchemaHash}' for ${marrowVersion}`
+        );
+      }
+      rtCompat = { bmod_abi: rt.bmod_abi, sdk_op_counts: rt.sdk_op_counts };
+    }
+  }
+  let bmodAbi = rtCompat.bmod_abi;
+  let sdkOpCounts = rtCompat.sdk_op_counts;
+  if (releaseJsonPath) {
+    const relMeta = JSON.parse(readFileSync(releaseJsonPath, "utf8"));
+    const relHash = String(relMeta?.sdk_schema_hash ?? "");
+    if (relHash.toLowerCase() !== sdkSchemaHash.toLowerCase()) {
+      throw new Error(`release.json sdk_schema_hash '${relHash}' does not match planned '${sdkSchemaHash}'`);
+    }
+    if (relMeta?.bmod_abi !== undefined) {
+      if (!isValidBmodAbi(relMeta.bmod_abi)) {
+        throw new Error("invalid bmod_abi in release.json");
+      }
+      if (bmodAbi !== undefined && relMeta.bmod_abi !== bmodAbi) {
+        throw new Error(`release.json bmod_abi (${relMeta.bmod_abi}) does not match runtime.json (${bmodAbi})`);
+      }
+      bmodAbi = relMeta.bmod_abi;
+    }
+    if (relMeta?.sdk_op_counts !== undefined) {
+      if (!isValidSdkOpCounts(relMeta.sdk_op_counts)) {
+        throw new Error("invalid sdk_op_counts in release.json");
+      }
+      if (sdkOpCounts !== undefined && !sameOpCounts(relMeta.sdk_op_counts, sdkOpCounts)) {
+        throw new Error("release.json sdk_op_counts does not match runtime.json");
+      }
+      sdkOpCounts = [...relMeta.sdk_op_counts];
+    }
+  }
+  const out: CompatMetadata = {};
+  if (bmodAbi !== undefined) out.bmod_abi = bmodAbi;
+  if (sdkOpCounts !== undefined) out.sdk_op_counts = sdkOpCounts;
+  return out;
 }
 
 export function buildPlan(
@@ -324,7 +416,9 @@ function cmdRecord(
   version: string,
   target: string,
   marrowVersion: string,
-  sdkSchemaHash: string
+  sdkSchemaHash: string,
+  releaseJsonPath = "",
+  runtimePath = "runtime.json"
 ): void {
   const kind = `clot-${target}`;
   if (!ID_RE.test(modId) || !SAFE_TAG_VER_RE.test(version) || !CLOT_LAYER_KINDS.has(kind)) {
@@ -333,6 +427,7 @@ function cmdRecord(
   if (!SEMVER_RE.test(marrowVersion) || !SDK_SCHEMA_HASH_RE.test(sdkSchemaHash)) {
     throw new Error("invalid marrow_version or sdk_schema_hash");
   }
+  const compat = resolveCompatMetadata(marrowVersion, sdkSchemaHash, releaseJsonPath, runtimePath);
   const bytes = new Uint8Array(readFileSync(clotPath));
   if (bytes.length === 0 || bytes.length > MAX_CLOT_BYTES) {
     throw new Error(`.clot size ${bytes.length} out of range (1..${MAX_CLOT_BYTES})`);
@@ -341,11 +436,12 @@ function cmdRecord(
     expectedModId: modId,
     expectedVersion: version,
     expectedSdkSchemaHash: sdkSchemaHash,
+    expectedBmodAbi: compat.bmod_abi,
   });
   if (errs.length > 0) {
     throw new Error(`built .clot failed verification: ${errs.join("; ")}`);
   }
-  const meta = {
+  const meta: Record<string, unknown> = {
     mod_id: modId,
     version,
     target,
@@ -356,6 +452,8 @@ function cmdRecord(
     marrow_version: marrowVersion,
     sdk_schema_hash: sdkSchemaHash,
   };
+  if (compat.sdk_op_counts !== undefined) meta.sdk_op_counts = compat.sdk_op_counts;
+  if (compat.bmod_abi !== undefined) meta.bmod_abi = compat.bmod_abi;
   writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
   console.log(`recorded ${meta.file} (${meta.size} B, blake3=${meta.blake3})`);
 }
@@ -365,7 +463,8 @@ function cmdPreparePublish(
   outDir: string,
   marrowVersion: string,
   sdkSchemaHash: string,
-  expectedTarget = ""
+  expectedTarget = "",
+  runtimePath = "runtime.json"
 ): void {
   if (!SEMVER_RE.test(marrowVersion) || !SDK_SCHEMA_HASH_RE.test(sdkSchemaHash)) {
     throw new Error("invalid marrow_version or sdk_schema_hash");
@@ -384,6 +483,7 @@ function cmdPreparePublish(
     return;
   }
 
+  const rtCompat = resolveCompatMetadata(marrowVersion, sdkSchemaHash, "", runtimePath);
   const shortHash = shortSdkHash(sdkSchemaHash);
   const byRelease = new Map<string, {
     tag: string;
@@ -391,6 +491,8 @@ function cmdPreparePublish(
     version: string;
     marrow_version: string;
     sdk_schema_hash: string;
+    sdk_op_counts?: number[];
+    bmod_abi?: number;
     notes_file: string;
     assets: Array<{ kind: string; target: string; file: string; path: string; size: number; blake3: string; url: string }>;
   }>();
@@ -410,6 +512,20 @@ function cmdPreparePublish(
     if (meta.marrow_version !== marrowVersion || String(meta.sdk_schema_hash).toLowerCase() !== sdkSchemaHash.toLowerCase()) {
       throw new Error(`artifact ${mf} does not match planned marrow_version/sdk_schema_hash`);
     }
+    if (meta.bmod_abi !== undefined) {
+      if (!isValidBmodAbi(meta.bmod_abi)) throw new Error(`invalid bmod_abi in ${mf}`);
+      if (rtCompat.bmod_abi !== undefined && meta.bmod_abi !== rtCompat.bmod_abi) {
+        throw new Error(`artifact ${mf} bmod_abi (${meta.bmod_abi}) does not match runtime.json (${rtCompat.bmod_abi})`);
+      }
+    }
+    if (meta.sdk_op_counts !== undefined) {
+      if (!isValidSdkOpCounts(meta.sdk_op_counts)) throw new Error(`invalid sdk_op_counts in ${mf}`);
+      if (rtCompat.sdk_op_counts !== undefined && !sameOpCounts(meta.sdk_op_counts, rtCompat.sdk_op_counts)) {
+        throw new Error(`artifact ${mf} sdk_op_counts does not match runtime.json`);
+      }
+    }
+    const effBmodAbi: number | undefined = rtCompat.bmod_abi ?? meta.bmod_abi;
+    const effOpCounts: number[] | undefined = rtCompat.sdk_op_counts ?? (meta.sdk_op_counts ? [...meta.sdk_op_counts] : undefined);
     const expectedFile = `${modId}-${version}-${target}.clot`;
     if (meta.file !== expectedFile) throw new Error(`unexpected artifact filename '${meta.file}' in ${mf}`);
     const clotPath = resolve(artifactsDir, expectedFile);
@@ -426,6 +542,7 @@ function cmdPreparePublish(
       expectedModId: modId,
       expectedVersion: version,
       expectedSdkSchemaHash: sdkSchemaHash,
+      expectedBmodAbi: effBmodAbi,
     });
     if (errs.length > 0) {
       throw new Error(`re-verification failed for ${expectedFile}: ${errs.join("; ")}`);
@@ -440,10 +557,21 @@ function cmdPreparePublish(
         version,
         marrow_version: marrowVersion,
         sdk_schema_hash: sdkSchemaHash,
+        ...(effOpCounts !== undefined ? { sdk_op_counts: effOpCounts } : {}),
+        ...(effBmodAbi !== undefined ? { bmod_abi: effBmodAbi } : {}),
         notes_file: resolve(outDir, `${tag}.md`),
         assets: [],
       };
       byRelease.set(tag, rel);
+    } else {
+      if (rel.bmod_abi !== effBmodAbi) {
+        throw new Error(`artifact ${mf} bmod_abi disagrees with sibling artifact for ${tag}`);
+      }
+      const bothUndefined = rel.sdk_op_counts === undefined && effOpCounts === undefined;
+      const bothSame = rel.sdk_op_counts !== undefined && effOpCounts !== undefined && sameOpCounts(rel.sdk_op_counts, effOpCounts);
+      if (!bothUndefined && !bothSame) {
+        throw new Error(`artifact ${mf} sdk_op_counts disagrees with sibling artifact for ${tag}`);
+      }
     }
     rel.assets.push({
       kind,
@@ -482,6 +610,12 @@ function cmdPreparePublish(
 export function applyManifestToMod(mod: any, rel: any): number {
   const v = (mod.versions ?? []).find((x: any) => x?.version === rel.version);
   if (!v) throw new Error(`${rel.mod_id}@${rel.version} not found`);
+  if (rel.sdk_op_counts !== undefined && !isValidSdkOpCounts(rel.sdk_op_counts)) {
+    throw new Error(`invalid sdk_op_counts for ${rel.mod_id}@${rel.version}`);
+  }
+  if (rel.bmod_abi !== undefined && !isValidBmodAbi(rel.bmod_abi)) {
+    throw new Error(`invalid bmod_abi for ${rel.mod_id}@${rel.version}`);
+  }
   if (v.sdk_schema_hash === undefined) {
     v.sdk_schema_hash = rel.sdk_schema_hash;
   }
@@ -495,14 +629,17 @@ export function applyManifestToMod(mod: any, rel: any): number {
       return eff === String(rel.sdk_schema_hash).toLowerCase();
     });
     if (exists) continue;
-    layers.push({
+    const layer: Record<string, unknown> = {
       kind: a.kind,
       blake3: a.blake3,
       size: a.size,
       sdk_schema_hash: rel.sdk_schema_hash,
-      marrow_version: rel.marrow_version,
-      urls: [a.url],
-    });
+    };
+    if (rel.sdk_op_counts !== undefined) layer.sdk_op_counts = [...rel.sdk_op_counts];
+    if (rel.bmod_abi !== undefined) layer.bmod_abi = rel.bmod_abi;
+    layer.marrow_version = rel.marrow_version;
+    layer.urls = [a.url];
+    layers.push(layer);
     added++;
   }
   v.layers = layers;
@@ -704,6 +841,157 @@ function runSelfTest(): void {
   if (addedMac !== 1 || mod.versions[0].layers.length !== 4) {
     throw new Error(`expected 1 macos layer added, got ${addedMac}`);
   }
+  if ("sdk_op_counts" in mod.versions[0].layers[3] || "bmod_abi" in mod.versions[0].layers[3]) {
+    throw new Error("expected omitted sdk_op_counts/bmod_abi not to be written");
+  }
+
+  // Runtime & release.json sdk_op_counts / bmod_abi resolution and additive apply.
+  const c034 = [17, 12, 3, 4, 4, 43, 24, 20, 30, 5, 5, 3, 4];
+  const c035 = [17, 12, 3, 4, 4, 43, 24, 23, 30, 5, 5, 3, 4, 5, 5];
+  const sampleRt = {
+    latest: { stable: "0.3.4" },
+    marrow_abi: 4,
+    bmod_abi: 4,
+    sdk_schema_hash: "0xB0DCC11B2FC9317A",
+    sdk_op_counts: c034,
+    blood: "0.0.22",
+    mc: "26.4.1",
+    releases: [
+      { tag: "v0.3.4", version: "0.3.4", marrow_abi: 4, bmod_abi: 4, sdk_schema_hash: "0xB0DCC11B2FC9317A", sdk_op_counts: c034 },
+      { tag: "v0.3.3", version: "0.3.3", marrow_abi: 3, sdk_schema_hash: "0x8609CD4896C848AF" },
+    ],
+  };
+  const rt034 = resolveRuntimeTarget(sampleRt, "0.3.4");
+  if (rt034.bmod_abi !== 4 || !rt034.sdk_op_counts || !sameOpCounts(rt034.sdk_op_counts, c034)) {
+    throw new Error("expected resolveRuntimeTarget to return v0.3.4 bmod_abi and sdk_op_counts");
+  }
+  const rt033 = resolveRuntimeTarget(sampleRt, "0.3.3");
+  if (rt033.bmod_abi !== 3 || rt033.sdk_op_counts !== undefined) {
+    throw new Error("expected older v0.3.3 release not to inherit top-level sdk_op_counts or bmod_abi");
+  }
+  let threwAbiConflict = false;
+  try {
+    resolveRuntimeTarget({ ...sampleRt, releases: [{ tag: "v0.3.4", version: "0.3.4", marrow_abi: 4, bmod_abi: 3, sdk_schema_hash: "0xB0DCC11B2FC9317A" }] }, "0.3.4");
+  } catch { threwAbiConflict = true; }
+  if (!threwAbiConflict) throw new Error("expected mismatched bmod_abi/marrow_abi to throw");
+
+  const compatTmp = mkdtempSync(join(tmpdir(), "clot-ci-compat-"));
+  try {
+    const rtPath = join(compatTmp, "runtime.json");
+    writeFileSync(rtPath, JSON.stringify(sampleRt), "utf8");
+    // v0.3.4-style release.json (has bmod_abi, omits sdk_op_counts -> falls back to runtime.json).
+    const rel034Path = join(compatTmp, "rel-034.json");
+    writeFileSync(rel034Path, JSON.stringify({ sdk_schema_hash: "0xb0dcc11b2fc9317a", bmod_abi: 4 }), "utf8");
+    const got034 = resolveCompatMetadata("0.3.4", "0xB0DCC11B2FC9317A", rel034Path, rtPath);
+    if (got034.bmod_abi !== 4 || !got034.sdk_op_counts || !sameOpCounts(got034.sdk_op_counts, c034)) {
+      throw new Error("expected v0.3.4 compat to combine release.json bmod_abi and runtime.json sdk_op_counts");
+    }
+    // v0.3.5-style release.json (supplies both when runtime.json does not list sdk_op_counts yet).
+    const rel035Path = join(compatTmp, "rel-035.json");
+    writeFileSync(rel035Path, JSON.stringify({ sdk_schema_hash: "0x445ABFAD2B0A9CFA", bmod_abi: 4, sdk_op_counts: c035 }), "utf8");
+    const got035 = resolveCompatMetadata("0.3.5", "0x445ABFAD2B0A9CFA", rel035Path, rtPath);
+    if (got035.bmod_abi !== 4 || !got035.sdk_op_counts || !sameOpCounts(got035.sdk_op_counts, c035)) {
+      throw new Error("expected v0.3.5 compat from release.json");
+    }
+    // Mismatched sdk_op_counts or bmod_abi between release.json and runtime.json fails closed.
+    const relBadCounts = join(compatTmp, "rel-bad-counts.json");
+    writeFileSync(relBadCounts, JSON.stringify({ sdk_schema_hash: "0xB0DCC11B2FC9317A", bmod_abi: 4, sdk_op_counts: c035 }), "utf8");
+    let threwCounts = false;
+    try { resolveCompatMetadata("0.3.4", "0xB0DCC11B2FC9317A", relBadCounts, rtPath); } catch { threwCounts = true; }
+    if (!threwCounts) throw new Error("expected release.json vs runtime.json sdk_op_counts mismatch to throw");
+
+    const relBadAbi = join(compatTmp, "rel-bad-abi.json");
+    writeFileSync(relBadAbi, JSON.stringify({ sdk_schema_hash: "0xB0DCC11B2FC9317A", bmod_abi: 3 }), "utf8");
+    let threwAbi = false;
+    try { resolveCompatMetadata("0.3.4", "0xB0DCC11B2FC9317A", relBadAbi, rtPath); } catch { threwAbi = true; }
+    if (!threwAbi) throw new Error("expected release.json vs runtime.json bmod_abi mismatch to throw");
+
+    // Minimal valid CLOTIMG1 with MMET bmod_abi=4 to verify record -> prepare-publish -> apply.
+    const makeClot = (bmodAbi: number, sdkHash: bigint): Uint8Array => {
+      const enc = new TextEncoder();
+      const idB = enc.encode("demo");
+      const verB = enc.encode("0.0.1");
+      const total = 640;
+      const buf = new Uint8Array(total);
+      const dv = new DataView(buf.buffer);
+      buf.set(enc.encode("CLOTIMG1"), 0);
+      dv.setUint32(8, 1, true);
+      dv.setUint32(12, 1, true);
+      dv.setBigUint64(16, BigInt(total), true);
+      dv.setUint32(24, 1, true);
+      dv.setUint32(28, 10, true);
+      const putDir = (idx: number, off: number, elems: number, len: number) => {
+        const b = 64 + idx * 16;
+        dv.setUint32(b, off / 64, true);
+        dv.setUint32(b + 4, elems, true);
+        dv.setBigUint64(b + 8, BigInt(len), true);
+      };
+      putDir(0, 320, 1, 32);
+      putDir(3, 384, 1, 8);
+      putDir(5, 448, 1, 80);
+      putDir(9, 576, idB.length + verB.length, 64);
+      dv.setUint32(320, 0, true);
+      dv.setUint16(324, idB.length, true);
+      buf[326] = 2;
+      dv.setUint32(328, idB.length, true);
+      dv.setUint32(332, verB.length, true);
+      dv.setUint32(448, 1, true);
+      dv.setUint32(464, 0x54454d4d, true);
+      dv.setUint32(468, 32, true);
+      dv.setUint32(472, 48, true);
+      dv.setUint32(480, 0x54454d4d, true);
+      dv.setUint32(484, 1, true);
+      dv.setUint32(488, 260401, true);
+      dv.setUint32(492, bmodAbi, true);
+      dv.setUint32(496, 3, true);
+      dv.setUint32(500, 1, true);
+      dv.setBigUint64(504, sdkHash, true);
+      buf.set(idB, 576);
+      buf.set(verB, 576 + idB.length);
+      const di = new Uint8Array(total - 32);
+      di.set(buf.subarray(0, 32), 0);
+      di.set(buf.subarray(64, total), 32);
+      const hex = blake3Hex(di);
+      for (let i = 0; i < 32; i++) buf[32 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return buf;
+    };
+    const artDir = join(compatTmp, "art");
+    const pubDir = join(compatTmp, "pub");
+    mkdirSync(artDir, { recursive: true });
+    const clotPath = join(artDir, "demo-0.0.1-linux-x86_64.clot");
+    const metaPath = join(artDir, "demo-0.0.1-linux-x86_64.json");
+    writeFileSync(clotPath, makeClot(3, 0xb0dcc11b2fc9317an));
+    let threwMmetAbi = false;
+    try {
+      cmdRecord(clotPath, metaPath, "demo", "0.0.1", "linux-x86_64", "0.3.4", "0xB0DCC11B2FC9317A", rel034Path, rtPath);
+    } catch { threwMmetAbi = true; }
+    if (!threwMmetAbi) throw new Error("expected cmdRecord to reject MMET bmod_abi mismatch");
+
+    writeFileSync(clotPath, makeClot(4, 0xb0dcc11b2fc9317an));
+    cmdRecord(clotPath, metaPath, "demo", "0.0.1", "linux-x86_64", "0.3.4", "0xB0DCC11B2FC9317A", rel034Path, rtPath);
+    cmdPreparePublish(artDir, pubDir, "0.3.4", "0xB0DCC11B2FC9317A", "linux-x86_64", rtPath);
+    const manifest = JSON.parse(readFileSync(join(pubDir, "manifest.json"), "utf8"));
+    const addedV4 = applyManifestToMod(mod, manifest.releases[0]);
+    const lastLayer = mod.versions[0].layers[mod.versions[0].layers.length - 1];
+    if (addedV4 !== 1 || lastLayer.bmod_abi !== 4 || !sameOpCounts(lastLayer.sdk_op_counts, c034)) {
+      throw new Error("expected record -> prepare-publish -> apply to persist sdk_op_counts and bmod_abi");
+    }
+    const keys = Object.keys(lastLayer).join(",");
+    if (keys !== "kind,blake3,size,sdk_schema_hash,sdk_op_counts,bmod_abi,marrow_version,urls") {
+      throw new Error(`unexpected layer key order: ${keys}`);
+    }
+    // Tampered meta.sdk_op_counts is rejected by prepare-publish against runtime.json.
+    const tampered = JSON.parse(readFileSync(metaPath, "utf8"));
+    tampered.sdk_op_counts = c035;
+    writeFileSync(metaPath, JSON.stringify(tampered), "utf8");
+    let threwTamper = false;
+    try {
+      cmdPreparePublish(artDir, join(compatTmp, "pub-bad"), "0.3.4", "0xB0DCC11B2FC9317A", "linux-x86_64", rtPath);
+    } catch { threwTamper = true; }
+    if (!threwTamper) throw new Error("expected prepare-publish to reject tampered meta sdk_op_counts");
+  } finally {
+    rmSync(compatTmp, { recursive: true, force: true });
+  }
   console.log("clot-ci self-test ok");
 }
 
@@ -734,8 +1022,10 @@ async function main(): Promise<void> {
     return;
   }
   if (cmd === "record") {
-    if (rest.length !== 7) throw new Error("usage: record <clot> <meta> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash>");
-    cmdRecord(rest[0], rest[1], rest[2], rest[3], rest[4], rest[5], rest[6]);
+    if (rest.length !== 7 && rest.length !== 8) {
+      throw new Error("usage: record <clot> <meta> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash> [release_json]");
+    }
+    cmdRecord(rest[0], rest[1], rest[2], rest[3], rest[4], rest[5], rest[6], (rest[7] ?? "").trim());
     return;
   }
   if (cmd === "prepare-publish") {

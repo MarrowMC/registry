@@ -189,7 +189,8 @@ jobs:
           & $env:MARROW_BIN @fuseArgs
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-          & bun scripts/clot-ci.ts record $clotPath $metaPath $env:MOD_ID $env:MOD_VERSION $env:TARGET $env:MARROW_VERSION $env:SDK_SCHEMA_HASH
+          $releaseJson = Join-Path $env:RUNNER_TEMP 'dl/release.json'
+          & bun scripts/clot-ci.ts record $clotPath $metaPath $env:MOD_ID $env:MOD_VERSION $env:TARGET $env:MARROW_VERSION $env:SDK_SCHEMA_HASH $releaseJson
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v4
