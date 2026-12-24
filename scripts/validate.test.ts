@@ -348,6 +348,127 @@ describe("verifyCodeArchive (#40)", () => {
     ).toEqual([]);
   });
 
+  test("verifies multi-mod Pack archives by unioning bundled mods/*/marrow.blood caps", () => {
+    const rootPack = 'Pack { id: "suite", version: "0.0.2", side: .Both, mc: ["26.4.1"], caps: [], deps: ["alpha", "beta"] }';
+    const validEntries = [
+      { name: "marrow.blood", data: rootPack },
+      { name: "mods/suite/marrow.blood", data: rootPack },
+      { name: "mods/suite/package.blood", data: 'Package { name: "suite" caps: [] test_caps: [.Fs] }' },
+      { name: "mods/alpha/marrow.blood", data: 'Mod { id: "alpha", version: "0.0.2", side: .Client, mc: ["26.4.1"], caps: [.Render, .Hud] }' },
+      { name: "mods/alpha/package.blood", data: 'Package { name: "alpha" caps: [] }' },
+      { name: "mods/beta/marrow.blood", data: 'Mod { id: "beta", version: "0.0.2", side: .Both, mc: ["26.4.1"], caps: [.Gen] }' },
+      { name: "mods/beta/package.blood", data: 'Package { name: "beta" caps: [] }' },
+    ];
+    const expected = {
+      id: "suite",
+      version: "0.0.2",
+      side: "both",
+      mc: "26.4.1",
+      caps: ["Render", "Hud", "Gen"],
+      needsPcAccess: false,
+    };
+    expect(verifyCodeArchive(makeZip(validEntries), expected)).toEqual([]);
+
+    // Missing or extra caps against the union of bundled sub-mods
+    const missingCap = verifyCodeArchive(makeZip(validEntries), { ...expected, caps: ["Render"] }).join("\n");
+    expect(missingCap).toContain("missing from entry: [Gen, Hud]");
+    const extraCap = verifyCodeArchive(makeZip(validEntries), { ...expected, caps: ["Render", "Hud", "Gen", "WorldRead"] }).join("\n");
+    expect(extraCap).toContain("extra in entry: [WorldRead]");
+
+    // Host cap inside a bundled sub-mod requires needs_pc_access
+    const hostEntries = [
+      ...validEntries.slice(0, 5),
+      { name: "mods/beta/marrow.blood", data: 'Mod { id: "beta", version: "0.0.2", side: .Both, mc: ["26.4.1"], caps: [.Fs] }' },
+      { name: "mods/beta/package.blood", data: 'Package { name: "beta" caps: [] }' },
+    ];
+    expect(
+      verifyCodeArchive(makeZip(hostEntries), { ...expected, caps: ["Render", "Hud", "Fs"], needsPcAccess: false }).join("\n")
+    ).toContain("needs_pc_access");
+    expect(
+      verifyCodeArchive(makeZip(hostEntries), { ...expected, caps: ["Render", "Hud", "Fs"], needsPcAccess: true })
+    ).toEqual([]);
+
+    // Rejects sub-mod allow_caps, root package.blood, mods/marrow.blood, deep/uppercase manifests, and missing package.blood
+    const allowCapsSub = makeZip([
+      ...validEntries.slice(0, 3),
+      { name: "mods/alpha/marrow.blood", data: 'Mod { id: "alpha", version: "0.0.2", mc: ["26.4.1"], allow_caps: [.Fs] }' },
+      { name: "mods/alpha/package.blood", data: 'Package { name: "alpha" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(allowCapsSub, { ...expected, caps: [] }).join("\n")).toContain("allow_caps");
+
+    const withRootPkg = makeZip([...validEntries, { name: "package.blood", data: 'Package { name: "suite" caps: [] }' }]);
+    expect(verifyCodeArchive(withRootPkg, expected).join("\n")).toContain("root package.blood");
+
+    const directModsManifest = makeZip([...validEntries, { name: "mods/marrow.blood", data: rootPack }]);
+    expect(verifyCodeArchive(directModsManifest, expected).join("\n")).toContain("unexpected nested manifest");
+
+    const deepManifest = makeZip([
+      ...validEntries,
+      { name: "mods/alpha/sub/marrow.blood", data: 'Mod { id: "sub", version: "0.0.2", mc: ["26.4.1"] }' },
+    ]);
+    expect(verifyCodeArchive(deepManifest, expected).join("\n")).toContain("unexpected nested manifest");
+
+    const upperManifest = makeZip([
+      ...validEntries.slice(0, 3),
+      { name: "mods/alpha/MARROW.BLOOD", data: 'Mod { id: "alpha", version: "0.0.2", mc: ["26.4.1"] }' },
+      { name: "mods/alpha/package.blood", data: 'Package { name: "alpha" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(upperManifest, { ...expected, caps: [] }).join("\n")).toContain("unexpected nested manifest");
+
+    const missingSubPkg = makeZip(validEntries.filter((e) => e.name !== "mods/beta/package.blood"));
+    expect(verifyCodeArchive(missingSubPkg, expected).join("\n")).toContain("missing package.blood");
+
+    // Rejects umbrella-only Pack, mismatched nested Pack, duplicate sub-mod id, incompatible side, and mc mismatch
+    const umbrellaOnly = makeZip(validEntries.slice(0, 3));
+    expect(verifyCodeArchive(umbrellaOnly, { ...expected, caps: [] }).join("\n")).toContain("at least one non-Pack sub-mod");
+
+    const mismatchedNestedPack = makeZip([
+      { name: "marrow.blood", data: rootPack },
+      { name: "mods/other/marrow.blood", data: 'Pack { id: "other", version: "0.0.2", side: .Both, mc: ["26.4.1"] }' },
+      { name: "mods/other/package.blood", data: 'Package { name: "other" caps: [] }' },
+      ...validEntries.slice(3, 5),
+    ]);
+    expect(verifyCodeArchive(mismatchedNestedPack, { ...expected, caps: ["Render", "Hud"] }).join("\n")).toContain("does not match root Pack");
+
+    const dupId = makeZip([
+      ...validEntries.slice(0, 5),
+      { name: "mods/beta/marrow.blood", data: 'Mod { id: "alpha", version: "0.0.2", side: .Client, mc: ["26.4.1"], caps: [] }' },
+      { name: "mods/beta/package.blood", data: 'Package { name: "beta" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(dupId, { ...expected, caps: ["Render", "Hud"] }).join("\n")).toContain("duplicate bundled sub-mod id");
+
+    const clientPack = makeZip([
+      { name: "marrow.blood", data: 'Pack { id: "suite", version: "0.0.2", side: .Client, mc: ["26.4.1"] }' },
+      { name: "mods/beta/marrow.blood", data: 'Mod { id: "beta", version: "0.0.2", side: .Both, mc: ["26.4.1"], caps: [] }' },
+      { name: "mods/beta/package.blood", data: 'Package { name: "beta" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(clientPack, { ...expected, side: "client", caps: [] }).join("\n")).toContain("incompatible with root Pack side");
+
+    const badSubMc = makeZip([
+      ...validEntries.slice(0, 5),
+      { name: "mods/beta/marrow.blood", data: 'Mod { id: "beta", version: "0.0.2", side: .Both, mc: ["26.1.2"], caps: [.Gen] }' },
+      { name: "mods/beta/package.blood", data: 'Package { name: "beta" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(badSubMc, expected).join("\n")).toContain("mods/beta/marrow.blood mc mismatch");
+
+    // Rejects non-Pack archive smuggling mods/ without a root package.blood (build-clot-target.yml fuseDir switch)
+    const smuggled = makeZip([
+      { name: "marrow.blood", data: 'Mod { id: "a", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [] }' },
+      { name: "mods/evil/marrow.blood", data: 'Mod { id: "evil", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [.Mic] }' },
+      { name: "mods/evil/package.blood", data: 'Package { name: "evil" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(smuggled, { id: "a", version: "0.0.1", side: "both", mc: "26.4.1", caps: [] }).join("\n")).toContain(
+      "non-Pack code archive cannot contain mods/ without a root package.blood"
+    );
+
+    // Allows non-Pack archive with a root package.blood and nested example manifests
+    const withExample = makeZip([
+      { name: "marrow.blood", data: 'Mod { id: "a", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [] }' },
+      { name: "package.blood", data: 'Package { name: "a" caps: [] }' },
+      { name: "examples/demo/marrow.blood", data: 'Mod { id: "demo", version: "0.0.1", mc: ["26.4.1"], caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(withExample, { id: "a", version: "0.0.1", side: "both", mc: "26.4.1", caps: [] })).toEqual([]);
+  });
   test("rejects root and nested package.blood with allow_ffi, ffi, or non-empty caps", () => {
     const nestedFfi = makeZip([
       { name: "marrow.blood", data: VALID_MANIFEST },

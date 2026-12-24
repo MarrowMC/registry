@@ -225,6 +225,7 @@ const MAX_ZIP_ENTRIES = 16384;
 const MAX_ZIP_RATIO = 100;
 export const MAX_MANIFEST_BYTES = 256 * 1024;
 const MAX_PACKAGE_BLOOD_FILES = 64;
+const MAX_SUBMOD_MANIFEST_FILES = 64;
 const MAX_TOTAL_MANIFEST_BYTES = 2 * 1024 * 1024;
 const ZIP_FLAG_DATA_DESC = 0x0008;
 const ZIP_FLAG_UNSUPPORTED_MASK = 0x0001 | 0x0020 | 0x0040 | 0x2000;
@@ -1254,6 +1255,18 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
   const manifestEntry = entries.find((e) => e.name === "marrow.blood");
   if (!manifestEntry) return ["code layer is missing root marrow.blood"];
 
+  const exactFiles = new Set(entries.filter((e) => !e.isDir).map((e) => e.name));
+  const hasRootPkg = exactFiles.has("package.blood");
+  const hasRootPkgAnyCase = entries.some((e) => {
+    const norm = (e.isDir ? e.name.slice(0, -1) : e.name).toLowerCase();
+    return norm === "package.blood";
+  });
+  const hasModsDir = entries.some((e) => e.name.toLowerCase().startsWith("mods/"));
+  const modsManifestEntries = entries.filter((e) => {
+    const norm = (e.isDir ? e.name.slice(0, -1) : e.name).toLowerCase();
+    return norm === "mods/marrow.blood" || (norm.startsWith("mods/") && norm.endsWith("/marrow.blood"));
+  });
+
   let totalRead = 0;
   const manRead = readZipEntryTextSafe(buf, cdOff, manifestEntry, MAX_MANIFEST_BYTES);
   if (!manRead.ok) {
@@ -1265,8 +1278,99 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
       out.push(`invalid marrow.blood: ${parsed.error}`);
     } else {
       const m = parsed.manifest;
+      const effectiveCaps = new Set<string>(m.caps);
       if (m.kind === "Pack") {
-        out.push("marrow.blood has kind 'Pack', which is not allowed in a mod code archive");
+        // Multi-mod Pack archives (such as vessel) ship a root Pack marrow.blood
+        // with no root package.blood and bundled sub-mods at mods/<dir>/marrow.blood.
+        // Mirrors .github/workflows/build-clot-target.yml and fuse_load_initial_mods.
+        if (hasRootPkgAnyCase) {
+          out.push("Pack code archive must not contain a root package.blood (bundle sub-mods under mods/)");
+        }
+        if (modsManifestEntries.length === 0) {
+          out.push("marrow.blood has kind 'Pack' without bundled mods/<dir>/marrow.blood sub-mods");
+        } else if (modsManifestEntries.length > MAX_SUBMOD_MANIFEST_FILES) {
+          out.push(
+            `too many bundled marrow.blood files in Pack archive (${modsManifestEntries.length} > ${MAX_SUBMOD_MANIFEST_FILES})`
+          );
+        } else {
+          const seenSubIds = new Set<string>();
+          let nonPackSubMods = 0;
+          for (const se of modsManifestEntries) {
+            if (se.isDir) {
+              out.push(`${se.name} must be a regular file, not a directory`);
+              continue;
+            }
+            const match = /^mods\/([^/]+)\/marrow\.blood$/.exec(se.name);
+            if (!match) {
+              out.push(
+                `Pack code archive contains unexpected nested manifest '${se.name}' (expected lowercase mods/<dir>/marrow.blood)`
+              );
+              continue;
+            }
+            const subDir = match[1];
+            if (!exactFiles.has(`mods/${subDir}/package.blood`)) {
+              out.push(`Pack sub-mod 'mods/${subDir}' is missing package.blood`);
+            }
+            if (totalRead + se.uncompSize > MAX_TOTAL_MANIFEST_BYTES) {
+              out.push(`total manifest/package.blood size exceeds ${MAX_TOTAL_MANIFEST_BYTES} bytes`);
+              break;
+            }
+            const subRead = readZipEntryTextSafe(buf, cdOff, se, MAX_MANIFEST_BYTES);
+            if (!subRead.ok) {
+              out.push(subRead.error);
+              continue;
+            }
+            totalRead += subRead.byteLen;
+            const subParsed = parseMarrowManifest(subRead.text);
+            if (!subParsed.ok) {
+              out.push(`invalid ${se.name}: ${subParsed.error}`);
+              continue;
+            }
+            const sub = subParsed.manifest;
+            if (seenSubIds.has(sub.id)) {
+              out.push(`duplicate bundled sub-mod id '${sub.id}' in ${se.name}`);
+            } else {
+              seenSubIds.add(sub.id);
+            }
+            if (sub.kind === "Pack") {
+              if (sub.id !== m.id || sub.version !== m.version || sub.side !== m.side) {
+                out.push(
+                  `${se.name} has kind 'Pack' that does not match root Pack (${m.id}@${m.version}, side '${m.side}')`
+                );
+              }
+            } else {
+              nonPackSubMods++;
+              if (sub.id === m.id && sub.version !== m.version) {
+                out.push(`${se.name} version mismatch for '${m.id}' (root '${m.version}', sub-mod '${sub.version}')`);
+              }
+            }
+            if (sub.allowCaps.length > 0) {
+              out.push(
+                `${se.name} cannot declare non-empty allow_caps (${sub.allowCaps.join(", ")}) in a mod code archive`
+              );
+            }
+            if (m.side !== "both" && sub.side !== m.side) {
+              out.push(`${se.name} side '${sub.side}' is incompatible with root Pack side '${m.side}'`);
+            }
+            if (expected.mc !== undefined) {
+              if (sub.mc.length === 0) {
+                out.push(`${se.name} is missing required non-empty 'mc' list (entry declares '${expected.mc}')`);
+              } else if (!sub.mc.includes(expected.mc)) {
+                out.push(
+                  `${se.name} mc mismatch (entry '${expected.mc}' is not in archive mc [${sub.mc.map((s) => JSON.stringify(s)).join(", ")}])`
+                );
+              }
+            }
+            for (const c of sub.caps) effectiveCaps.add(c);
+          }
+          if (nonPackSubMods === 0) {
+            out.push("Pack code archive must bundle at least one non-Pack sub-mod under mods/");
+          }
+        }
+      } else if (hasModsDir && !hasRootPkg) {
+        // build-clot-target.yml fuses mods/ instead of the archive root when mods/
+        // exists without a root package.blood, so reject non-Pack archives with that layout.
+        out.push("non-Pack code archive cannot contain mods/ without a root package.blood");
       }
       if (m.allowCaps.length > 0) {
         out.push(`marrow.blood cannot declare non-empty allow_caps (${m.allowCaps.join(", ")}) in a mod code archive`);
@@ -1291,9 +1395,8 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
       }
       if (expected.caps !== undefined) {
         const entrySet = new Set(expected.caps);
-        const manifestSet = new Set(m.caps);
-        const missing = [...manifestSet].filter((c) => !entrySet.has(c)).sort();
-        const extra = [...entrySet].filter((c) => !manifestSet.has(c)).sort();
+        const missing = [...effectiveCaps].filter((c) => !entrySet.has(c)).sort();
+        const extra = [...entrySet].filter((c) => !effectiveCaps.has(c)).sort();
         if (missing.length > 0 || extra.length > 0) {
           const parts: string[] = [];
           if (missing.length > 0) parts.push(`missing from entry: [${missing.join(", ")}]`);
@@ -1301,7 +1404,7 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
           out.push(`marrow.blood caps mismatch (${parts.join("; ")})`);
         }
       }
-      const hostCaps = m.caps.filter((c) => HOST_CAPS.has(c));
+      const hostCaps = [...effectiveCaps].filter((c) => HOST_CAPS.has(c)).sort();
       if (hostCaps.length > 0 && expected.needsPcAccess === false) {
         out.push(`marrow.blood declares host capability (${hostCaps.join(", ")}) so needs_pc_access must be true`);
       }
