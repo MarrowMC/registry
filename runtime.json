@@ -6,13 +6,13 @@
   "lwjgl": "3.4.3-mojang",
   "jdk": 25,
   "blood": "0.0.22",
-  "marrow_abi": 3,
+  "marrow_abi": 4,
   "host_abi": 1,
   "net_abi": 1,
   "sdk_version": 3,
-  "sdk_schema_hash": "0x8609CD4896C848AF",
+  "sdk_schema_hash": "0xB0DCC11B2FC9317A",
   "latest": {
-    "stable": "0.3.3"
+    "stable": "0.3.4"
   },
   "tracks": {
     "latest": "26.4.1",
