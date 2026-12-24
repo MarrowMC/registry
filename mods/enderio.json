@@ -89,7 +89,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Add verified Unlicense/CC0-1.0 upstream assets layer (634 PNG textures, 1,134 models, 825 blockstates, 944 item defs, data; audio excluded) to fix missing textures; supersedes 0.0.2.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -136,6 +136,43 @@
           "marrow_version": "0.3.3",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.3-8609cd4896c8/enderio-0.0.3-linux-x86_64.clot"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Fix 26.4.1 advancements (recipe -> recipes, place_capacitor_bank location object, move 750 unbound/non-vanilla to marrow_advancement) and flatten 55 blockstates + add 11 alias blockstates and copper_alloy_block model for Marrow v0.3.3; supersedes 0.0.3.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "e103eff74840e83cf7b13142ead6b67e13837c2bb600a6e083b5efadb6493999",
+          "size": 965230,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.4/enderio-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "d79f72579d250b8a2d19ddfc9485687d36ea76e4c1988f4e955c76ad56ebfa56",
+          "size": 3056318,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.4/enderio-assets-d79f7257.zip"
           ]
         }
       ],

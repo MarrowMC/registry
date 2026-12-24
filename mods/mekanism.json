@@ -82,7 +82,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Add verified MIT upstream assets layer from v1.21.1-10.7.19.85 (1,168 PNG textures, 788 JSON models, 230 blockstates, 435 item defs, data) to fix missing textures; supersedes 0.0.1.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Gen",
@@ -129,6 +129,43 @@
           "marrow_version": "0.3.3",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.2-8609cd4896c8/mekanism-0.0.2-linux-x86_64.clot"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Flatten 122 variant-property blockstates (121 registered blocks) to plain default variants for Marrow v0.3.3; supersedes 0.0.2.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Gen",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "cb9161a09426af0bc00c373c3dc82c992a542b4cfafdaa41d301afcf36ff24b5",
+          "size": 1087808,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.3/mekanism-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "48c3d21c20f63275ea2f170d15bd6de3674733326c7b34264b1a2346097f71e5",
+          "size": 6020351,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.3/mekanism-assets-48c3d21c.zip"
           ]
         }
       ],

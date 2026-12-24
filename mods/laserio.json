@@ -82,7 +82,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Add verified MIT upstream assets layer (65 PNG textures, 36 models, 3 blockstates, 33 item defs, data) to fix missing textures; supersedes 0.0.1.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -129,6 +129,43 @@
           "marrow_version": "0.3.3",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-laserio-0.0.2-8609cd4896c8/laserio-0.0.2-linux-x86_64.clot"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Flatten laser_connector and laser_connector_advanced blockstates to plain default variant for Marrow v0.3.3 (fixes 2 purple blocks); supersedes 0.0.2.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1e39dd69b1e269a13c04b531a41f40deead5410f601d3bd9ecfd8c4170550c44",
+          "size": 597734,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.3/laserio-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "e0b2d74a117ff145f224222e3359c7847ac10e4daf198a21fb5159da20c8e7ea",
+          "size": 156556,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.3/laserio-assets-e0b2d74a.zip"
           ]
         }
       ],

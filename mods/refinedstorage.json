@@ -81,7 +81,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Add verified MIT upstream assets layer (722 PNG textures, 525 models, 351 blockstates, 575 item defs, data) to fix missing textures; supersedes 0.0.1.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Render",
@@ -128,6 +128,43 @@
           "marrow_version": "0.3.3",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.2-8609cd4896c8/refinedstorage-0.0.2-linux-x86_64.clot"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Fix 26.4.1 advancements (recipe -> recipes, move 59 unbound to marrow_advancement), convert 98 custom-loader blockstates + 61 custom item defs, add 17 disk_drive/disk_interface blockstates, and flatten 242 blockstates for Marrow v0.3.3; supersedes 0.0.2.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8acf3ee82dd8fad84b280f42b7cd885e677d4755338fcf7fd4c11f98767f08e2",
+          "size": 911921,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.3/refinedstorage-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "bf18804162b43448a7ca8afa1654b600d9c888c56c5d125e634d077be752e04a",
+          "size": 1959293,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.3/refinedstorage-assets-bf188041.zip"
           ]
         }
       ],
