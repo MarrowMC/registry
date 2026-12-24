@@ -20,5 +20,30 @@
     "Keyboard shortcuts"
   ],
   "needs_pc_access": false,
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "Input",
+        "Hud"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "3818a1996bd5db5663357cbc68305fdb6b26af0777bbd29a9f78238d2f1995db",
+          "size": 66371,
+          "urls": [
+            "https://github.com/MarrowMC/bloodstream/releases/download/v0.0.1/bloodstream-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }

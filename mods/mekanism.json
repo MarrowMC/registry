@@ -27,5 +27,34 @@
     "Multiplayer sync"
   ],
   "needs_pc_access": false,
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Gen",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "cbdf3aa8c4e95c609b0e08ddc993734213cfdfdcadbf6e6b6a2ed6b1fdf700d2",
+          "size": 1086566,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.1/mekanism-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }

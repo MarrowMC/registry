@@ -27,5 +27,34 @@
     "Multiplayer sync"
   ],
   "needs_pc_access": false,
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "First source-only preview release for Minecraft 26.4.1 and Marrow 0.3.3.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d047a1a8c2b84948fb29257d88f07fb837c9d3bdb8512e3ff975328f2785ab44",
+          "size": 597207,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.1/laserio-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }

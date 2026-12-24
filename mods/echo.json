@@ -18,5 +18,25 @@
     "Read pack data"
   ],
   "needs_pc_access": false,
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "First source-only preview release of the core echo library for Minecraft 26.4.1 and Marrow 0.3.3.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "185dd9e6ccce84eba9d142052ef5aa93256a4c3568c645dc1e57521b946cbee1",
+          "size": 19647,
+          "urls": [
+            "https://github.com/MarrowMC/echo/releases/download/v0.0.1/echo-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }
