@@ -42,8 +42,39 @@
           "urls": [
             "https://github.com/MarrowMC/bloodstream/releases/download/v0.0.1/bloodstream-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8d54cfe458c4b1086b7358db61c86a2d0bf59aaa64f645fdd5104cdef2f9f619",
+          "size": 233024,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.1-8609cd4896c8/bloodstream-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "352f2e7d870dadd20984ad05f989c11c1975d09f52aaaa95a8322c10858f65df",
+          "size": 269184,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.1-8609cd4896c8/bloodstream-0.0.1-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d5b352ae9a4e9ccf6b6db908ce41f5ec595fac4cceb1d167137e815304ab077e",
+          "size": 227392,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.1-8609cd4896c8/bloodstream-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
     }
   ]
 }

@@ -35,8 +35,29 @@
           "urls": [
             "https://github.com/MarrowMC/echo/releases/download/v0.0.1/echo-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a9f6674ecfc0a0b4640f7d74cc72c0026514a1bfe71bd27ab9d53f7abbdf29bf",
+          "size": 64640,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-8609cd4896c8/echo-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "88b54184b90f62c56918e32247772724aa3e313968a21e218977d5a2d5f1bbc7",
+          "size": 63488,
+          "sdk_schema_hash": "0x8609CD4896C848AF",
+          "marrow_version": "0.3.3",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-8609cd4896c8/echo-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8609CD4896C848AF"
     }
   ]
 }
