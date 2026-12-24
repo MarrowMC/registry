@@ -382,6 +382,32 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.4-b0dcc11b2fc9/mekanism-0.0.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "12b2c332078908665c36e41b70a97bc5f50fc5404f8007a8b17603fc3520fd46",
+          "size": 22378880,
+          "sdk_schema_hash": "0xB0DCC11B2FC9317A",
+          "sdk_op_counts": [
+            17,
+            12,
+            3,
+            4,
+            4,
+            43,
+            24,
+            20,
+            30,
+            5,
+            5,
+            3,
+            4
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.4",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.4-b0dcc11b2fc9/mekanism-0.0.4-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x57A83DF823EDF11F"
