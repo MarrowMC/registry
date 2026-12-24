@@ -12,7 +12,7 @@
   "license": "MIT",
   "side": "client",
   "repo": "https://github.com/MarrowMC/bloodstream",
-  "cover": "https://marrowmc.com/media/standalone-sunset-comp.webp",
+  "cover": "https://marrowmc.com/media/bs-v2-solstice.webp",
   "permissions": [
     "Graphics & shaders",
     "Read nearby world",
