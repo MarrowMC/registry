@@ -217,8 +217,15 @@ jobs:
           $clotPath = Join-Path $outDir "$stem.clot"
           $metaPath = Join-Path $outDir "$stem.json"
 
-          # --no-export-content prevents building and executing the mod's content_exporter binary.
-          & $env:MARROW_BIN fuse --compile $srcDir --mc $env:MC_VERSION --sdk $env:MARROW_SDK_DIR --db $dbDir --release --no-export-content -o $clotPath
+          # content_exporter imports mods with caps: [], and this job has zero permissions/secrets.
+          # Enable content export (MCNT blocks/items) for official: true mods; keep --no-export-content for third-party mods.
+          $modMeta = Get-Content -LiteralPath (Join-Path 'mods' "$($env:MOD_ID).json") -Raw | ConvertFrom-Json
+          $fuseArgs = @('fuse', '--compile', $srcDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
+          if ($modMeta.official -ne $true) {
+            $fuseArgs += '--no-export-content'
+          }
+          $fuseArgs += @('-o', $clotPath)
+          & $env:MARROW_BIN @fuseArgs
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
           & bun scripts/clot-ci.ts record $clotPath $metaPath $env:MOD_ID $env:MOD_VERSION $env:TARGET $env:MARROW_VERSION $env:SDK_SCHEMA_HASH
@@ -234,7 +241,7 @@ jobs:
   publish:
     name: Verify, upload .clot releases, and open PR
     needs: [plan, build]
-    if: needs.plan.outputs.has_work == 'true'
+    if: always() && needs.plan.outputs.has_work == 'true' && (needs.build.result == 'success' || needs.build.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -271,6 +278,10 @@ jobs:
 
           # Upload each (mod, version, short_sdk_hash) release without overwriting existing assets.
           COUNT="$(jq '.releases | length' "$MANIFEST")"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No built .clot artifacts to publish."
+            exit 0
+          fi
           for i in $(seq 0 $((COUNT - 1))); do
             TAG="$(jq -r ".releases[$i].tag" "$MANIFEST")"
             NOTES="$(jq -r ".releases[$i].notes_file" "$MANIFEST")"
@@ -329,9 +340,12 @@ jobs:
           } > "$BODY_FILE"
 
           git push -u origin "$BRANCH"
-          gh pr create \
+          if ! gh pr create \
             --repo "$REPO" \
             --base main \
             --head "$BRANCH" \
             --title "chore(clots): attach .clot layers for Marrow v${MARROW_VERSION} (${SHORT_HASH})" \
-            --body-file "$BODY_FILE"
+            --body-file "$BODY_FILE"; then
+            echo "::notice::Pushed branch $BRANCH (org policy blocks GITHUB_TOKEN PR creation). Open PR: https://github.com/$REPO/compare/main...$BRANCH"
+            echo "Branch `$BRANCH` pushed. Open PR: https://github.com/$REPO/compare/main...$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          fi
