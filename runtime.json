@@ -7,10 +7,19 @@
   "jdk": 25,
   "blood": "0.0.22",
   "marrow_abi": 4,
+  "bmod_abi": 4,
   "host_abi": 1,
   "net_abi": 1,
   "sdk_version": 3,
   "sdk_schema_hash": "0x57A83DF823EDF11F",
+  "sdk_op_counts": [17, 12, 3, 4, 4, 43, 24, 24, 30, 5, 5, 3, 4, 5, 5],
+  "compatible_sdk_schema_hashes": [
+    "0x445ABFAD2B0A9CFA",
+    "0x0E35FF827C5260FD",
+    "0xD4CB3CDF305D6FB0",
+    "0xB0DCC11B2FC9317A",
+    "0xADA51886094E9D5D"
+  ],
   "latest": {
     "stable": "0.3.5"
   },
@@ -28,9 +37,18 @@
       "blood": "0.0.22",
       "jdk": 25,
       "marrow_abi": 4,
+      "bmod_abi": 4,
       "host_abi": 1,
       "net_abi": 1,
       "sdk_schema_hash": "0x57A83DF823EDF11F",
+      "sdk_op_counts": [17, 12, 3, 4, 4, 43, 24, 24, 30, 5, 5, 3, 4, 5, 5],
+      "compatible_sdk_schema_hashes": [
+        "0x445ABFAD2B0A9CFA",
+        "0x0E35FF827C5260FD",
+        "0xD4CB3CDF305D6FB0",
+        "0xB0DCC11B2FC9317A",
+        "0xADA51886094E9D5D"
+      ],
       "released": "2026-12-24",
       "url": "https://github.com/MarrowMC/marrow/releases/tag/v0.3.5"
     },
@@ -43,9 +61,11 @@
       "blood": "0.0.22",
       "jdk": 25,
       "marrow_abi": 4,
+      "bmod_abi": 4,
       "host_abi": 1,
       "net_abi": 1,
       "sdk_schema_hash": "0xB0DCC11B2FC9317A",
+      "sdk_op_counts": [17, 12, 3, 4, 4, 43, 24, 20, 30, 5, 5, 3, 4],
       "released": "2026-12-24",
       "url": "https://github.com/MarrowMC/marrow/releases/tag/v0.3.4"
     },
