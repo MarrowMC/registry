@@ -186,6 +186,16 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-8609cd4896c8/refinedstorage-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "407053f0d60d165930a8ad6fc06c425e0d54556906685e47a4852b45d61d2dcb",
+          "size": 9564416,
+          "sdk_schema_hash": "0xB0DCC11B2FC9317A",
+          "marrow_version": "0.3.4",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-b0dcc11b2fc9/refinedstorage-0.0.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"

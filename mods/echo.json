@@ -55,6 +55,16 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-8609cd4896c8/echo-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "b23c07ddb1779dec10f6c939fb186469cd4fea6feaf5bc6fe65ad6f0463c6511",
+          "size": 63488,
+          "sdk_schema_hash": "0xB0DCC11B2FC9317A",
+          "marrow_version": "0.3.4",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.0.1-b0dcc11b2fc9/echo-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
