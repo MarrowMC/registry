@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "vessel",
   "name": "Vessel",
-  "summary": "Early preview of Marrow's performance suite (no live 26.4.1 speedup yet; hooks pending).",
+  "summary": "Early preview of Marrow's performance suite (26.4.1 Renderpearl wiring in progress; benchmarks pending).",
   "category": "utility",
   "owners": [
     "Hona"
@@ -14,8 +14,11 @@
   "repo": "https://github.com/MarrowMC/vessel",
   "cover": "https://marrowmc.com/media/bench-marrow-mdi.webp",
   "permissions": [
-    "Graphics & rendering",
-    "Read nearby world"
+    "World generation",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
   ],
   "needs_pc_access": false,
   "versions": [
@@ -229,6 +232,31 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Wires all 5 Minecraft 26.4.1 performance hooks (bits 40..44), honors render.accel.host on standalone .clot builds, and drops WorldRead, WorldWrite, and per-frame dispatch hooks to remove the 0.0.1 client-tick overhead. Pairs with Marrow v0.3.6+.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Input",
+        "Hud",
+        "Assets",
+        "Gen"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "0daeea0e2e56977de51ac62baa1a0f3c766ae25d75d86dedbd70666f2f54736d",
+          "size": 539377,
+          "urls": [
+            "https://github.com/MarrowMC/vessel/releases/download/v0.0.2/vessel-0.0.2.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
