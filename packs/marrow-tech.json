@@ -146,6 +146,40 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Update mekanism to 0.0.4 (removes empty animation.frames lists from three item texture .png.mcmeta files so worlds open on Marrow v0.3.4).",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "mekanism",
+          "version": "0.0.4"
+        },
+        {
+          "id": "enderio",
+          "version": "0.0.4"
+        },
+        {
+          "id": "refinedstorage",
+          "version": "0.0.3"
+        },
+        {
+          "id": "laserio",
+          "version": "0.0.3"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.3"
+        },
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }

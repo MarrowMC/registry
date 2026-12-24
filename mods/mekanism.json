@@ -139,7 +139,7 @@
       "mc": "26.4.1",
       "released": "2026-12-24",
       "notes": "Flatten 122 variant-property blockstates (121 registered blocks) to plain default variants for Marrow v0.3.3; supersedes 0.0.2.",
-      "yanked": false,
+      "yanked": true,
       "caps": [
         "Machine",
         "Gen",
@@ -266,6 +266,42 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-24",
+      "notes": "Remove empty animation.frames lists from alloy_atomic, enriched_refined_obsidian, and network_reader .png.mcmeta files so worlds open on Minecraft 26.4.1 with Marrow v0.3.4 (and keep source assets clean for v0.3.5+); supersedes 0.0.3.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Gen",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "22ca03588873ba70e5c1d4c541c55d37ba786715e2a7a14f0859c8cde4bac33e",
+          "size": 1087808,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.4/mekanism-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5140f5791058c56da8ed7c151f9781557a805c97ed132e3a9484b2e438e66830",
+          "size": 6020312,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.4/mekanism-assets-5140f579.zip"
+          ]
+        }
+      ]
     }
   ]
 }
