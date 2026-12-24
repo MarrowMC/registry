@@ -1,16 +1,27 @@
 import { describe, expect, test } from "bun:test";
 import { deflateRawSync } from "node:zlib";
+import { readFileSync } from "node:fs";
 import {
+  ALLOWED_CATEGORIES,
   blake3Hex,
+  CAP_DISPLAY_ORDER,
+  CAP_PERMISSIONS,
   checkPackageBloodPolicy,
   DEFAULT_FETCH_RETRY_DELAYS_MS,
+  derivePermissions,
+  ENGINE_CAP_PERMISSIONS,
+  ENGINE_CAPS,
   evaluateModDiff,
   fetchAndVerifyLayer,
   FRESH_RELEASE_404_HINT,
+  HOST_CAP_PERMISSIONS,
+  HOST_CAPS,
   MAX_MANIFEST_BYTES,
+  missingCanonicalPermissions,
   parseMarrowManifest,
   parseRetryAfterMs,
   scanZipSafety,
+  validateEntryPermissions,
   validateMod,
   verifyCodeArchive,
 } from "./validate.ts";
@@ -629,5 +640,169 @@ describe("fetchAndVerifyLayer retries and manifest check (#40, #43)", () => {
     );
     expect(called).toBe(false);
     expect(errs[0]).toContain("refusing disallowed download URL");
+  });
+});
+
+describe("categories (#41)", () => {
+  test("accepts all 8 allowed categories and rejects unknown ones", () => {
+    const expected = ["tech", "visuals", "utility", "library", "social", "world", "gameplay", "decoration"];
+    expect([...ALLOWED_CATEGORIES].sort()).toEqual([...expected].sort());
+    for (const category of expected) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { category }), "demo", errs);
+      expect(errs).toEqual([]);
+    }
+    for (const bad of ["", "other", "Social", "magic", "voice", null, 123]) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { category: bad }), "demo", errs);
+      expect(errs.join("\n")).toContain("invalid category");
+    }
+  });
+
+  test("earshot uses the social category and canonical permissions", () => {
+    const earshot = JSON.parse(readFileSync("mods/earshot.json", "utf8"));
+    expect(earshot.category).toBe("social");
+    const errs: string[] = [];
+    validateMod(earshot, "earshot", errs);
+    validateEntryPermissions(earshot, "mods/earshot.json", errs);
+    expect(errs).toEqual([]);
+    expect(earshot.permissions).toEqual(derivePermissions(earshot.versions[0].caps));
+  });
+});
+
+describe("canonical capability permissions (#42)", () => {
+  test("maps all 16 engine caps and 3 host caps to unique, non-empty labels without em dashes", () => {
+    const engine16 = [
+      "Render",
+      "WorldRead",
+      "WorldWrite",
+      "Input",
+      "Hud",
+      "Assets",
+      "Net",
+      "Gen",
+      "Machine",
+      "Host",
+      "InputWrite",
+      "MenuWrite",
+      "Save",
+      "Audio",
+      "Mic",
+      "Files",
+    ];
+    const host3 = ["Fs", "NetRaw", "Process"];
+    expect(Object.keys(ENGINE_CAP_PERMISSIONS)).toEqual(engine16);
+    expect(ENGINE_CAPS.size).toBe(16);
+    expect(Object.keys(HOST_CAP_PERMISSIONS)).toEqual(host3);
+    expect(HOST_CAPS.size).toBe(3);
+    expect(Object.keys(CAP_PERMISSIONS).length).toBe(19);
+    expect([...CAP_DISPLAY_ORDER].sort()).toEqual([...engine16, ...host3].sort());
+
+    const labels = Object.values(CAP_PERMISSIONS);
+    expect(new Set(labels).size).toBe(labels.length);
+    for (const label of labels) {
+      expect(label.trim().length).toBeGreaterThan(0);
+      expect(label.includes("\u2014")).toBe(false);
+    }
+    expect(CAP_PERMISSIONS.Mic).toBe("Use your microphone");
+    expect(CAP_PERMISSIONS.Files).toBe("Read mod config files");
+    expect(CAP_PERMISSIONS.Audio).toBe("Play sound");
+  });
+
+  test("derivePermissions deduplicates, accepts optional leading dot, and puts Mic first among engine caps", () => {
+    expect(derivePermissions(["Hud", "Mic", ".Hud", "Render", "Files"])).toEqual([
+      "Use your microphone",
+      "Read mod config files",
+      "Graphics & effects",
+      "On-screen UI",
+    ]);
+    expect(derivePermissions(["Mic", "Fs"])).toEqual(["Read & write PC files", "Use your microphone"]);
+    expect(derivePermissions([])).toEqual([]);
+    // Unrecognized cap is preserved rather than silently hidden.
+    expect(derivePermissions(["Hud", "FutureCap"])).toEqual(["On-screen UI", "FutureCap"]);
+  });
+
+  test("accepts omitted permissions, rejects malformed permissions and unknown/duplicate caps", () => {
+    const omitted = makeMod([makeVer({ caps: ["Hud", "Mic"] })]);
+    delete (omitted as any).permissions;
+    const e1: string[] = [];
+    validateMod(omitted, "demo", e1);
+    validateEntryPermissions(omitted, "mods/demo.json", e1);
+    expect(e1).toEqual([]);
+    expect(missingCanonicalPermissions(omitted)).toBeNull();
+
+    for (const badPerms of ["On-screen UI", [""], ["   "], ["x".repeat(65)], ["bad\nline"], Array(33).fill("ok")]) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { permissions: badPerms }), "demo", errs);
+      expect(errs.length).toBeGreaterThan(0);
+    }
+
+    const unknownCapErrs: string[] = [];
+    validateMod(makeMod([makeVer({ caps: ["Hud", "NotACap"] })]), "demo", unknownCapErrs);
+    expect(unknownCapErrs.join("\n")).toContain("unknown capability 'NotACap'");
+
+    const dupCapErrs: string[] = [];
+    validateMod(makeMod([makeVer({ caps: ["Hud", "Hud"] })]), "demo", dupCapErrs);
+    expect(dupCapErrs.join("\n")).toContain("duplicate capability 'Hud'");
+  });
+
+  test("prevents explicit permissions from hiding a capability on new entries, edits, or new versions", () => {
+    // New entry with empty or partial permissions hiding Mic
+    for (const perms of [[], ["On-screen UI"]]) {
+      const errs: string[] = [];
+      validateEntryPermissions(makeMod([makeVer({ caps: ["Hud", "Mic"] })], { permissions: perms }), "mods/demo.json", errs);
+      expect(errs.join("\n")).toContain('"Use your microphone"');
+    }
+
+    // Complete canonical permissions plus optional extra detail string is allowed
+    const okErrs: string[] = [];
+    validateEntryPermissions(
+      makeMod([makeVer({ caps: ["Hud", "Mic"] })], {
+        permissions: ["Use your microphone", "On-screen UI", "Push-to-talk only"],
+      }),
+      "mods/demo.json",
+      okErrs
+    );
+    expect(okErrs).toEqual([]);
+
+    // Legacy entry keeps passing on a clot-only append (no permissions change, no new version)
+    const legacyPrev = makeMod([makeVer({ caps: ["Hud", "Input"] })], {
+      permissions: ["On-screen UI", "Keyboard shortcuts"],
+    });
+    const clotLayer = {
+      kind: "clot-linux-x86_64",
+      blake3: "b".repeat(64),
+      size: 512,
+      sdk_schema_hash: "0x8609CD4896C848AF",
+      urls: ["https://github.com/MarrowMC/registry/releases/download/clots-demo-0.0.1-8609cd4896c8/demo-0.0.1-linux-x86_64.clot"],
+    };
+    const legacyClot = makeMod(
+      [makeVer({ caps: ["Hud", "Input"], layers: [...legacyPrev.versions[0].layers, clotLayer] })],
+      { permissions: ["On-screen UI", "Keyboard shortcuts"] }
+    );
+    expect(evaluateModDiff(legacyPrev, legacyClot, "mods/demo.json", "alice").errors).toEqual([]);
+
+    // Editing permissions to drop a canonical label fails
+    const editedDrop = makeMod([makeVer({ caps: ["Hud", "Input"] })], { permissions: ["On-screen UI"] });
+    expect(evaluateModDiff(legacyPrev, editedDrop, "mods/demo.json", "alice").errors.join("\n")).toContain(
+      '"Keyboard & mouse input"'
+    );
+
+    // Adding a new version while keeping incomplete permissions fails, unless permissions is omitted or updated
+    const newVerStale = makeMod(
+      [makeVer({ version: "0.0.1", caps: ["Hud", "Input"] }), makeVer({ version: "0.0.2", caps: ["Hud", "Input"] })],
+      { permissions: ["On-screen UI", "Keyboard shortcuts"] }
+    );
+    expect(evaluateModDiff(legacyPrev, newVerStale, "mods/demo.json", "alice").errors.join("\n")).toContain(
+      '"Keyboard & mouse input"'
+    );
+
+    const newVerOmitted = makeMod([
+      makeVer({ version: "0.0.1", caps: ["Hud", "Input"] }),
+      makeVer({ version: "0.0.2", caps: ["Hud", "Input"] }),
+    ]);
+    const omitDiff = evaluateModDiff(legacyPrev, newVerOmitted, "mods/demo.json", "alice");
+    expect(omitDiff.errors).toEqual([]);
+    expect(omitDiff.autoMerge).toBe(true);
   });
 });

@@ -3,7 +3,7 @@
   "id": "earshot",
   "name": "Earshot",
   "summary": "Proximity voice chat: hear the players around you, with distance, direction and walls.",
-  "category": "utility",
+  "category": "social",
   "owners": [
     "G9Pedro"
   ],
@@ -16,12 +16,12 @@
   "permissions": [
     "Use your microphone",
     "Play sound",
-    "Multiplayer sync",
     "Read nearby world",
-    "On-screen UI",
+    "Multiplayer sync",
+    "Save mod data",
     "Graphics & effects",
-    "Keyboard shortcuts",
-    "Save mod settings"
+    "On-screen UI",
+    "Keyboard & mouse input"
   ],
   "needs_pc_access": false,
   "versions": [

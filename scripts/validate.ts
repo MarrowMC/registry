@@ -16,7 +16,16 @@ import { execFileSync } from "node:child_process";
 import { inflateRawSync } from "node:zlib";
 
 const ALLOWED_HOSTS = new Set(["github.com", "codeberg.org", "gitlab.com"]);
-const ALLOWED_CATEGORIES = new Set(["tech", "visuals", "utility", "library"]);
+export const ALLOWED_CATEGORIES = new Set([
+  "tech",
+  "visuals",
+  "utility",
+  "library",
+  "social",
+  "world",
+  "gameplay",
+  "decoration",
+]);
 const ALLOWED_SIDES = new Set(["both", "client", "server"]);
 export const SOURCE_LAYER_KINDS = new Set(["code", "assets", "lang", "audio", "overrides"]);
 export const CLOT_LAYER_KINDS = new Set(["clot-windows-x86_64", "clot-linux-x86_64", "clot-macos-arm64"]);
@@ -75,28 +84,134 @@ const ALLOWED_LICENSES = new Set([
   "MIT OR Apache-2.0",
   "MIT AND CC0-1.0",
 ]);
-// Engine capabilities (bits 0..15) and privileged host capabilities (bits 16..18),
-// mirroring packages/core/manifest/caps.blood in MarrowMC/marrow.
-export const ENGINE_CAPS = new Set([
-  "Render",
-  "WorldRead",
-  "WorldWrite",
-  "Input",
-  "Hud",
-  "Assets",
-  "Net",
-  "Gen",
-  "Machine",
-  "Host",
+// Canonical player-facing permission labels for all 16 engine capabilities (bits 0..15)
+// and 3 privileged host capabilities (bits 16..18), mirroring
+// packages/core/manifest/caps.blood in MarrowMC/marrow.
+export const ENGINE_CAP_PERMISSIONS = Object.freeze({
+  Render: "Graphics & effects",
+  WorldRead: "Read nearby world",
+  WorldWrite: "Change blocks & world",
+  Input: "Keyboard & mouse input",
+  Hud: "On-screen UI",
+  Assets: "Read mod assets",
+  Net: "Multiplayer sync",
+  Gen: "World generation",
+  Machine: "Machines & automation",
+  Host: "Manage server & mods",
+  InputWrite: "Control player input",
+  MenuWrite: "Interact with open menus",
+  Save: "Save mod data",
+  Audio: "Play sound",
+  Mic: "Use your microphone",
+  Files: "Read mod config files",
+} as const satisfies Record<string, string>);
+
+export const HOST_CAP_PERMISSIONS = Object.freeze({
+  Fs: "Read & write PC files",
+  NetRaw: "Direct internet access",
+  Process: "Run external programs",
+} as const satisfies Record<string, string>);
+
+export const CAP_PERMISSIONS: Readonly<Record<string, string>> = Object.freeze({
+  ...ENGINE_CAP_PERMISSIONS,
+  ...HOST_CAP_PERMISSIONS,
+});
+
+// Display order puts outside-game and sensitive capabilities (including Mic) first.
+export const CAP_DISPLAY_ORDER = Object.freeze([
+  "Fs",
+  "NetRaw",
+  "Process",
+  "Mic",
+  "Audio",
   "InputWrite",
   "MenuWrite",
-  "Save",
-  "Audio",
-  "Mic",
+  "Host",
+  "WorldWrite",
+  "WorldRead",
+  "Net",
   "Files",
-]);
-export const HOST_CAPS = new Set(["Fs", "NetRaw", "Process"]);
-export const KNOWN_CAPS = new Set([...ENGINE_CAPS, ...HOST_CAPS]);
+  "Save",
+  "Machine",
+  "Gen",
+  "Render",
+  "Hud",
+  "Input",
+  "Assets",
+] as const);
+
+export const ENGINE_CAPS = new Set<string>(Object.keys(ENGINE_CAP_PERMISSIONS));
+export const HOST_CAPS = new Set<string>(Object.keys(HOST_CAP_PERMISSIONS));
+export const KNOWN_CAPS = new Set<string>(Object.keys(CAP_PERMISSIONS));
+const MAX_PERMISSIONS = 32;
+const MAX_PERMISSION_LEN = 64;
+
+/**
+ * Derives deduplicated, canonical player-facing permission labels from a list
+ * of Marrow capability names (with or without a single leading `.`).
+ * Sensitive and outside-game capabilities appear first; any unrecognized
+ * non-empty name is kept verbatim so a capability is never silently hidden.
+ */
+export function derivePermissions(caps: readonly string[]): string[] {
+  const present = new Set<string>();
+  const unknown: string[] = [];
+  for (const raw of caps) {
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    const bare = trimmed.startsWith(".") ? trimmed.slice(1) : trimmed;
+    if (!bare) continue;
+    if (KNOWN_CAPS.has(bare)) {
+      present.add(bare);
+    } else if (!unknown.includes(bare)) {
+      unknown.push(bare);
+    }
+  }
+  const out: string[] = [];
+  for (const cap of CAP_DISPLAY_ORDER) {
+    if (present.has(cap)) out.push(CAP_PERMISSIONS[cap]);
+  }
+  for (const u of unknown) out.push(u);
+  return out;
+}
+
+export function latestNonYankedVersion(versions: unknown): any | null {
+  if (!Array.isArray(versions)) return null;
+  for (let i = versions.length - 1; i >= 0; i--) {
+    const v = versions[i];
+    if (v && typeof v === "object" && !v.yanked && typeof v.version === "string") {
+      return v;
+    }
+  }
+  return null;
+}
+
+/**
+ * Returns any canonical permission labels omitted from an explicit
+ * `mod.permissions` array for the latest non-yanked version's `caps`, or `null`
+ * when `permissions` is omitted or covers every declared capability.
+ */
+export function missingCanonicalPermissions(mod: any): { version: string; missing: string[] } | null {
+  if (mod?.permissions === undefined || !Array.isArray(mod.permissions)) return null;
+  const latest = latestNonYankedVersion(mod.versions);
+  if (!latest || !Array.isArray(latest.caps)) return null;
+  const knownCaps = latest.caps.filter((c: unknown): c is string => typeof c === "string" && KNOWN_CAPS.has(c));
+  const required = derivePermissions(knownCaps);
+  const present = new Set(
+    mod.permissions.filter((p: unknown): p is string => typeof p === "string").map((p: string) => p.trim())
+  );
+  const missing = required.filter((label) => !present.has(label));
+  return missing.length > 0 ? { version: latest.version, missing } : null;
+}
+
+export function validateEntryPermissions(mod: any, ctx: string, errs: string[]): void {
+  const gap = missingCanonicalPermissions(mod);
+  if (!gap) return;
+  errs.push(
+    `${ctx}: permissions omits canonical label(s) for ${gap.version} caps: ${gap.missing
+      .map((s) => JSON.stringify(s))
+      .join(", ")} (omit 'permissions' to derive automatically from caps, or include every canonical label)`
+  );
+}
 const ID_RE = /^[a-z][a-z0-9-]{1,62}$/;
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const HEX64_RE = /^[0-9a-f]{64}$/;
@@ -1586,6 +1701,22 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
   if (obj.cover !== undefined && obj.cover !== null && !isHttpsUrl(obj.cover)) {
     errs.push(`${ctx}: cover must be an HTTPS URL or null`);
   }
+  if (obj.permissions !== undefined) {
+    if (!Array.isArray(obj.permissions) || obj.permissions.length > MAX_PERMISSIONS) {
+      errs.push(`${ctx}: permissions must be an array of at most ${MAX_PERMISSIONS} strings (or omitted to derive from caps)`);
+    } else {
+      for (const p of obj.permissions) {
+        if (typeof p !== "string" || p.trim().length === 0 || p.length > MAX_PERMISSION_LEN) {
+          errs.push(`${ctx}: each permissions entry must be a non-empty string of at most ${MAX_PERMISSION_LEN} chars`);
+          break;
+        }
+        if (/[\x00-\x1f\x7f]/.test(p)) {
+          errs.push(`${ctx}: permissions entries must not contain control characters`);
+          break;
+        }
+      }
+    }
+  }
   validateOwners(obj.owners, ctx, errs);
   if (!Array.isArray(obj.versions)) { errs.push(`${ctx}: versions must be an array`); return; }
 
@@ -1605,6 +1736,15 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
     if (!Array.isArray(v.caps) || v.caps.some((c: unknown) => typeof c !== "string")) {
       errs.push(`${vc}: caps must be an array of strings`);
     } else {
+      const seenCaps = new Set<string>();
+      for (const c of v.caps) {
+        if (!KNOWN_CAPS.has(c)) {
+          errs.push(`${vc}: unknown capability '${c}'`);
+        } else if (seenCaps.has(c)) {
+          errs.push(`${vc}: duplicate capability '${c}'`);
+        }
+        seenCaps.add(c);
+      }
       const hasHostCap = v.caps.some((c: string) => HOST_CAPS.has(c));
       if (hasHostCap && !v.needs_pc_access) {
         errs.push(`${vc}: declares host capability (Fs/NetRaw/Process) so needs_pc_access must be true`);
@@ -1968,8 +2108,10 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
   for (const pv of prev.versions ?? []) {
     for (const c of pv.caps ?? []) prevCaps.add(c);
   }
+  let addedNewVersion = false;
   for (const [ver, cv] of curVers) {
     if (prevVers.has(ver)) continue;
+    addedNewVersion = true;
     if (cv.needs_pc_access) {
       autoMerge = false;
       reason = `new version ${file}@${ver} requests PC access`;
@@ -1986,6 +2128,11 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     for (const l of cv.layers ?? []) {
       layersToFetch.push({ layer: l, version: cv, ctx: `${file}@${ver}` });
     }
+  }
+
+  const permissionsChanged = stableStringify(prev.permissions) !== stableStringify(cur.permissions);
+  if (cur.permissions !== undefined && (permissionsChanged || addedNewVersion)) {
+    validateEntryPermissions(cur, file, errors);
   }
 
   if (errors.length > 0) {
@@ -2729,8 +2876,10 @@ async function main(): Promise<void> {
       if (status !== "M") {
         autoMerge = false;
         reason = status === "A" ? `new entry requires manual review: ${file}` : `deletion/rename requires manual review: ${file}`;
-        if (status === "A" && fetchNew && file.startsWith("mods/")) {
+        if (status === "A" && file.startsWith("mods/")) {
           const cur = JSON.parse(readFileSync(file, "utf8"));
+          validateEntryPermissions(cur, file, errs);
+          if (!fetchNew) continue;
           for (const v of cur.versions ?? []) {
             for (const l of v.layers ?? []) {
               await fetchAndVerifyLayer(l, `${file}@${v.version}`, errs, {

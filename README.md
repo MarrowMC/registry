@@ -14,6 +14,52 @@ Authors host their own release files on GitHub, Codeberg, or GitLab. This repo h
 
 Marrow Core/SDK uses SemVer (patch-only `0.3.x` while early, decoupled from Minecraft's version; see [VERSIONING.md](https://github.com/MarrowMC/marrow/blob/main/site/docs/specs/VERSIONING.md)). Mods and packs version and release independently (starting at `0.0.x` while early) and declare their compatible Marrow SDK range with `sdk:` in `marrow.blood`.
 
+### Categories
+
+Every `mods/<id>.json` entry sets `category` to one of the 8 allowed values (`ALLOWED_CATEGORIES` in `scripts/validate.ts`):
+
+| Category | Covers |
+|---|---|
+| `tech` | Machines, power, automation, storage, and transport |
+| `visuals` | Shaders, lighting, rendering, and camera effects |
+| `utility` | Quality-of-life tools, HUDs, recipe viewers, and performance |
+| `library` | Shared libraries, APIs, and UI kits |
+| `social` | Voice chat, messaging, parties, and multiplayer interaction |
+| `world` | World generation, biomes, structures, and dimensions |
+| `gameplay` | Mobs, combat, food, mechanics, and minigames |
+| `decoration` | Building blocks, furniture, and cosmetic additions |
+
+### Capabilities and permission labels
+
+Player-facing permissions come from each version's `caps` list using the canonical `CAP_PERMISSIONS` map (and `derivePermissions`) exported by `scripts/validate.ts`, mirroring `packages/core/manifest/caps.blood` in `MarrowMC/marrow`.
+
+- `permissions` on `mods/<id>.json` is **optional**. Omit it so `marrowmc.com` (via `site/scripts/gen_registry.ts`) and the launcher derive the displayed list directly from `caps`.
+- If `permissions` is provided on a new mod, a `permissions` edit, or a PR adding a new version, it must include every canonical label for the latest non-yanked version's `caps` (extra detail strings are allowed, up to 32 items of 64 chars each). A mod can never hide a declared capability such as `Mic`.
+- Existing untouched entries (and additive `clot-*` layer PRs) keep passing for backwards compatibility.
+- `derivePermissions` orders outside-game and sensitive capabilities first (`Fs`, `NetRaw`, `Process`, `Mic`, `Audio`, `InputWrite`, `MenuWrite`, `Host`, `WorldWrite`, `WorldRead`, `Net`, `Files`, `Save`, `Machine`, `Gen`, `Render`, `Hud`, `Input`, `Assets`).
+
+| Bit | Capability | Group | Canonical label |
+|---:|---|---|---|
+| 0 | `Render` | engine | `Graphics & effects` |
+| 1 | `WorldRead` | engine | `Read nearby world` |
+| 2 | `WorldWrite` | engine | `Change blocks & world` |
+| 3 | `Input` | engine | `Keyboard & mouse input` |
+| 4 | `Hud` | engine | `On-screen UI` |
+| 5 | `Assets` | engine | `Read mod assets` |
+| 6 | `Net` | engine | `Multiplayer sync` |
+| 7 | `Gen` | engine | `World generation` |
+| 8 | `Machine` | engine | `Machines & automation` |
+| 9 | `Host` | engine | `Manage server & mods` |
+| 10 | `InputWrite` | engine | `Control player input` |
+| 11 | `MenuWrite` | engine | `Interact with open menus` |
+| 12 | `Save` | engine | `Save mod data` |
+| 13 | `Audio` | engine | `Play sound` |
+| 14 | `Mic` | engine | `Use your microphone` |
+| 15 | `Files` | engine | `Read mod config files` |
+| 16 | `Fs` | host (`needs_pc_access: true`) | `Read & write PC files` |
+| 17 | `NetRaw` | host (`needs_pc_access: true`) | `Direct internet access` |
+| 18 | `Process` | host (`needs_pc_access: true`) | `Run external programs` |
+
 ### Review rules
 
 - **New mods and packs:** Reviewed and merged manually so nobody squats a name.
