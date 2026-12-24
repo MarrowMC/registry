@@ -269,6 +269,41 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Fix double search edits, AltGr/Option input, search-box rim clicks, non-container screen visibility, and yield recipe-transfer/ghost-slot packets to open machine screens; requires Marrow v0.3.6+ (sdk ^0.3.6); supersedes 0.0.3.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "b6ebb379aba44b742217a2dcf15a215f91f636b95b1b2b3ee3d292b23ade40b6",
+          "size": 688874,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.4/jei-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "fafc91babc9aa8d070a48585ddf8c56c9b61df12ba6cc6aaa561372f2745f238",
+          "size": 164306,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.4/jei-assets-fafc91ba.zip"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -180,6 +180,40 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.6",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Update mekanism 0.0.5, enderio 0.0.5, refinedstorage 0.0.4, laserio 0.0.4, and jei 0.0.4 for Marrow v0.3.6.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "mekanism",
+          "version": "0.0.5"
+        },
+        {
+          "id": "enderio",
+          "version": "0.0.5"
+        },
+        {
+          "id": "refinedstorage",
+          "version": "0.0.4"
+        },
+        {
+          "id": "laserio",
+          "version": "0.0.4"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.4"
+        },
+        {
+          "id": "vessel",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }

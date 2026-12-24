@@ -469,6 +469,42 @@
         }
       ],
       "sdk_schema_hash": "0x57A83DF823EDF11F"
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Link creative tabs by id_hash, convert 86 mek_data recipes to crafting_shaped (filled upgrades produce empty outputs pending BLK-029; bin_extract/bin_insert/clear_configuration deferred), override 27 dynamic blockstates, render transmitter endpoint arms and tier-tinted hubs, add side-tab exclusions, fix GUI slots/refunds/ore-gen/combat/ghost screen, and box live state; requires Marrow v0.3.6+ (sdk ^0.3.6); supersedes 0.0.4.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Gen",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "e9a6a4fbce778ec09a233de37d6e750ffecb1ab20d3b5d529cbe3d7242e9d716",
+          "size": 1108373,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.5/mekanism-0.0.5.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "0e5abdf7a11096d33d4f40c1e3367cef5b3e8a4d3e424f5b9b0bb92bc152462a",
+          "size": 5994440,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.5/mekanism-assets-0e5abdf7.zip"
+          ]
+        }
+      ]
     }
   ]
 }

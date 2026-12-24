@@ -323,6 +323,42 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Link creative tabs by id_hash, add 336 crafting_transmute coloring recipes (12 storage_container_upgrade and 4 upgrade_with_enchanted_book deferred to BLK-029), add facing and BLK_FACE_CLICKED placement, empty cable blockstates, and active grid blockstates, fix wrench/Escape/refunds/ghost screen, and box live state; requires Marrow v0.3.6+ (sdk ^0.3.6); supersedes 0.0.3.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "513700d715905f760f21a94fdd7409b6c165e2b068d9d8074e14814880d732a4",
+          "size": 925284,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.4/refinedstorage-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "9ec76447216ebe62d5f3ad8cfa0d6b1f8c0f44e5e32b4cec4670d936902fc85f",
+          "size": 1957295,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.4/refinedstorage-assets-9ec76447.zip"
+          ]
+        }
+      ]
     }
   ]
 }
