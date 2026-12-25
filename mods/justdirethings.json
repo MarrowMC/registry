@@ -67,6 +67,66 @@
           "urls": [
             "https://github.com/MarrowMC/justdirethings/releases/download/v0.0.2/justdirethings-assets-61fafa72.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bbce1a91fb5f633947d6091e67431401fb9f056fd5e0ea561c6b53c1c08d69a3",
+          "size": 3058368,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-justdirethings-0.0.2-ab1cf759741a/justdirethings-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "21fe0d10feed421ab34a45a5b852ab3676de45952b82d0cfcacda5d3d4c791e4",
+          "size": 3072448,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-justdirethings-0.0.2-ab1cf759741a/justdirethings-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

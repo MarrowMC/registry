@@ -241,6 +241,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-visuality-0.0.1-4300b5e946b6/visuality-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d92687872cc23346da4b7ff14a6285bb346467c938212898f766f9c771d0db6e",
+          "size": 512000,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-visuality-0.0.1-ab1cf759741a/visuality-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "528900098b6a65249b6854bd18e7320f73353aaa1ad07a1b5a9e0a8e0c018d71",
+          "size": 506432,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-visuality-0.0.1-ab1cf759741a/visuality-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

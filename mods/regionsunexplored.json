@@ -63,6 +63,66 @@
           "urls": [
             "https://github.com/MarrowMC/regionsunexplored/releases/download/v0.0.1/regionsunexplored-assets-b3da2aaf.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "54a96555e82fb5f4a85bd95476bf03ca7c7368f6d35eec8c8e225b58130051cd",
+          "size": 10269248,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-ab1cf759741a/regionsunexplored-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a263999db00ad2ee1b24e3b2ed44651308a59be44c2e3f6118444ac73120d922",
+          "size": 10262976,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-ab1cf759741a/regionsunexplored-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

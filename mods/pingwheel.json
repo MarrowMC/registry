@@ -123,6 +123,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pingwheel-0.0.1-4300b5e946b6/pingwheel-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9c4138d9151e1b1a9f65d5da775cb17aa4b7a15693494d55f7d3fdb30aa98d11",
+          "size": 551680,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pingwheel-0.0.1-ab1cf759741a/pingwheel-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f2274cf44c925180ab1a056a0d3ba057efb233af9e643b392b2c9609b450917d",
+          "size": 551232,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pingwheel-0.0.1-ab1cf759741a/pingwheel-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

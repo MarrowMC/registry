@@ -69,6 +69,66 @@
           "urls": [
             "https://github.com/MarrowMC/actuallyadditions/releases/download/v0.0.1/actuallyadditions-assets-92e9fd8d.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "30520e3dd112c9602a32d26244fc43c57195461323addbd57da5adcbcd4719d1",
+          "size": 4109440,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-actuallyadditions-0.0.1-ab1cf759741a/actuallyadditions-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "61f85072424f381fe6ea46b2757c51343d10ec5ff6fd7376526b42fcefa99eb8",
+          "size": 4124096,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-actuallyadditions-0.0.1-ab1cf759741a/actuallyadditions-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }
