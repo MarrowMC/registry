@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "functionalstorage",
+  "name": "Functional Storage",
+  "summary": "Bulk item, compacting, fluid, ender, and framed drawers with wireless controllers, a 4,096-slot armory cabinet, tools, and upgrades.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/functionalstorage",
+  "upstream": {
+    "name": "Functional Storage",
+    "repo": "Buuz135/FunctionalStorage",
+    "url": "https://github.com/Buuz135/FunctionalStorage",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/functionalstorage/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Machines & automation",
+    "Graphics & effects",
+    "Read nearby world",
+    "Change blocks & world",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets",
+    "Multiplayer sync"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Functional Storage 26.1-1.6.6 (ed353f27) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (SDK_SCHEMA_HASH 0xEFD215AE648041DD).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xEFD215AE648041DD",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "cc1a983c5a6c2219563116dc91d22a521cf6b2e1dadc2572fd5d11c0ee82e388",
+          "size": 138779,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.1/functionalstorage-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "c13dc87ba1714c5e4079d342971395a23c25495c14ec3b5360ce299ae86dcf29",
+          "size": 431031,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.1/functionalstorage-assets-c13dc87b.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
