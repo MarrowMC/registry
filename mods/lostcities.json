@@ -23,7 +23,7 @@
     "Change blocks & world",
     "Read nearby world",
     "Multiplayer sync",
-    "Read mod config files",
+    "Read mod config & read/write mod exports",
     "Save mod data",
     "World generation",
     "On-screen UI",

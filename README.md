@@ -85,14 +85,14 @@ Player-facing permissions come from each version's `caps` list using the canonic
 | 12 | `Save` | engine | `Save mod data` |
 | 13 | `Audio` | engine | `Play sound` |
 | 14 | `Mic` | engine | `Use your microphone` |
-| 15 | `Files` | engine | `Read mod config files` |
+| 15 | `Files` | engine | `Read mod config & read/write mod exports` |
 | 16 | `Fs` | host (`needs_pc_access: true`) | `Read & write PC files` |
 | 17 | `NetRaw` | host (`needs_pc_access: true`) | `Direct internet access` |
 | 18 | `Process` | host (`needs_pc_access: true`) | `Run external programs` |
 
 ### Review rules
 
-- **New mods and packs:** Reviewed and merged manually so nobody squats a name.
+- **New mods and packs:** Reviewed and merged manually so nobody squats a name. Every mod and pack entry must include at least one version (`versions` cannot be empty).
 - **Updates from a listed `owner`:** Auto-merged once CI passes, as long as `owners`, `official`, and `side` do not change, no existing version is edited, and no new capabilities (including going from `[]` to any capability) or PC access are requested.
 - **Manifest match:** During `--fetch-new`, CI reads `marrow.blood` and every root or nested `package.blood` from each `code` archive in memory (strictly bounded, never executed). The entry's `id`, `version`, `side`, `mc`, `caps`, and external required `deps` must match `marrow.blood` (SDK-bundled `marrow/*` deps are excluded; for multi-mod `Pack` archives with no root `package.blood`, `caps` must equal the union across root `marrow.blood` and every bundled `mods/<dir>/marrow.blood`, bundled sub-mod IDs are excluded from external `deps`, and non-`Pack` archives cannot include `mods/` without a root `package.blood`), and every `package.blood` must declare `caps: []` with no `ffi` or `allow_ffi: true`.
 - **Source only (author submissions):** Authors only ever submit source-only `code` (required) plus optional `assets`, `lang`, `audio`, and `overrides` archives. Those archives may never contain `.dll`, `.so`, `.dylib`, `.exe`, `.class`, `.jar`, or `.wasm`. ZIP entry counts are capped at `4,096` for `code` (`MAX_CODE_ZIP_ENTRIES`) and `32,768` for `assets` (`MAX_ASSETS_ZIP_ENTRIES`), matching `packages/core/manifest/archive.blood` in `MarrowMC/marrow`, and `16,384` for `lang`, `audio`, and `overrides` (`MAX_ZIP_ENTRIES`).
