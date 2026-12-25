@@ -271,6 +271,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu integration with a Configure button on the Title Screen and Pause Menu, a new pixel-art icon and mod metadata, /armorhud and /ukusarmorhud command tab-completion, and safer config screen focus and Escape handling.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8e6dd407923afd0e948925dbe0d1fbd2205244c949dc940689e3079343bc50fa",
+          "size": 63386,
+          "urls": [
+            "https://github.com/MarrowMC/ukusarmorhud/releases/download/v0.0.2/ukusarmorhud-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "9ba0064aa35ac7b164c8e5fd2fa4a7e09b4cca2de9d629c864124378774cf557",
+          "size": 9643,
+          "urls": [
+            "https://github.com/MarrowMC/ukusarmorhud/releases/download/v0.0.2/ukusarmorhud-assets-9ba0064a.zip"
+          ]
+        }
+      ]
     }
   ]
 }
