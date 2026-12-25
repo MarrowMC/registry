@@ -305,6 +305,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu integration with a Configure button, pixel-art icon, and mod metadata, registers /shulkerboxtooltip and /sbt client commands, and keeps the config screen from drawing over or closing other screens.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save",
+        "MenuWrite"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1278e23b0953c3fa090ca431277519125bd361036377a2389d37ad7b5975b7c4",
+          "size": 104708,
+          "urls": [
+            "https://github.com/MarrowMC/shulkerboxtooltip/releases/download/v0.0.2/shulkerboxtooltip-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "2860ae566212eab4f4cae9fb14d337c01d0d3245ee4cbaf90829c550aa4d8ae6",
+          "size": 48675,
+          "urls": [
+            "https://github.com/MarrowMC/shulkerboxtooltip/releases/download/v0.0.2/shulkerboxtooltip-assets-2860ae56.zip"
+          ]
+        }
+      ]
     }
   ]
 }
