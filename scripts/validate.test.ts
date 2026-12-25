@@ -11,6 +11,7 @@ import {
   CAP_DISPLAY_ORDER,
   CAP_PERMISSIONS,
   checkPackageBloodPolicy,
+  COMMUNITY_ONLY_LICENSES,
   DEFAULT_FETCH_RETRY_DELAYS_MS,
   derivePermissions,
   ENGINE_CAP_PERMISSIONS,
@@ -839,12 +840,13 @@ describe("allowed licenses", () => {
     "LGPL-3.0-or-later",
     "GPL-3.0-only",
     "GPL-3.0-or-later",
+    "CC-BY-NC-SA-4.0",
     "MIT / CC0-1.0",
     "MIT OR Apache-2.0",
     "MIT AND CC0-1.0",
   ];
 
-  test("accepts all 16 allowed SPDX license identifiers", () => {
+  test("accepts all 17 allowed SPDX license identifiers", () => {
     expect([...ALLOWED_LICENSES].sort()).toEqual([...expected].sort());
     for (const license of expected) {
       const errs: string[] = [];
@@ -860,6 +862,13 @@ describe("allowed licenses", () => {
       ["GPL-3.0", "use exact SPDX ID 'GPL-3.0-only' or 'GPL-3.0-or-later'"],
       ["GPL-3.0+", "use exact SPDX ID 'GPL-3.0-or-later'"],
       ["CC0", "use exact SPDX ID 'CC0-1.0'"],
+      ["CC BY-NC-SA 4.0", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["CC-BY-NC-SA 4.0", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["CC BY-NC-SA-4.0", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["CC BY-NC-SA", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["cc-by-nc-sa", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["cc-by-nc-sa-4", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
+      ["cc-by-nc-sa-4.0", "use exact SPDX ID 'CC-BY-NC-SA-4.0'"],
       ["BSD", "use exact SPDX ID 'BSD-2-Clause' or 'BSD-3-Clause'"],
       ["Apache 2.0", "use exact SPDX ID 'Apache-2.0'"],
       ["mit", "use exact SPDX ID 'MIT'"],
@@ -903,6 +912,107 @@ describe("allowed licenses", () => {
     );
     expect(shaderErrs.join("\n")).toContain("unsupported SPDX license 'LGPL-3.0'");
     expect(shaderErrs.join("\n")).toContain("use exact SPDX ID 'LGPL-3.0-only' or 'LGPL-3.0-or-later'");
+  });
+
+  test("restricts CC-BY-NC-SA-4.0 to non-official, community-hosted entries and packs", () => {
+    expect([...COMMUNITY_ONLY_LICENSES]).toEqual(["CC-BY-NC-SA-4.0"]);
+
+    for (const repo of ["https://github.com/alice/demo", "https://github.com/MarrowMC-community/demo", "https://codeberg.org/alice/demo"]) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { license: "CC-BY-NC-SA-4.0", official: false, repo }), "demo", errs);
+      expect(errs).toEqual([]);
+    }
+
+    const officialErrs: string[] = [];
+    validateMod(makeMod([makeVer()], { license: "CC-BY-NC-SA-4.0", official: true }), "demo", officialErrs);
+    expect(officialErrs.join("\n")).toContain("only allowed for non-official, community-hosted entries");
+    expect(officialErrs.join("\n")).toContain("official must be false");
+
+    for (const repo of [
+      "https://github.com/MarrowMC/demo",
+      "https://github.com/marrowmc/demo",
+      "https://GITHUB.COM/MarrowMC/demo",
+      "https://github.com/alice/../MarrowMC/demo",
+    ]) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { license: "CC-BY-NC-SA-4.0", official: false, repo }), "demo", errs);
+      expect(errs.join("\n")).toContain("only allowed for non-official, community-hosted entries");
+      expect(errs.join("\n")).toContain("github.com/MarrowMC/");
+    }
+
+    const makeLook = (overrides: Record<string, unknown> = {}) => ({
+      schema: 1,
+      id: "warm-look",
+      name: "Warm Look",
+      summary: "Community warm look for everyday play.",
+      kind: "look",
+      owners: ["alice"],
+      author: "Alice",
+      official: false,
+      license: "CC-BY-NC-SA-4.0",
+      requires: "bloodstream",
+      versions: [
+        {
+          version: "0.0.1",
+          released: "2026-12-25",
+          params: {
+            warmth: 0.1,
+            exposure: 1.0,
+            bloom: 0.2,
+            contrast: 1.0,
+            saturation: 1.0,
+            fog: 0.2,
+            vignette: 0.1,
+            tonemap: "aces",
+          },
+        },
+      ],
+      ...overrides,
+    });
+
+    const okLookErrs: string[] = [];
+    validateShader(makeLook(), "warm-look", okLookErrs);
+    expect(okLookErrs).toEqual([]);
+
+    const officialLookErrs: string[] = [];
+    validateShader(makeLook({ official: true }), "warm-look", officialLookErrs);
+    expect(officialLookErrs.join("\n")).toContain("official must be false");
+
+    const orgLookErrs: string[] = [];
+    validateShader(makeLook({ repo: "https://github.com/MarrowMC/warm-look" }), "warm-look", orgLookErrs);
+    expect(orgLookErrs.join("\n")).toContain("github.com/MarrowMC/");
+
+    const modIds = new Set(["mit-mod", "nc-mod"]);
+    const communityOnly = new Map([["nc-mod", "CC-BY-NC-SA-4.0"]]);
+    const makePack = (official: boolean, ids: string[]) => ({
+      schema: 1,
+      id: "demo-pack",
+      name: "Demo Pack",
+      summary: "A small demo pack for license validation.",
+      owners: ["alice"],
+      author: "Alice",
+      official,
+      mc: "26.4.1",
+      versions: [
+        {
+          version: "0.0.1",
+          released: "2026-12-25",
+          mods: ids.map((id) => ({ id, version: "0.0.1" })),
+        },
+      ],
+    });
+
+    const officialPackNcErrs: string[] = [];
+    validatePack(makePack(true, ["mit-mod", "nc-mod"]), "demo-pack", modIds, new Set(), officialPackNcErrs, communityOnly);
+    expect(officialPackNcErrs.join("\n")).toContain("official pack cannot include mod 'nc-mod' with community-only license 'CC-BY-NC-SA-4.0'");
+
+    const communityPackNcErrs: string[] = [];
+    validatePack(makePack(false, ["mit-mod", "nc-mod"]), "demo-pack", modIds, new Set(), communityPackNcErrs, communityOnly);
+    expect(communityPackNcErrs).toEqual([]);
+
+    const officialPackMitErrs: string[] = [];
+    validatePack(makePack(true, ["mit-mod"]), "demo-pack", modIds, new Set(), officialPackMitErrs, communityOnly);
+    expect(officialPackMitErrs).toEqual([]);
   });
 });
 

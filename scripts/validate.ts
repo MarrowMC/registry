@@ -80,9 +80,13 @@ export const ALLOWED_LICENSES = new Set([
   "LGPL-3.0-or-later",
   "GPL-3.0-only",
   "GPL-3.0-or-later",
+  "CC-BY-NC-SA-4.0",
   "MIT / CC0-1.0",
   "MIT OR Apache-2.0",
   "MIT AND CC0-1.0",
+]);
+export const COMMUNITY_ONLY_LICENSES = new Set([
+  "CC-BY-NC-SA-4.0",
 ]);
 const ALLOWED_LICENSES_BY_LOWER = new Map(
   [...ALLOWED_LICENSES].map((id) => [id.toLowerCase(), id]),
@@ -107,6 +111,12 @@ const LICENSE_HINTS: Readonly<Record<string, readonly string[]>> = {
   cc0: ["CC0-1.0"],
   "cc-0": ["CC0-1.0"],
   "cc0-1": ["CC0-1.0"],
+  "cc by-nc-sa 4.0": ["CC-BY-NC-SA-4.0"],
+  "cc-by-nc-sa 4.0": ["CC-BY-NC-SA-4.0"],
+  "cc by-nc-sa-4.0": ["CC-BY-NC-SA-4.0"],
+  "cc by-nc-sa": ["CC-BY-NC-SA-4.0"],
+  "cc-by-nc-sa": ["CC-BY-NC-SA-4.0"],
+  "cc-by-nc-sa-4": ["CC-BY-NC-SA-4.0"],
   apache: ["Apache-2.0"],
   "apache-2": ["Apache-2.0"],
   apache2: ["Apache-2.0"],
@@ -137,6 +147,40 @@ function formatUnsupportedLicenseError(ctx: string, license: unknown): string {
     }
   }
   return `${base}; allowed: ${[...ALLOWED_LICENSES].join(", ")}`;
+}
+
+function isMarrowMcRepoUrl(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (host !== "github.com" && host !== "www.github.com") return false;
+    const first = u.pathname.split("/").find((s) => s.length > 0);
+    if (!first) return false;
+    return decodeURIComponent(first).toLowerCase() === "marrowmc";
+  } catch {
+    return /^(?:www\.)?github\.com\/marrowmc(?:\/|$)/i.test(trimmed);
+  }
+}
+
+function validateEntryLicense(obj: any, ctx: string, errs: string[]): void {
+  if (typeof obj.license !== "string" || !ALLOWED_LICENSES.has(obj.license)) {
+    errs.push(formatUnsupportedLicenseError(ctx, obj.license));
+    return;
+  }
+  if (COMMUNITY_ONLY_LICENSES.has(obj.license)) {
+    if (obj.official === true) {
+      errs.push(
+        `${ctx}: license '${obj.license}' is only allowed for non-official, community-hosted entries (official must be false)`
+      );
+    }
+    if (isMarrowMcRepoUrl(obj.repo)) {
+      errs.push(
+        `${ctx}: license '${obj.license}' is only allowed for non-official, community-hosted entries (repo must not be under github.com/MarrowMC/)`
+      );
+    }
+  }
 }
 // Canonical player-facing permission labels for all 17 engine capabilities (bits 0..15 and 19)
 // and 3 privileged host capabilities (bits 16..18), mirroring
@@ -1957,7 +2001,7 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
   }
   if (!ALLOWED_CATEGORIES.has(obj.category)) errs.push(`${ctx}: invalid category '${obj.category}'`);
   if (!ALLOWED_SIDES.has(obj.side)) errs.push(`${ctx}: invalid side '${obj.side}'`);
-  if (typeof obj.license !== "string" || !ALLOWED_LICENSES.has(obj.license)) errs.push(formatUnsupportedLicenseError(ctx, obj.license));
+  validateEntryLicense(obj, ctx, errs);
   if (typeof obj.author !== "string" || !obj.author.trim()) errs.push(`${ctx}: missing author`);
   if (typeof obj.official !== "boolean") errs.push(`${ctx}: official must be boolean`);
   if (typeof obj.needs_pc_access !== "boolean") errs.push(`${ctx}: needs_pc_access must be boolean`);
@@ -2171,7 +2215,7 @@ export function validateShader(
   }
   if (typeof obj.author !== "string" || !obj.author.trim()) errs.push(`${ctx}: missing author`);
   if (typeof obj.official !== "boolean") errs.push(`${ctx}: official must be boolean`);
-  if (typeof obj.license !== "string" || !ALLOWED_LICENSES.has(obj.license)) errs.push(formatUnsupportedLicenseError(ctx, obj.license));
+  validateEntryLicense(obj, ctx, errs);
   if (obj.requires !== "bloodstream") errs.push(`${ctx}: requires must be 'bloodstream'`);
   if (obj.before !== undefined && obj.before !== null && !isHttpsUrl(obj.before)) {
     errs.push(`${ctx}: before must be an HTTPS URL or null`);
@@ -2249,7 +2293,14 @@ export function validateShader(
   }
 }
 
-export function validatePack(obj: any, fileId: string, modIds: Set<string>, shaderIds: Set<string>, errs: string[]): void {
+export function validatePack(
+  obj: any,
+  fileId: string,
+  modIds: Set<string>,
+  shaderIds: Set<string>,
+  errs: string[],
+  communityOnlyModLicenses?: ReadonlyMap<string, string>,
+): void {
   const ctx = `packs/${fileId}.json`;
   if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
   if (obj.schema !== 1) errs.push(`${ctx}: schema must be 1`);
@@ -2289,6 +2340,10 @@ export function validatePack(obj: any, fileId: string, modIds: Set<string>, shad
     for (const m of v.mods) {
       if (typeof m?.id !== "string" || !modIds.has(m.id)) {
         errs.push(`${vc}: references unknown mod '${m?.id}'`);
+      } else if (obj.official === true && communityOnlyModLicenses?.has(m.id)) {
+        errs.push(
+          `${vc}: official pack cannot include mod '${m.id}' with community-only license '${communityOnlyModLicenses.get(m.id)}'`
+        );
       }
       if (seenMods.has(m?.id)) errs.push(`${vc}: duplicate mod '${m?.id}'`);
       seenMods.add(m?.id);
@@ -3160,6 +3215,7 @@ async function main(): Promise<void> {
   const packFiles = existsSync(packsDir) ? readdirSync(packsDir).filter((f) => f.endsWith(".json")).sort() : [];
   const shaderFiles = existsSync(shadersDir) ? readdirSync(shadersDir).filter((f) => f.endsWith(".json")).sort() : [];
   const modIds = new Set(modFiles.map((f) => basename(f, ".json")));
+  const communityOnlyModLicenses = new Map<string, string>();
   const bloodstreamVersions = new Set<string>();
   const lookShaderIds = new Set<string>();
   const seenSignaturePresets = new Map<number, string>();
@@ -3171,6 +3227,9 @@ async function main(): Promise<void> {
       const parsed = JSON.parse(raw);
       const id = basename(f, ".json");
       validateMod(parsed, id, errs);
+      if (typeof parsed?.license === "string" && COMMUNITY_ONLY_LICENSES.has(parsed.license)) {
+        communityOnlyModLicenses.set(id, parsed.license);
+      }
       if (id === "bloodstream" && Array.isArray(parsed?.versions)) {
         for (const v of parsed.versions) {
           if (typeof v?.version === "string") bloodstreamVersions.add(v.version);
@@ -3207,7 +3266,7 @@ async function main(): Promise<void> {
     const raw = readFileSync(join(packsDir, f), "utf8");
     if (raw.includes("\u2014")) errs.push(`packs/${f}: contains em dash (U+2014)`);
     try {
-      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, lookShaderIds, errs);
+      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, lookShaderIds, errs, communityOnlyModLicenses);
     } catch (e: any) {
       errs.push(`packs/${f}: invalid JSON (${e.message})`);
     }

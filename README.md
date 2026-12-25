@@ -31,17 +31,19 @@ Every `mods/<id>.json` entry sets `category` to one of the 8 allowed values (`AL
 
 ### Allowed licenses
 
-Every `mods/<id>.json` and `shaders/<id>.json` entry sets `license` to one of the 16 exact values in `ALLOWED_LICENSES` in `scripts/validate.ts`:
+Every `mods/<id>.json` and `shaders/<id>.json` entry sets `license` to one of the 17 exact values in `ALLOWED_LICENSES` in `scripts/validate.ts`:
 
 | Group | Allowed `license` values |
 |---|---|
 | Permissive | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `CC0-1.0`, `Unlicense`, `ISC`, `Zlib` |
 | Copyleft | `MPL-2.0`, `LGPL-3.0-only`, `LGPL-3.0-or-later`, `GPL-3.0-only`, `GPL-3.0-or-later` |
+| Non-commercial (community-only) | `CC-BY-NC-SA-4.0` |
 | Combined | `MIT / CC0-1.0`, `MIT OR Apache-2.0`, `MIT AND CC0-1.0` |
 
-- **Use the exact SPDX ID:** Validation matches these strings exactly. Bare or legacy IDs are rejected (for example, use `LGPL-3.0-only` or `LGPL-3.0-or-later` instead of `LGPL-3.0`, `GPL-3.0-only` or `GPL-3.0-or-later` instead of `GPL-3.0`, `CC0-1.0` instead of `CC0`, and `BSD-2-Clause` or `BSD-3-Clause` instead of `BSD`).
+- **Use the exact SPDX ID:** Validation matches these strings exactly. Bare or legacy IDs are rejected (for example, use `LGPL-3.0-only` or `LGPL-3.0-or-later` instead of `LGPL-3.0`, `GPL-3.0-only` or `GPL-3.0-or-later` instead of `GPL-3.0`, `CC-BY-NC-SA-4.0` instead of `CC BY-NC-SA 4.0`, `CC0-1.0` instead of `CC0`, and `BSD-2-Clause` or `BSD-3-Clause` instead of `BSD`).
 - **Include license files:** Keep `LICENSE` at the root of your mod, plus `NOTICE` or `COPYING` if applicable. `marrow pack` ships root `LICENSE*`, `NOTICE*`, `COPYING*`, `THIRD_PARTY*`, and `ATTRIBUTION*` files in the `.marrow` archive (since Marrow `v0.3.7`, [MarrowMC/marrow#560](https://github.com/MarrowMC/marrow/pull/560)).
-- **Community submissions vs. `MarrowMC` unofficial ports:** The full list above applies when you publish your own mod, or an author-authorized or author-maintained port, from your own repository. Publish copyleft (`MPL-2.0`, `LGPL-3.0-*`, `GPL-3.0-*`) mods from your own repo. By contrast, importing upstream code or assets into `MarrowMC/marrow` or `MarrowMC`-maintained unofficial ports is permissive-only (`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `CC0-1.0`, `Unlicense`), after checking for nested non-permissive assets, preserving `LICENSE` and copyright notices, crediting original authors, and labeling ports as unofficial.
+- **Non-commercial (community-only):** `CC-BY-NC-SA-4.0` (`COMMUNITY_ONLY_LICENSES` in `scripts/validate.ts`) is accepted only for non-official (`official: false`) entries hosted in the author's own repository outside `github.com/MarrowMC/*`. `official: true` entries, `github.com/MarrowMC/*` repos, and `official: true` packs including a `CC-BY-NC-SA-4.0` mod are rejected. Preserve the upstream `LICENSE`, credit the original author, indicate changes (clearly label ports as unofficial), and keep the port under `CC-BY-NC-SA-4.0` (ShareAlike). `CC-BY-NC-SA-4.0` is non-commercial and cannot be used for commercial or monetized distribution; registry CI `.clot` builds are free, non-commercial, and dynamically loaded separately from `MarrowMC/marrow`.
+- **Community submissions vs. `MarrowMC` unofficial ports:** The full list above applies when you publish your own mod, or a permitted community port, from your own repository. Publish copyleft (`MPL-2.0`, `LGPL-3.0-*`, `GPL-3.0-*`) and `CC-BY-NC-SA-4.0` mods from your own repo. By contrast, importing upstream code or assets into `MarrowMC/marrow` or `MarrowMC`-maintained unofficial ports is permissive-only (`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `CC0-1.0`, `Unlicense`), after checking for nested non-permissive assets, preserving `LICENSE` and copyright notices, crediting original authors, and labeling ports as unofficial.
 - **Source-only archives and standalone `.clot` builds:** Mods are submitted as source-only `.marrow` archives and compiled by registry CI into their own standalone `.clot` layer. They are not statically linked into Marrow itself.
 - **Not legal advice:** This section describes repository and registry acceptance rules, not formal legal advice.
 
