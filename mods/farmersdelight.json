@@ -221,6 +221,45 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Fixes item loss when moving stacks or closing containers with locked slots or rejected writes, and keeps enchanted, damaged, and renamed item data intact across world reloads. Bundles common c:* tags automatically and updates compatibility for Marrow v0.3.9.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c554e88e3a8d0cc75d06f24c1cef941dc20b37676118e532d9d1e521889c59f0",
+          "size": 145799,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.2/farmersdelight-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "700469a2f8e4774d144dff8f521558918c1d9312f74b645a2adab60ce230ef5b",
+          "size": 2412276,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.2/farmersdelight-assets-700469a2.zip"
+          ]
+        }
+      ]
     }
   ]
 }
