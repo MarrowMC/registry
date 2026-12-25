@@ -123,6 +123,41 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Updated for Marrow v0.3.9. Uses Marrow's built-in conventional biome and block tags automatically and removes duplicate bundled tag files.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "da113c6bad3dc8eb75e564199bf41a5827027ef408a55c51f4be3b5b0b60bd32",
+          "size": 112963,
+          "urls": [
+            "https://github.com/MarrowMC/particlerain/releases/download/v0.0.2/particlerain-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "b15c6947577f606800ac5c14f0e4d46b7343b905e0861814c893066a28d905be",
+          "size": 453070,
+          "urls": [
+            "https://github.com/MarrowMC/particlerain/releases/download/v0.0.2/particlerain-assets-b15c6947.zip"
+          ]
+        }
+      ]
     }
   ]
 }
