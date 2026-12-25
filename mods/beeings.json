@@ -17,7 +17,7 @@
   "license": "MIT",
   "side": "both",
   "repo": "https://github.com/FloorIsGround/beeings",
-  "cover": null,
+  "cover": "https://raw.githubusercontent.com/FloorIsGround/beeings/marrow-v0.1.0/docs/media/beeings-swarm.png",
   "needs_pc_access": false,
   "versions": [
     {
