@@ -372,7 +372,19 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 const MAX_LAYER_BYTES = 128 * 1024 * 1024;
 const MAX_CODE_BYTES = 64 * 1024 * 1024;
-const MAX_ZIP_ENTRIES = 32768;
+// Mirrors packages/core/manifest/archive.blood in MarrowMC/marrow:
+// MAX_ARCHIVE_ENTRIES (4096) for .marrow code archives and
+// MAX_ASSETS_ARCHIVE_ENTRIES (32768) for companion assets .zip layers.
+// Other non-code ZIP layers (lang, audio, overrides) stay capped at 16384.
+export const MAX_CODE_ZIP_ENTRIES = 4096;
+export const MAX_ZIP_ENTRIES = 16384;
+export const MAX_ASSETS_ZIP_ENTRIES = 32768;
+
+export function maxZipEntriesForLayer(kind: string): number {
+  if (kind === "code") return MAX_CODE_ZIP_ENTRIES;
+  if (kind === "assets") return MAX_ASSETS_ZIP_ENTRIES;
+  return MAX_ZIP_ENTRIES;
+}
 const MAX_ZIP_RATIO = 100;
 export const MAX_MANIFEST_BYTES = 256 * 1024;
 const MAX_PACKAGE_BLOOD_FILES = 64;
@@ -668,7 +680,8 @@ function isUnsafeZipPath(name: string): boolean {
 
 function inspectZipCentralDirectory(
   buf: Uint8Array,
-  requireManifest: boolean
+  requireManifest: boolean,
+  maxEntries: number
 ): { errs: string[]; cdOff: number; entries: ZipCdEntry[] } {
   const errs: string[] = [];
   const entries: ZipCdEntry[] = [];
@@ -692,8 +705,8 @@ function inspectZipCentralDirectory(
   if (diskNo !== 0 || cdDisk !== 0 || countDisk !== count) {
     return { errs: ["multi-disk ZIP archives are not allowed"], cdOff: 0, entries };
   }
-  if (count > MAX_ZIP_ENTRIES) {
-    return { errs: [`too many ZIP entries (${count} > ${MAX_ZIP_ENTRIES})`], cdOff: 0, entries };
+  if (count > maxEntries) {
+    return { errs: [`too many ZIP entries (${count} > ${maxEntries})`], cdOff: 0, entries };
   }
   if (cdOff === ZIP64_SENTINEL_U32 || cdSize === ZIP64_SENTINEL_U32) {
     return { errs: ["ZIP64 archives are not supported"], cdOff: 0, entries };
@@ -802,8 +815,12 @@ function inspectZipCentralDirectory(
   return { errs, cdOff, entries };
 }
 
-export function scanZipSafety(buf: Uint8Array, requireManifest: boolean): string[] {
-  return inspectZipCentralDirectory(buf, requireManifest).errs;
+export function scanZipSafety(
+  buf: Uint8Array,
+  requireManifest: boolean,
+  maxEntries: number = requireManifest ? MAX_CODE_ZIP_ENTRIES : MAX_ZIP_ENTRIES
+): string[] {
+  return inspectZipCentralDirectory(buf, requireManifest, maxEntries).errs;
 }
 
 function readZipEntryTextSafe(
@@ -1618,7 +1635,7 @@ export interface CodeArchiveExpectation {
  * the registry entry.
  */
 export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectation = {}): string[] {
-  const { errs, cdOff, entries } = inspectZipCentralDirectory(buf, true);
+  const { errs, cdOff, entries } = inspectZipCentralDirectory(buf, true, MAX_CODE_ZIP_ENTRIES);
   if (errs.length > 0) return errs;
 
   const out: string[] = [];
@@ -3219,7 +3236,7 @@ export async function fetchAndVerifyLayer(
     for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
     return;
   }
-  const zipErrs = scanZipSafety(bytes, false);
+  const zipErrs = scanZipSafety(bytes, false, maxZipEntriesForLayer(layer.kind));
   for (const ze of zipErrs) errs.push(`${ctx}: ${ze}`);
 }
 

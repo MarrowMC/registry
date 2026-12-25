@@ -26,10 +26,14 @@ import {
   isSdkDepId,
   isValidDepId,
   isValidDepReq,
+  MAX_ASSETS_ZIP_ENTRIES,
   MAX_CATEGORIES,
+  MAX_CODE_ZIP_ENTRIES,
   MAX_DEP_REQ_LEN,
   MAX_MANIFEST_BYTES,
   MAX_MOD_DEPS,
+  MAX_ZIP_ENTRIES,
+  maxZipEntriesForLayer,
   missingCanonicalPermissions,
   parseMarrowManifest,
   parseRetryAfterMs,
@@ -2042,5 +2046,212 @@ describe("release notes warnings and published notes edits (#114)", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("ZIP entry-count limits by layer kind (#130)", () => {
+  function makeEocdWithCount(count: number): Uint8Array {
+    const buf = new Uint8Array(22);
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(0, 0x06054b50, true);
+    dv.setUint16(8, count, true);
+    dv.setUint16(10, count, true);
+    return buf;
+  }
+
+  function makeEmptyEntriesZip(
+    count: number,
+    opts: { prefix?: string; ext?: string; seed?: Array<{ name: string; data: string }> } = {}
+  ): Uint8Array {
+    const enc = new TextEncoder();
+    const prefix = opts.prefix ?? "assets/demo/f";
+    const ext = opts.ext ?? ".png";
+    const seed = opts.seed ?? [];
+    if (count < seed.length) throw new Error("count must be >= seed.length");
+
+    const seedBytes = seed.map((s) => {
+      const name = enc.encode(s.name);
+      const data = enc.encode(s.data);
+      return { name, data, crc: crc32(data) };
+    });
+    const genCount = count - seed.length;
+    const genNameLen = prefix.length + 5 + ext.length;
+
+    let localTotal = 0;
+    let cdTotal = 0;
+    for (const s of seedBytes) {
+      localTotal += 30 + s.name.length + s.data.length;
+      cdTotal += 46 + s.name.length;
+    }
+    localTotal += genCount * (30 + genNameLen);
+    cdTotal += genCount * (46 + genNameLen);
+
+    const out = new Uint8Array(localTotal + cdTotal + 22);
+    const dv = new DataView(out.buffer);
+    let lPos = 0;
+    let cPos = localTotal;
+
+    const writeEntry = (name: Uint8Array, data: Uint8Array, crc: number): void => {
+      const lfhOff = lPos;
+      dv.setUint32(lPos, 0x04034b50, true);
+      dv.setUint16(lPos + 4, 20, true);
+      dv.setUint32(lPos + 14, crc, true);
+      dv.setUint32(lPos + 18, data.length, true);
+      dv.setUint32(lPos + 22, data.length, true);
+      dv.setUint16(lPos + 26, name.length, true);
+      out.set(name, lPos + 30);
+      if (data.length > 0) out.set(data, lPos + 30 + name.length);
+      lPos += 30 + name.length + data.length;
+
+      dv.setUint32(cPos, 0x02014b50, true);
+      dv.setUint16(cPos + 4, 20, true);
+      dv.setUint16(cPos + 6, 20, true);
+      dv.setUint32(cPos + 16, crc, true);
+      dv.setUint32(cPos + 20, data.length, true);
+      dv.setUint32(cPos + 24, data.length, true);
+      dv.setUint16(cPos + 28, name.length, true);
+      dv.setUint32(cPos + 38, (0o100644 << 16) >>> 0, true);
+      dv.setUint32(cPos + 42, lfhOff, true);
+      out.set(name, cPos + 46);
+      cPos += 46 + name.length;
+    };
+
+    for (const s of seedBytes) writeEntry(s.name, s.data, s.crc);
+
+    const empty = new Uint8Array(0);
+    const nameBuf = enc.encode(`${prefix}00000${ext}`);
+    const digitOff = prefix.length;
+    for (let i = 0; i < genCount; i++) {
+      let n = i;
+      for (let d = 4; d >= 0; d--) {
+        nameBuf[digitOff + d] = 48 + (n % 10);
+        n = Math.floor(n / 10);
+      }
+      writeEntry(nameBuf, empty, 0);
+    }
+
+    dv.setUint32(cPos, 0x06054b50, true);
+    dv.setUint16(cPos + 8, count, true);
+    dv.setUint16(cPos + 10, count, true);
+    dv.setUint32(cPos + 12, cdTotal, true);
+    dv.setUint32(cPos + 16, localTotal, true);
+    return out;
+  }
+
+  test("maps layer kinds to Marrow archive.blood entry caps", () => {
+    expect(MAX_CODE_ZIP_ENTRIES).toBe(4096);
+    expect(MAX_ZIP_ENTRIES).toBe(16384);
+    expect(MAX_ASSETS_ZIP_ENTRIES).toBe(32768);
+    expect(maxZipEntriesForLayer("code")).toBe(4096);
+    expect(maxZipEntriesForLayer("assets")).toBe(32768);
+    for (const kind of ["lang", "audio", "overrides", "shader", "unknown"]) {
+      expect(maxZipEntriesForLayer(kind)).toBe(16384);
+    }
+  });
+
+  test("caps code archives at 4096 entries", () => {
+    const codeAtCap = makeEmptyEntriesZip(MAX_CODE_ZIP_ENTRIES, {
+      prefix: "src/m",
+      ext: ".blood",
+      seed: [
+        { name: "marrow.blood", data: VALID_MANIFEST },
+        { name: "package.blood", data: VALID_PKG },
+      ],
+    });
+    expect(scanZipSafety(codeAtCap, true)).toEqual([]);
+    expect(verifyCodeArchive(codeAtCap, VALID_EXPECTED)).toEqual([]);
+
+    const overCode = makeEocdWithCount(MAX_CODE_ZIP_ENTRIES + 1);
+    expect(scanZipSafety(overCode, true)).toEqual(["too many ZIP entries (4097 > 4096)"]);
+    expect(verifyCodeArchive(overCode, VALID_EXPECTED)).toEqual(["too many ZIP entries (4097 > 4096)"]);
+  });
+
+  test("allows assets archives up to 32768 entries while keeping default non-code ZIPs at 16384", () => {
+    const otherAtCap = makeEmptyEntriesZip(MAX_ZIP_ENTRIES);
+    expect(scanZipSafety(otherAtCap, false)).toEqual([]);
+
+    const assetsMid = makeEmptyEntriesZip(18541);
+    expect(scanZipSafety(assetsMid, false)).toEqual(["too many ZIP entries (18541 > 16384)"]);
+    expect(scanZipSafety(assetsMid, false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([]);
+
+    const assetsAtCap = makeEmptyEntriesZip(MAX_ASSETS_ZIP_ENTRIES);
+    expect(scanZipSafety(assetsAtCap, false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([]);
+
+    expect(scanZipSafety(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), false)).toEqual([
+      "too many ZIP entries (16385 > 16384)",
+    ]);
+    expect(scanZipSafety(makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES + 1), false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([
+      "too many ZIP entries (32769 > 32768)",
+    ]);
+    // ZIP64 0xffff sentinel count stays rejected.
+    expect(scanZipSafety(makeEocdWithCount(0xffff), false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([
+      "too many ZIP entries (65535 > 32768)",
+    ]);
+  });
+
+  test("fetchAndVerifyLayer applies per-kind entry limits", async () => {
+    const zip16385 = makeEmptyEntriesZip(MAX_ZIP_ENTRIES + 1);
+    const makeFetch = (bytes: Uint8Array) =>
+      (async () => new Response(bytes, { status: 200 })) as unknown as typeof fetch;
+
+    const assetsErrs: string[] = [];
+    await fetchAndVerifyLayer(
+      {
+        kind: "assets",
+        blake3: blake3Hex(zip16385),
+        size: zip16385.length,
+        urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-assets.zip"],
+      },
+      "mods/demo.json@0.0.1",
+      assetsErrs,
+      { fetchOptions: { fetchFn: makeFetch(zip16385), retryDelaysMs: [] } }
+    );
+    expect(assetsErrs).toEqual([]);
+
+    const overAssets = makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES + 1);
+    const overAssetsErrs: string[] = [];
+    await fetchAndVerifyLayer(
+      {
+        kind: "assets",
+        blake3: blake3Hex(overAssets),
+        size: overAssets.length,
+        urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-assets.zip"],
+      },
+      "mods/demo.json@0.0.1",
+      overAssetsErrs,
+      { fetchOptions: { fetchFn: makeFetch(overAssets), retryDelaysMs: [] } }
+    );
+    expect(overAssetsErrs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (32769 > 32768)"]);
+
+    for (const kind of ["lang", "audio", "overrides"]) {
+      const errs: string[] = [];
+      await fetchAndVerifyLayer(
+        {
+          kind,
+          blake3: blake3Hex(zip16385),
+          size: zip16385.length,
+          urls: [`https://github.com/alice/demo/releases/download/v0.0.1/demo-${kind}.zip`],
+        },
+        "mods/demo.json@0.0.1",
+        errs,
+        { fetchOptions: { fetchFn: makeFetch(zip16385), retryDelaysMs: [] } }
+      );
+      expect(errs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (16385 > 16384)"]);
+    }
+
+    const overCode = makeEocdWithCount(MAX_CODE_ZIP_ENTRIES + 1);
+    const codeErrs: string[] = [];
+    await fetchAndVerifyLayer(
+      {
+        kind: "code",
+        blake3: blake3Hex(overCode),
+        size: overCode.length,
+        urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-0.0.1.marrow"],
+      },
+      "mods/demo.json@0.0.1",
+      codeErrs,
+      { fetchOptions: { fetchFn: makeFetch(overCode), retryDelaysMs: [] } }
+    );
+    expect(codeErrs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (4097 > 4096)"]);
   });
 });

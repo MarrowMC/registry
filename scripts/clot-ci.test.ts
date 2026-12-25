@@ -6,13 +6,20 @@ import {
   buildPlan,
   evaluateFuzzReport,
   extractExternalRequiredDeps,
+  extractZipSafe,
   FUZZ_LEGACY_ADVISORY_VERSIONS,
   MIN_FUZZ_MARROW_VERSION,
   resolveFuzzPolicy,
   runSelfTest,
   supportsMarrowFuzz,
 } from "./clot-ci.ts";
-import { MAX_MOD_DEPS } from "./validate.ts";
+import {
+  MAX_ASSETS_ZIP_ENTRIES,
+  MAX_CODE_ZIP_ENTRIES,
+  MAX_MOD_DEPS,
+  MAX_ZIP_ENTRIES,
+  maxZipEntriesForLayer,
+} from "./validate.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 
@@ -627,5 +634,88 @@ describe("extractExternalRequiredDeps and buildPlan (#106)", () => {
       version: "0.0.2",
       deps: [{ id: "accessories", req: "^0.0.1" }],
     });
+  });
+});
+
+describe("extractZipSafe entry-count limits (#130)", () => {
+  function makeEocdWithCount(count: number): Uint8Array {
+    const buf = new Uint8Array(22);
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(0, 0x06054b50, true);
+    dv.setUint16(8, count, true);
+    dv.setUint16(10, count, true);
+    return buf;
+  }
+
+  function makeTinyEmptyZip(names: string[]): Uint8Array {
+    const enc = new TextEncoder();
+    const encoded = names.map((n) => enc.encode(n));
+    const localTotal = encoded.reduce((s, n) => s + 30 + n.length, 0);
+    const cdTotal = encoded.reduce((s, n) => s + 46 + n.length, 0);
+    const out = new Uint8Array(localTotal + cdTotal + 22);
+    const dv = new DataView(out.buffer);
+    let lPos = 0;
+    let cPos = localTotal;
+    for (const name of encoded) {
+      const lfhOff = lPos;
+      dv.setUint32(lPos, 0x04034b50, true);
+      dv.setUint16(lPos + 4, 20, true);
+      dv.setUint16(lPos + 26, name.length, true);
+      out.set(name, lPos + 30);
+      lPos += 30 + name.length;
+
+      dv.setUint32(cPos, 0x02014b50, true);
+      dv.setUint16(cPos + 4, 20, true);
+      dv.setUint16(cPos + 6, 20, true);
+      dv.setUint16(cPos + 28, name.length, true);
+      dv.setUint32(cPos + 38, (0o100644 << 16) >>> 0, true);
+      dv.setUint32(cPos + 42, lfhOff, true);
+      out.set(name, cPos + 46);
+      cPos += 46 + name.length;
+    }
+    dv.setUint32(cPos, 0x06054b50, true);
+    dv.setUint16(cPos + 8, encoded.length, true);
+    dv.setUint16(cPos + 10, encoded.length, true);
+    dv.setUint32(cPos + 12, cdTotal, true);
+    dv.setUint32(cPos + 16, localTotal, true);
+    return out;
+  }
+
+  test("forwards per-layer entry limits to scanZipSafety", () => {
+    const dir = mkdtempSync(join(tmpdir(), "marrow-clot-ci-zipcap-"));
+    try {
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_CODE_ZIP_ENTRIES + 1), join(dir, "code"), true, maxZipEntriesForLayer("code"))
+      ).toThrow(/too many ZIP entries \(4097 > 4096\)/);
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_CODE_ZIP_ENTRIES + 1), join(dir, "code-def"), true)
+      ).toThrow(/too many ZIP entries \(4097 > 4096\)/);
+
+      for (const kind of ["lang", "audio"]) {
+        expect(() =>
+          extractZipSafe(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), join(dir, kind), false, maxZipEntriesForLayer(kind))
+        ).toThrow(/too many ZIP entries \(16385 > 16384\)/);
+      }
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), join(dir, "def"), false)
+      ).toThrow(/too many ZIP entries \(16385 > 16384\)/);
+
+      // Assets layers pass the entry-count check at 16385 and 32768 (advancing to CD parsing) and fail at 32769.
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), join(dir, "a1"), false, maxZipEntriesForLayer("assets"))
+      ).toThrow(/corrupt ZIP central directory header at entry 0/);
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES), join(dir, "a2"), false, maxZipEntriesForLayer("assets"))
+      ).toThrow(/corrupt ZIP central directory header at entry 0/);
+      expect(() =>
+        extractZipSafe(makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES + 1), join(dir, "a3"), false, maxZipEntriesForLayer("assets"))
+      ).toThrow(/too many ZIP entries \(32769 > 32768\)/);
+
+      const three = makeTinyEmptyZip(["assets/demo/a.png", "assets/demo/b.png", "assets/demo/c.png"]);
+      expect(() => extractZipSafe(three, join(dir, "over"), false, 2)).toThrow(/too many ZIP entries \(3 > 2\)/);
+      expect(extractZipSafe(three, join(dir, "ok"), false, 3)).toBe(3);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

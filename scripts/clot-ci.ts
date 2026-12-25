@@ -42,6 +42,7 @@ import {
   isValidSdkOpCounts,
   MAX_CLOT_BYTES,
   MAX_MOD_DEPS,
+  maxZipEntriesForLayer,
   type ModDepSpec,
   scanClotBinary,
   scanZipSafety,
@@ -345,8 +346,13 @@ export function buildPlan(
   };
 }
 
-export function extractZipSafe(buf: Uint8Array, outDir: string, requireManifest: boolean): number {
-  const scanErrs = scanZipSafety(buf, requireManifest);
+export function extractZipSafe(
+  buf: Uint8Array,
+  outDir: string,
+  requireManifest: boolean,
+  maxEntries?: number
+): number {
+  const scanErrs = scanZipSafety(buf, requireManifest, maxEntries);
   if (scanErrs.length > 0) {
     throw new Error(`ZIP safety scan failed: ${scanErrs.join("; ")}`);
   }
@@ -487,7 +493,7 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
       break;
     }
     if (!bytes) throw new Error(`failed to fetch ${layer.kind} layer: ${lastErr}`);
-    const n = extractZipSafe(bytes, outDir, layer.kind === "code");
+    const n = extractZipSafe(bytes, outDir, layer.kind === "code", maxZipEntriesForLayer(layer.kind));
     console.log(`extracted ${layer.kind} (${n} files, ${bytes.length} B, blake3=${layer.blake3})`);
   }
 }
