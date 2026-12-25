@@ -217,6 +217,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Closes all fuzz-found item conservation voids, dupes, and committed block-drop mismatches (#2, refs MarrowMC/registry#100), enables include_c_tags in marrow.blood, and bumps sdk to ^0.3.8. Verified on Marrow v0.3.9 (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "9a10a14542cd4877df884efe851fb47aff06b40dd92663f6404014804f9c04de",
+          "size": 146928,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.2/functionalstorage-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "c13dc87ba1714c5e4079d342971395a23c25495c14ec3b5360ce299ae86dcf29",
+          "size": 431031,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.2/functionalstorage-assets-c13dc87b.zip"
+          ]
+        }
+      ]
     }
   ]
 }
