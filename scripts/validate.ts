@@ -974,6 +974,81 @@ export function parseMarrowManifest(
     }
   };
 
+  const ALLOWED_DECL_STRUCTS = new Set(["Parent", "Link", "Credit", "Command", "Literal", "Arg"]);
+  const skipDeclValue = (depth: number): void => {
+    if (depth > 16) throw new Error(`manifest value nested too deeply at line ${line}`);
+    skipTrivia();
+    if (pos >= n) throw new Error(`unexpected end of manifest value at line ${line}`);
+    const ch = src[pos];
+    if (ch === '"') {
+      readString();
+      return;
+    }
+    if (ch === ".") {
+      readDotVariant();
+      return;
+    }
+    if (ch === "[" || ch === "(") {
+      const close = ch === "[" ? "]" : ")";
+      pos++;
+      while (true) {
+        skipTrivia();
+        if (pos >= n) throw new Error(`unterminated '${ch}' at line ${line}`);
+        if (src[pos] === close) {
+          pos++;
+          return;
+        }
+        skipDeclValue(depth + 1);
+        consumeOptComma();
+      }
+    }
+    if (ch === "-" || (ch >= "0" && ch <= "9")) {
+      const start = pos;
+      if (src[pos] === "-") pos++;
+      let digits = 0;
+      while (pos < n && ((src[pos] >= "0" && src[pos] <= "9") || src[pos] === "_")) {
+        if (src[pos] !== "_") digits++;
+        pos++;
+      }
+      if (pos < n && src[pos] === ".") {
+        pos++;
+        while (pos < n && ((src[pos] >= "0" && src[pos] <= "9") || src[pos] === "_")) pos++;
+      }
+      // Optional Blood numeric suffix (e.g. u8, i32, i64, f32, f64)
+      if (pos < n && (src[pos] === "u" || src[pos] === "i" || src[pos] === "f")) {
+        readIdent();
+      }
+      if (digits === 0 || pos === start) throw new Error(`invalid number literal at line ${line}`);
+      return;
+    }
+    const wLine = line;
+    const w = readIdent();
+    if (w === "true" || w === "false") return;
+    if (!ALLOWED_DECL_STRUCTS.has(w)) {
+      throw new Error(`unexpected declarative entry '${w}' at line ${wLine}`);
+    }
+    skipTrivia();
+    expectChar("{");
+    const seen = new Set<string>();
+    while (true) {
+      skipTrivia();
+      if (pos >= n) throw new Error(`unterminated ${w} block at line ${line}`);
+      if (src[pos] === "}") {
+        pos++;
+        return;
+      }
+      const kLine = line;
+      const k = readIdent();
+      if (!k) throw new Error(`expected ${w} field name at line ${kLine}`);
+      if (seen.has(k)) throw new Error(`duplicate ${w} field '${k}' at line ${kLine}`);
+      seen.add(k);
+      skipTrivia();
+      expectChar(":");
+      skipDeclValue(depth + 1);
+      consumeOptComma();
+    }
+  };
+
   try {
     skipTrivia();
     const startLine = line;
@@ -1063,22 +1138,42 @@ export function parseMarrowManifest(
         case "provides":
         case "authors":
         case "exports":
+        case "badges":
+        case "provides_config_for":
+        case "namespaces":
           parseStrList();
           break;
         case "license":
         case "repo":
         case "sdk":
+        case "description":
+        case "icon":
+        case "homepage":
+        case "issues":
           readString();
           break;
         case "keeps_state":
         case "has_jobs":
-        case "terrain_preview": {
+        case "terrain_preview":
+        case "has_services":
+        case "update_checker":
+        case "has_config_screen": {
           const w = readIdent();
           if (w !== "true" && w !== "false") {
             throw new Error(`invalid ${key} value at line ${fieldLine} (expected true or false)`);
           }
           break;
         }
+        case "parent":
+          if (src[pos] === '"') readString();
+          else skipDeclValue(0);
+          break;
+        case "links":
+        case "contributors":
+        case "commands":
+          if (src[pos] !== "[") throw new Error(`expected '[' for ${key} at line ${fieldLine}`);
+          skipDeclValue(0);
+          break;
         default:
           throw new Error(`unknown ${head} field '${key}' at line ${fieldLine}`);
       }
