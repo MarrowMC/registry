@@ -578,8 +578,69 @@
           "urls": [
             "https://github.com/MarrowMC/jei/releases/download/v0.0.5/jei-assets-fafc91ba.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "78e1482197ac6bf149e6115d01385ae8390c84612b7ef0188d06a723dbc2b454",
+          "size": 3118592,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-0fdf12ab58b9/jei-0.0.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3cf4f0c353b6adcbd5c69620ad9d24dff5e26b2c6b177b8607dbfc3f6bc5d1fb",
+          "size": 3153536,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-0fdf12ab58b9/jei-0.0.5-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x0FDF12AB58B9DC26"
     }
   ]
 }
