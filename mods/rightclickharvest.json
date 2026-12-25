@@ -305,6 +305,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu metadata, icon, and a working Configure button, plus tab completion for /rightclickharvest commands. Updated for Marrow v0.3.9.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8756a9f3dedb261761e1d30642b5d2d377892efb07c0dcb4cedd1c31b873e86e",
+          "size": 54649,
+          "urls": [
+            "https://github.com/MarrowMC/rightclickharvest/releases/download/v0.0.2/rightclickharvest-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "4c7444c9689fb86cbe8e0b923186c3fcf8aba0694fa4b064c1678e35a49ba215",
+          "size": 257007,
+          "urls": [
+            "https://github.com/MarrowMC/rightclickharvest/releases/download/v0.0.2/rightclickharvest-assets-4c7444c9.zip"
+          ]
+        }
+      ]
     }
   ]
 }
