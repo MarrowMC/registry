@@ -461,6 +461,31 @@ describe("build-clot-target.yml security invariants", () => {
     expect(steps[fuzzIdx].run).toContain('"${FUZZ_CLOT_ARGS[@]}"');
     expect(String(steps[fuzzUploadIdx].with.path)).not.toContain("fuzz-deps");
     expect(String(steps[clotUploadIdx].with.path)).not.toContain("fuzz-deps");
+
+    // Blood 0.0.23 readiness: isolated BLOOD_CACHE_DIR (0700 on POSIX), no BLOOD_DB export (avoids
+    // --slot conflict), local/offline toolchain, plain output, release.json blood check, and pinned SHA-256s.
+    const dlStep = steps.find((s) => typeof s.run === "string" && s.run.includes("blood.SHA256SUMS.txt"));
+    expect(dlStep).toBeDefined();
+    expect(dlStep.run).toContain("release.json blood");
+    expect(dlStep.run).toContain("Join-Path $env:RUNNER_TEMP 'blood-cache'");
+    expect(dlStep.run).toContain("chmod 700 $bloodCacheDir");
+    expect(dlStep.run).toContain('"BLOOD_CACHE_DIR=$bloodCacheDir"');
+    expect(dlStep.run).toContain('"BLOOD_TOOLCHAIN=local"');
+    expect(dlStep.run).toContain('"BLOOD_TOOLCHAIN_AUTO=0"');
+    expect(dlStep.run).toContain('"BLOOD_OFFLINE=1"');
+    expect(dlStep.run).toContain('"NO_COLOR=1"');
+    expect(dlStep.run).not.toMatch(/BLOOD_DB=/);
+    for (const [asset, sha] of [
+      ["blood-0.0.23-linux-x86_64.tar.gz", "22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a"],
+      ["blood-0.0.23-macos-arm64.tar.gz", "f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355"],
+      ["blood-0.0.23-windows-x86_64.zip", "5db3eb5c56217271f373b0000e5e6f8943a2eb22bf043af9d9da8aa95a2869dc"],
+    ]) {
+      expect(dlStep.run).toContain(`'${asset}'`);
+      expect(dlStep.run).toContain(`'${sha}'`);
+    }
+    expect(steps[fuzzIdx].run).toContain('chmod 700 "$FUZZ_HOME" "$FUZZ_TMP"');
+    expect(steps[fuzzIdx].run).toContain('NO_COLOR="1"');
+    expect(steps[fuzzIdx].run).toContain('TERM="dumb"');
   });
 
   test("build-clots.yml parses cleanly, avoids raw expressions in run blocks, and logs skipped_deps", () => {
@@ -1023,6 +1048,45 @@ describe("external deps support on Marrow >= 0.3.10 (#106)", () => {
         "0.3.10"
       )
     ).toThrow(/compatible_sdk_schema_hashes/);
+  });
+
+  test("resolveRuntimeTarget honors per-release blood versions, fails closed when missing, and covers runtime.json", () => {
+    const mixed = {
+      latest: { stable: "0.3.12" },
+      sdk_schema_hash: "0x1111222233334444",
+      blood: "0.0.23",
+      mc: "26.4.1",
+      releases: [
+        { tag: "v0.3.12", version: "0.3.12", blood: "0.0.23", sdk_schema_hash: "0x1111222233334444" },
+        { tag: "v0.3.10", version: "0.3.10", blood: "0.0.22", sdk_schema_hash: HASH_0310 },
+        { tag: "v0.3.7", version: "0.3.7", blood: "0.0.22", sdk_schema_hash: HASH_038 },
+        { tag: "v0.3.2", version: "0.3.2", blood: "0.0.19", sdk_schema_hash: HASH_039 },
+      ],
+    };
+    expect(resolveRuntimeTarget(mixed, "").blood_version).toBe("0.0.23");
+    expect(resolveRuntimeTarget(mixed, "0.3.12").blood_version).toBe("0.0.23");
+    expect(resolveRuntimeTarget(mixed, "0.3.10").blood_version).toBe("0.0.22");
+    expect(resolveRuntimeTarget(mixed, "0.3.7").blood_version).toBe("0.0.22");
+    expect(resolveRuntimeTarget(mixed, "0.3.2").blood_version).toBe("0.0.19");
+
+    expect(() =>
+      resolveRuntimeTarget({ latest: { stable: "0.3.12" }, sdk_schema_hash: "0x1111222233334444", releases: [] }, "")
+    ).toThrow(/invalid blood version/);
+    expect(() =>
+      resolveRuntimeTarget({ ...mixed, releases: [{ version: "0.3.12", blood: "0.0.23+meta", sdk_schema_hash: "0x1111222233334444" }] }, "0.3.12")
+    ).toThrow(/invalid blood version/);
+
+    // Every release in the real runtime.json must explicitly pin its own Blood version so
+    // bumping top-level blood never changes the compiler used for historical backfills.
+    const realRt = JSON.parse(readFileSync(join(REPO_ROOT, "runtime.json"), "utf8"));
+    expect(typeof realRt.blood).toBe("string");
+    for (const rel of realRt.releases) {
+      expect(typeof rel.blood).toBe("string");
+      expect(resolveRuntimeTarget(realRt, rel.version).blood_version).toBe(rel.blood);
+    }
+    expect(resolveRuntimeTarget(realRt, "0.3.10").blood_version).toBe("0.0.22");
+    expect(resolveRuntimeTarget(realRt, "0.3.7").blood_version).toBe("0.0.22");
+    expect(resolveRuntimeTarget(realRt, "0.3.2").blood_version).toBe("0.0.19");
   });
 
   test("resolveFusePolicy enables --allow-external-deps only for non-empty external deps on >= 0.3.10", () => {

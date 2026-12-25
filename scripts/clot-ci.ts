@@ -156,9 +156,9 @@ export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): 
   if (!SDK_SCHEMA_HASH_RE.test(sdkHash)) {
     throw new Error(`invalid sdk_schema_hash '${sdkHash}' in runtime.json for ${wanted}`);
   }
-  const bloodVer = String(rel?.blood ?? runtime?.blood ?? "0.0.22").replace(/^v/, "");
-  if (!SEMVER_RE.test(bloodVer)) {
-    throw new Error(`invalid blood version '${bloodVer}' in runtime.json`);
+  const bloodVer = String(rel?.blood ?? runtime?.blood ?? "").trim().replace(/^v/, "");
+  if (!SAFE_TAG_VER_RE.test(bloodVer)) {
+    throw new Error(`invalid blood version '${bloodVer}' in runtime.json for ${wanted}`);
   }
   const mc = String(rel?.mc ?? runtime?.mc ?? "26.4.1");
   // Never inherit top-level bmod_abi, sdk_op_counts, or compatible_sdk_schema_hashes onto a distinct older release entry.
@@ -181,6 +181,7 @@ export function resolveCompatMetadata(
   runtimePath = "runtime.json"
 ): CompatMetadata {
   let rtCompat: CompatMetadata = {};
+  let rtBlood: string | undefined;
   if (runtimePath && existsSync(runtimePath)) {
     const runtime = JSON.parse(readFileSync(runtimePath, "utf8"));
     const releases: any[] = Array.isArray(runtime?.releases) ? runtime.releases : [];
@@ -193,6 +194,7 @@ export function resolveCompatMetadata(
         );
       }
       rtCompat = { bmod_abi: rt.bmod_abi, sdk_op_counts: rt.sdk_op_counts };
+      rtBlood = rt.blood_version;
     }
   }
   let bmodAbi = rtCompat.bmod_abi;
@@ -202,6 +204,15 @@ export function resolveCompatMetadata(
     const relHash = String(relMeta?.sdk_schema_hash ?? "");
     if (relHash.toLowerCase() !== sdkSchemaHash.toLowerCase()) {
       throw new Error(`release.json sdk_schema_hash '${relHash}' does not match planned '${sdkSchemaHash}'`);
+    }
+    if (relMeta?.blood !== undefined) {
+      const relBlood = String(relMeta.blood).trim().replace(/^v/, "");
+      if (!SAFE_TAG_VER_RE.test(relBlood)) {
+        throw new Error(`invalid blood version '${relBlood}' in release.json`);
+      }
+      if (rtBlood !== undefined && relBlood !== rtBlood) {
+        throw new Error(`release.json blood (${relBlood}) does not match runtime.json (${rtBlood})`);
+      }
     }
     if (relMeta?.bmod_abi !== undefined) {
       if (!isValidBmodAbi(relMeta.bmod_abi)) {
@@ -2330,6 +2341,39 @@ export function runSelfTest(): void {
     let threwAbi = false;
     try { resolveCompatMetadata("0.3.4", "0xB0DCC11B2FC9317A", relBadAbi, rtPath); } catch { threwAbi = true; }
     if (!threwAbi) throw new Error("expected release.json vs runtime.json bmod_abi mismatch to throw");
+
+    const relBadBlood = join(compatTmp, "rel-bad-blood.json");
+    writeFileSync(relBadBlood, JSON.stringify({ sdk_schema_hash: "0xB0DCC11B2FC9317A", bmod_abi: 4, blood: "0.0.23" }), "utf8");
+    let threwBlood = false;
+    try { resolveCompatMetadata("0.3.4", "0xB0DCC11B2FC9317A", relBadBlood, rtPath); } catch { threwBlood = true; }
+    if (!threwBlood) throw new Error("expected release.json vs runtime.json blood mismatch to throw");
+
+    // Per-release Blood selection keeps older backfills on their pinned compiler and fails closed when missing.
+    const mixedBloodRt = {
+      latest: { stable: "0.3.12" },
+      blood: "0.0.23",
+      sdk_schema_hash: "0x1111222233334444",
+      mc: "26.4.1",
+      releases: [
+        { tag: "v0.3.12", version: "0.3.12", blood: "0.0.23", sdk_schema_hash: "0x1111222233334444" },
+        { tag: "v0.3.10", version: "0.3.10", blood: "0.0.22", sdk_schema_hash: "0xAB1CF759741AB108" },
+        { tag: "v0.3.2", version: "0.3.2", blood: "0.0.19", sdk_schema_hash: "0x8609CD4896C848AF" },
+      ],
+    };
+    if (resolveRuntimeTarget(mixedBloodRt, "").blood_version !== "0.0.23") {
+      throw new Error("expected latest v0.3.12 to resolve Blood 0.0.23");
+    }
+    if (resolveRuntimeTarget(mixedBloodRt, "0.3.10").blood_version !== "0.0.22") {
+      throw new Error("expected v0.3.10 backfill to keep Blood 0.0.22");
+    }
+    if (resolveRuntimeTarget(mixedBloodRt, "0.3.2").blood_version !== "0.0.19") {
+      throw new Error("expected v0.3.2 backfill to keep Blood 0.0.19");
+    }
+    let threwMissingBlood = false;
+    try {
+      resolveRuntimeTarget({ latest: { stable: "0.3.12" }, sdk_schema_hash: "0x1111222233334444", releases: [] }, "");
+    } catch { threwMissingBlood = true; }
+    if (!threwMissingBlood) throw new Error("expected missing blood version in runtime.json to fail closed");
 
     // Minimal valid CLOTIMG1 with MMET bmod_abi=4 to verify record -> prepare-publish -> apply.
     const makeClot = (bmodAbi: number, sdkHash: bigint): Uint8Array => {

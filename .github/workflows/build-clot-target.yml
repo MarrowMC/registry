@@ -56,7 +56,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $curl = if ($IsWindows) { 'curl.exe' } else { 'curl' }
-          function Assert-Sha256FromSums([string]$filePath, [string]$assetName, [string]$sumsPath) {
+          function Assert-Sha256FromSums([string]$filePath, [string]$assetName, [string]$sumsPath, [string]$pinnedSha = '') {
             $lines = Get-Content -LiteralPath $sumsPath
             $want = $null
             foreach ($line in $lines) {
@@ -66,8 +66,12 @@ jobs:
               }
             }
             if (-not $want) { throw "Missing SHA-256 entry for $assetName in $sumsPath" }
-            $got = (Get-FileHash -Algorithm SHA256 -Path $filePath).Hash.ToLowerInvariant()
+            $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $filePath).Hash.ToLowerInvariant()
             if ($got -ne $want) { throw "SHA-256 mismatch for $assetName (expected $want, got $got)" }
+            if ($pinnedSha) {
+              $pin = $pinnedSha.Trim().ToLowerInvariant()
+              if ($got -ne $pin) { throw "Pinned SHA-256 mismatch for $assetName (expected $pin, got $got)" }
+            }
           }
 
           $dl = Join-Path $env:RUNNER_TEMP 'dl'
@@ -95,6 +99,12 @@ jobs:
           if ("$($relMeta.sdk_schema_hash)".ToLowerInvariant() -ne $env:SDK_SCHEMA_HASH.ToLowerInvariant()) {
             throw "release.json sdk_schema_hash '$($relMeta.sdk_schema_hash)' does not match planned '$($env:SDK_SCHEMA_HASH)'"
           }
+          if ($null -ne $relMeta.blood -and "$($relMeta.blood)".Trim() -ne '') {
+            $relBlood = "$($relMeta.blood)".Trim().TrimStart('v')
+            if ($relBlood -ne $env:BLOOD_VERSION) {
+              throw "release.json blood '$relBlood' does not match planned '$($env:BLOOD_VERSION)'"
+            }
+          }
           if ($env:EXT -eq 'zip') {
             Expand-Archive -Path (Join-Path $dl $mBundle) -DestinationPath $marrowDir -Force
             Expand-Archive -Path (Join-Path $dl $mSdk) -DestinationPath $sdkDir -Force
@@ -107,7 +117,19 @@ jobs:
           $marrowBin = Join-Path $marrowDir "bin/$($env:CLI_NAME)"
           if (-not $IsWindows) { & chmod +x $marrowBin }
 
-          # 2. Blood toolchain (verified against SHA256SUMS.txt).
+          # 2. Blood toolchain (verified against SHA256SUMS.txt and pinned digests for known releases).
+          # Add new Blood release digests here when upgrading runtime.json; newer unpinned releases
+          # still fail closed against the release's SHA256SUMS.txt.
+          $pinnedBloodSha256 = @{
+            'blood-0.0.19-linux-x86_64.tar.gz' = '1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8'
+            'blood-0.0.19-macos-arm64.tar.gz'  = '7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128'
+            'blood-0.0.22-linux-x86_64.tar.gz' = 'f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b'
+            'blood-0.0.22-macos-arm64.tar.gz'  = 'c25990eff1787df0a1be04a66173f5f46c32d0c9c90766ec3b28a70d6f17d5c4'
+            'blood-0.0.22-windows-x86_64.zip'  = '52292dd17861f8f33edab7b8f395e52487d184c5da01c6e2392d2cb2132cfbff'
+            'blood-0.0.23-linux-x86_64.tar.gz' = '22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a'
+            'blood-0.0.23-macos-arm64.tar.gz'  = 'f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355'
+            'blood-0.0.23-windows-x86_64.zip'  = '5db3eb5c56217271f373b0000e5e6f8943a2eb22bf043af9d9da8aa95a2869dc'
+          }
           $bVer = $env:BLOOD_VERSION
           $bBase = "https://github.com/anomalyco/blood/releases/download/v$bVer"
           $bAsset = "blood-$bVer-$($env:TARGET).$($env:EXT)"
@@ -117,7 +139,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & $curl -fsSL --retry 3 -o $bArc "$bBase/$bAsset"
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Assert-Sha256FromSums $bArc $bAsset $bSums
+          $bPin = if ($pinnedBloodSha256.ContainsKey($bAsset)) { $pinnedBloodSha256[$bAsset] } else { '' }
+          Assert-Sha256FromSums $bArc $bAsset $bSums $bPin
           if ($env:EXT -eq 'zip') {
             Expand-Archive -Path $bArc -DestinationPath $bloodStage -Force
           } else {
@@ -132,14 +155,44 @@ jobs:
           }
           $exe = if ($IsWindows) { 'blood.exe' } else { 'blood' }
           $bloodBin = (Get-ChildItem -LiteralPath $bloodDir -Recurse -Depth 3 -File -Filter $exe | Select-Object -First 1).FullName
-          if (-not $IsWindows) { & chmod +x $bloodBin }
+          if (-not $bloodBin) { throw "Missing $exe in extracted Blood $bVer archive" }
+          if (-not $IsWindows) {
+            & chmod +x $bloodBin
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
           $std = @((Join-Path $bloodDir 'share/blood/std-store'), (Join-Path $bloodDir 'std-store')) | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if ($std) { "BLOOD_STD_STORE=$std" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 }
-          "MARROW_BIN=$marrowBin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "MARROW_SDK_DIR=$sdkDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (-not $std) { throw "Missing std-store in extracted Blood $bVer archive" }
+          # Blood 0.0.23+ keeps default workspace stores under <BLOOD_CACHE_DIR>/v1/ws/<key>/f36/
+          # and rejects cache roots inside a checkout or writable by group/others on POSIX.
+          # Leave BLOOD_DB unset so it never conflicts with --slot; marrow fuse receives --db below.
+          $bloodCacheDir = Join-Path $env:RUNNER_TEMP 'blood-cache'
+          New-Item -ItemType Directory -Force -Path $bloodCacheDir | Out-Null
+          if (-not $IsWindows) {
+            & chmod 700 $bloodCacheDir
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          # Run only the verified local compiler (no manifest-driven dispatch or download) with plain output.
+          $env:BLOOD_STD_STORE = $std
+          $env:BLOOD_CACHE_DIR = $bloodCacheDir
+          $env:BLOOD_TOOLCHAIN = 'local'
+          $env:BLOOD_TOOLCHAIN_AUTO = '0'
+          $env:BLOOD_OFFLINE = '1'
+          $env:NO_COLOR = '1'
+          @(
+            "BLOOD_STD_STORE=$std",
+            "BLOOD_CACHE_DIR=$bloodCacheDir",
+            "BLOOD_TOOLCHAIN=local",
+            "BLOOD_TOOLCHAIN_AUTO=0",
+            "BLOOD_OFFLINE=1",
+            "NO_COLOR=1",
+            "MARROW_BIN=$marrowBin",
+            "MARROW_SDK_DIR=$sdkDir"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           (Split-Path -Parent $bloodBin) | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           & $bloodBin --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           & $marrowBin --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Fetch source layers and compile .clot (no third-party mod code execution)
         shell: pwsh
@@ -263,6 +316,7 @@ jobs:
 
           rm -rf "$FUZZ_DIR" "$FUZZ_DEPS_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
           mkdir -p "$FUZZ_DIR" "$FUZZ_DEPS_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+          chmod 700 "$FUZZ_HOME" "$FUZZ_TMP"
 
           # Resolve and verify official: true transitive dependency .clot files (trusted URL,
           # exact size, BLAKE3-256, and scanClotBinary) in dependency-first order.
@@ -295,6 +349,8 @@ jobs:
               HOME="$FUZZ_HOME" \
               TMPDIR="$FUZZ_TMP" \
               LANG="C.UTF-8" \
+              NO_COLOR="1" \
+              TERM="dumb" \
               ALSOFT_DRIVERS="null" \
               "$MARROW_BIN" fuzz \
                 "${FUZZ_CLOT_ARGS[@]}" \

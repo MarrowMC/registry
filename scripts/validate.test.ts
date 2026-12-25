@@ -412,15 +412,23 @@ describe("checkPackageBloodPolicy (#40)", () => {
     expect(
       checkPackageBloodPolicy('Package { name: "allow_ffi: true ffi: Ffi {}" caps: [] }')
     ).toBeNull();
+    // Blood 0.0.23 scoped dot-calls allow listing sibling packages in test_deps.
+    expect(
+      checkPackageBloodPolicy(
+        'Package { name: "a" caps: [] test_deps: [Dep { name: "helper", caps: [] }, Dep { name: "util" }] }'
+      )
+    ).toBeNull();
   });
 
   test("rejects allow_ffi: true, ffi:, non-empty caps, dep caps, missing root caps, and malformed files", () => {
     const cases: Array<[string, string]> = [
       ['Package { name: "a" caps: [] deps: [Dep { name: "sys", allow_ffi: true, caps: [] }] }', "allow_ffi"],
       ['Package { name: "a" caps: [] deps: [Dep { name: "sys", allow_ffi: // c\n true, caps: [] }] }', "allow_ffi"],
+      ['Package { name: "a" caps: [] test_deps: [Dep { name: "sys", allow_ffi: true, caps: [] }] }', "allow_ffi"],
       ['Package { name: "a" caps: [] ffi: Ffi { symbols: [] } }', "ffi"],
       ['Package { name: "a" caps: [.Fs] }', "caps: []"],
       ['Package { name: "a" caps: [] deps: [Dep { name: "b", caps: [.Net] }] }', "caps: []"],
+      ['Package { name: "a" caps: [] test_deps: [Dep { name: "b", caps: [.Fs] }] }', "caps: []"],
       ['Package { name: "a" }', "caps: []"],
       ['Package { name: "a" deps: [Dep { name: "b", caps: [] }] }', "caps: []"],
       ['Package { name: "unterminated\n caps: [] }', "unterminated"],

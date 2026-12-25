@@ -3030,12 +3030,18 @@ function validateRuntime(obj: any, errs: string[]): void {
   if (typeof obj.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(obj.sdk_schema_hash)) {
     errs.push(`${ctx}: sdk_schema_hash must match 0x followed by 16 hex digits`);
   }
+  if (obj.blood !== undefined && (typeof obj.blood !== "string" || !SEMVER_RE.test(obj.blood) || obj.blood.includes("+"))) {
+    errs.push(`${ctx}: blood must be a valid semver release tag version without a leading 'v' or build metadata`);
+  }
   validateRuntimeCompat(obj, ctx, errs);
   if (Array.isArray(obj.releases)) {
     for (const r of obj.releases) {
       const label = `${ctx} (${r?.tag ?? "release"})`;
       if (r?.sdk_schema_hash !== undefined && (typeof r.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(r.sdk_schema_hash))) {
         errs.push(`${label}: sdk_schema_hash must match 0x followed by 16 hex digits`);
+      }
+      if (r?.blood !== undefined && (typeof r.blood !== "string" || !SEMVER_RE.test(r.blood) || r.blood.includes("+"))) {
+        errs.push(`${label}: blood must be a valid semver release tag version without a leading 'v' or build metadata`);
       }
       if (r && typeof r === "object") {
         validateRuntimeCompat(r, label, errs);
@@ -3569,6 +3575,9 @@ function runSelfTest(): void {
   if (checkRt({ ...goodRt, compatible_sdk_schema_hashes: [] }).length !== 0) {
     throw new Error("expected empty compatible_sdk_schema_hashes (explicit disable) to pass");
   }
+  if (checkRt({ ...goodRt, blood: "0.0.23", releases: [{ ...goodRt.releases[0], blood: "0.0.22" }] }).length !== 0) {
+    throw new Error("expected valid per-release blood semver (0.0.23 / 0.0.22) to pass");
+  }
   const tooManyCompat = Array.from({ length: MAX_COMPAT_SCHEMA_HASHES + 1 }, (_, i) => "0x" + (i + 1).toString(16).padStart(16, "0"));
   for (const badRt of [
     { ...goodRt, sdk_op_counts: [] },
@@ -3582,6 +3591,10 @@ function runSelfTest(): void {
     { ...goodRt, compatible_sdk_schema_hashes: ["0xADA51886094E9D5D", "0xada51886094e9d5d"] },
     { ...goodRt, compatible_sdk_schema_hashes: tooManyCompat },
     { ...goodRt, releases: [{ tag: "v0.3.4", marrow_abi: 4, bmod_abi: 3 }] },
+    { ...goodRt, blood: "v0.0.23" },
+    { ...goodRt, blood: "0.0.23+meta" },
+    { ...goodRt, blood: "" },
+    { ...goodRt, releases: [{ tag: "v0.3.4", blood: "not-semver" }] },
     { ...goodRt, releases: [{ tag: "v0.3.4", sdk_op_counts: [-1] }] },
     { ...goodRt, releases: [{ tag: "v0.3.4", compatible_sdk_schema_hashes: [123] }] },
   ]) {
