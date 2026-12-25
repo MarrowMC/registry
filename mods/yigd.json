@@ -247,6 +247,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Automatically includes shared common block and item tags while keeping graves marked unbreakable, and updates compatibility for Marrow 0.3.8 and newer.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c86b84a70053c84e226edcf51b341c68e7f355870cc18ee2afea1561375ff2e2",
+          "size": 158190,
+          "urls": [
+            "https://github.com/MarrowMC/yigd/releases/download/v0.0.2/yigd-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "1715d965ae5c473c9e88ccd866ee4205a563425ff7e7d6b7e8475be05b29a5b7",
+          "size": 53971,
+          "urls": [
+            "https://github.com/MarrowMC/yigd/releases/download/v0.0.2/yigd-assets-1715d965.zip"
+          ]
+        }
+      ]
     }
   ]
 }

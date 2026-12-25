@@ -247,6 +247,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Bundles shared conventional tags automatically for better cross-mod compatibility while keeping huge mushroom chopping support intact.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "92aca2eb882abaee1b16b5fb57dade881fb6149db4fbe40741fe9fd72b99dd47",
+          "size": 115783,
+          "urls": [
+            "https://github.com/MarrowMC/treechop/releases/download/v0.0.2/treechop-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "c807f7ddc392997a099cb7feccd1a71034de4289433a09bbd723bb59a5134b00",
+          "size": 227450,
+          "urls": [
+            "https://github.com/MarrowMC/treechop/releases/download/v0.0.2/treechop-assets-c807f7dd.zip"
+          ]
+        }
+      ]
     }
   ]
 }
