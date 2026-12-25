@@ -213,6 +213,41 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu integration with a Configure button, icon, and metadata, plus /appleskin tab-completion.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a480b508a1158c9ddaeb0f5a0b537c93391fd26e0a5eb229d4804db9ea522cc2",
+          "size": 69074,
+          "urls": [
+            "https://github.com/MarrowMC/appleskin/releases/download/v0.0.2/appleskin-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6e1061b2d14d5740c48e81a799388a8619fc976d4587586cbf7561439d2793a0",
+          "size": 20178,
+          "urls": [
+            "https://github.com/MarrowMC/appleskin/releases/download/v0.0.2/appleskin-assets-6e1061b2.zip"
+          ]
+        }
+      ]
     }
   ]
 }
