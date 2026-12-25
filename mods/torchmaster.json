@@ -217,6 +217,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Bundles conventional item tags automatically so all Torchmaster crafting recipes always work in standalone installs.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "45e096177eb104742ca6c873541aa347ff85a2622a287cd4b2b93e9645639b17",
+          "size": 74590,
+          "urls": [
+            "https://github.com/MarrowMC/torchmaster/releases/download/v0.0.2/torchmaster-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "280d4e8dc14c3dab70147f2c652da8e82534e10f02f010ed8633088067fc27eb",
+          "size": 24870,
+          "urls": [
+            "https://github.com/MarrowMC/torchmaster/releases/download/v0.0.2/torchmaster-assets-280d4e8d.zip"
+          ]
+        }
+      ]
     }
   ]
 }
