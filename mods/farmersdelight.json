@@ -69,6 +69,66 @@
           "urls": [
             "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.1/farmersdelight-assets-700469a2.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ef853cdb89c9b44506e9a897ad549d78aac732ea469176588483a4f542909a15",
+          "size": 6393792,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-efd215ae6480/farmersdelight-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "80dc717cde36eb2080d6f5c2d42eb5f9abda907dd1c8f4de01bd7e648fdd5345",
+          "size": 6417024,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-efd215ae6480/farmersdelight-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

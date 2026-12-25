@@ -53,6 +53,66 @@
           "urls": [
             "https://github.com/MarrowMC/logicalzoom/releases/download/v0.0.1/logicalzoom-assets-891c4166.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "50ad9d07c69994be3e6423056b4b0973c36ce443a5d1b093c6863cbf7121909f",
+          "size": 241920,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-efd215ae6480/logicalzoom-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8c181b43b133378cc276c63febdc0583ae6215df260389eb6092a141293a57f6",
+          "size": 224384,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-efd215ae6480/logicalzoom-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

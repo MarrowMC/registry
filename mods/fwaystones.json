@@ -65,6 +65,66 @@
           "urls": [
             "https://github.com/MarrowMC/fwaystones/releases/download/v0.0.1/fwaystones-assets-1a0ed9ec.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a036fd8ce07471019461105d58fe912e802355fec23ba57cb418dab05d21c493",
+          "size": 1523008,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-efd215ae6480/fwaystones-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3b73f7d986bb0026379e788c3596b3220872446bdb157e7ebf8fd312591467e6",
+          "size": 1535744,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-efd215ae6480/fwaystones-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }
