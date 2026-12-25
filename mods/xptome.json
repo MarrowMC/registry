@@ -401,6 +401,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu metadata, icon, links, and a Configure button for the in-game config screen, plus chat autocomplete for /xptome commands.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "4b18a88cdec7d0ec3d84377cbc4064c1aefffe0462d737a0ef6298057db037ff",
+          "size": 56479,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.3/xptome-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "59711d121640f61cecf710eec9c608e80a6da24f1c867466e91f0e530fb2e53b",
+          "size": 9936,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.3/xptome-assets-59711d12.zip"
+          ]
+        }
+      ]
     }
   ]
 }
