@@ -215,6 +215,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Fixes standalone crafting recipes and recipe unlocks for all wands and cores by bundling common item tags automatically.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1a9e797e27de3c071c3d3b0fa3567261837469935ec38114ddfea2cb3b1b6bd3",
+          "size": 85407,
+          "urls": [
+            "https://github.com/MarrowMC/constructionwand/releases/download/v0.0.2/constructionwand-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ff2f65fc460649f56615530688839b7f2c22bd6974a2b3542bd0a2ac03ddc7e8",
+          "size": 34610,
+          "urls": [
+            "https://github.com/MarrowMC/constructionwand/releases/download/v0.0.2/constructionwand-assets-ff2f65fc.zip"
+          ]
+        }
+      ]
     }
   ]
 }
