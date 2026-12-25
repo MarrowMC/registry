@@ -1102,6 +1102,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.5-4300b5e946b6/mekanism-0.0.5-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6eb2eeb2004de575383bead14744ae18628f516cc3c66ca91e9ac4e8fd25f59c",
+          "size": 22724480,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.5-4300b5e946b6/mekanism-0.0.5-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -1378,6 +1408,36 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.6-4300b5e946b6/mekanism-0.0.6-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6b6cfaa84978a9978a8cd574dc1d8b99a8f7309cb6d1838846d3ee9fcc67b14c",
+          "size": 22790656,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.6-4300b5e946b6/mekanism-0.0.6-macos-arm64.clot"
           ]
         }
       ],

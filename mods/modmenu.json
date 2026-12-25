@@ -207,6 +207,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-modmenu-0.0.1-4300b5e946b6/modmenu-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "9f4288a9c45242cb97f2321d240afb0734ad12d322f13e11f35959dee32032c3",
+          "size": 1852224,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modmenu-0.0.1-4300b5e946b6/modmenu-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

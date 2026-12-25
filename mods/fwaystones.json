@@ -215,6 +215,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-4300b5e946b6/fwaystones-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "1240aefa5ef836c08b24d62844416e6df22084edb65f57d24d9a9313c3deeb73",
+          "size": 1521728,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-4300b5e946b6/fwaystones-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },

@@ -287,6 +287,37 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds a custom pixel-art icon and Mod Menu metadata with description, credits, and project links.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c80c31fe5f5939350b4143e35ddbda49942411a1e16da0d33dbb514a30a8b5dd",
+          "size": 60064,
+          "urls": [
+            "https://github.com/MarrowMC/clumps/releases/download/v0.0.2/clumps-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "7b01723c38a326b3aa8e7cffe4eff4b3ab1ddcde1a15babe701f58ecf16de5af",
+          "size": 1641,
+          "urls": [
+            "https://github.com/MarrowMC/clumps/releases/download/v0.0.2/clumps-assets-7b01723c.zip"
+          ]
+        }
+      ]
     }
   ]
 }
