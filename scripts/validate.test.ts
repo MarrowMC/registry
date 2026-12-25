@@ -819,7 +819,7 @@ describe("categories (#41)", () => {
     validateMod(earshot, "earshot", errs);
     validateEntryPermissions(earshot, "mods/earshot.json", errs);
     expect(errs).toEqual([]);
-    expect(earshot.permissions).toEqual(derivePermissions(earshot.versions[0].caps));
+    expect(earshot.permissions).toEqual(derivePermissions(earshot.versions[earshot.versions.length - 1].caps));
   });
 });
 
