@@ -686,12 +686,18 @@ export const FUZZ_LEGACY_ADVISORY_VERSIONS: ReadonlyMap<string, string> = new Ma
   ["enderio@0.0.4", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.5", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.6", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
+  ["farmersdelight@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
+  ["functionalstorage@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
+  ["fwaystones@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
   ["laserio@0.0.3", "immutable release before MarrowMC/laserio#10, #11, and #13 (fixed in 0.0.5)"],
   ["laserio@0.0.4", "immutable release before MarrowMC/laserio#10, #11, and #13 (fixed in 0.0.5)"],
   ["mekanism@0.0.4", "immutable release before MarrowMC/mekanism#12 and #13 (fixed in 0.0.6)"],
   ["mekanism@0.0.5", "immutable release before MarrowMC/mekanism#12 and #13 (fixed in 0.0.6)"],
   ["refinedstorage@0.0.3", "immutable release before MarrowMC/refinedstorage#11 and #12 (fixed in 0.0.5)"],
   ["refinedstorage@0.0.4", "immutable release before MarrowMC/refinedstorage#11 and #12 (fixed in 0.0.5)"],
+  ["storagedrawers@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
+  ["theoneprobe@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
+  ["tomsstorage@0.0.1", "immutable release tracked in MarrowMC/registry#100 (enforced for 0.0.2+)"],
 ]);
 
 const SEMVER_PARTS_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;

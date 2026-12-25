@@ -109,6 +109,12 @@ describe("resolveFuzzPolicy", () => {
       ["enderio", "0.0.5", "advisory"],
       ["enderio", "0.0.6", "advisory"],
       ["enderio", "0.0.7", "enforce"],
+      ["farmersdelight", "0.0.1", "advisory"],
+      ["farmersdelight", "0.0.2", "enforce"],
+      ["functionalstorage", "0.0.1", "advisory"],
+      ["functionalstorage", "0.0.2", "enforce"],
+      ["fwaystones", "0.0.1", "advisory"],
+      ["fwaystones", "0.0.2", "enforce"],
       ["laserio", "0.0.3", "advisory"],
       ["laserio", "0.0.4", "advisory"],
       ["laserio", "0.0.5", "enforce"],
@@ -118,6 +124,12 @@ describe("resolveFuzzPolicy", () => {
       ["refinedstorage", "0.0.3", "advisory"],
       ["refinedstorage", "0.0.4", "advisory"],
       ["refinedstorage", "0.0.5", "enforce"],
+      ["storagedrawers", "0.0.1", "advisory"],
+      ["storagedrawers", "0.0.2", "enforce"],
+      ["theoneprobe", "0.0.1", "advisory"],
+      ["theoneprobe", "0.0.2", "enforce"],
+      ["tomsstorage", "0.0.1", "advisory"],
+      ["tomsstorage", "0.0.2", "enforce"],
     ];
     for (const [id, version, expected] of cases) {
       const mod = makeMod({ id, versions: [{ version, yanked: false }] });
@@ -128,7 +140,7 @@ describe("resolveFuzzPolicy", () => {
   });
 
   test("every FUZZ_LEGACY_ADVISORY_VERSIONS entry matches an existing official mod version", () => {
-    expect(FUZZ_LEGACY_ADVISORY_VERSIONS.size).toBeGreaterThan(0);
+    expect(FUZZ_LEGACY_ADVISORY_VERSIONS.size).toBe(15);
     for (const [key, reason] of FUZZ_LEGACY_ADVISORY_VERSIONS) {
       expect(reason.trim().length).toBeGreaterThan(0);
       const [id, ver] = key.split("@");
@@ -279,6 +291,19 @@ describe("clot-ci fuzz CLI subcommands", () => {
     const enderio = runCli(["fuzz-policy", "enderio", "0.0.6", "linux-x86_64", "0.3.8"]);
     expect(enderio.exitCode).toBe(0);
     expect(JSON.parse(enderio.stdout.toString())).toMatchObject({ run: true, mode: "advisory" });
+
+    for (const id of [
+      "farmersdelight",
+      "functionalstorage",
+      "fwaystones",
+      "storagedrawers",
+      "theoneprobe",
+      "tomsstorage",
+    ]) {
+      const res = runCli(["fuzz-policy", id, "0.0.1", "linux-x86_64", "0.3.8"]);
+      expect(res.exitCode).toBe(0);
+      expect(JSON.parse(res.stdout.toString())).toMatchObject({ run: true, mode: "advisory" });
+    }
 
     const laserio = runCli(["fuzz-policy", "laserio", "0.0.5", "linux-x86_64", "0.3.8"]);
     expect(laserio.exitCode).toBe(0);
