@@ -441,6 +441,165 @@ describe("build-clot-target.yml security invariants", () => {
     expect(planStep.run).toContain('gsub("%"; "%25")');
     expect(planStep.run).toContain('gsub("[[:cntrl:]]"; " ")');
   });
+
+  test("build-clots.yml isolates workflow_dispatch build concurrency from push and keeps publish serialized (#147)", () => {
+    const raw = readFileSync(join(REPO_ROOT, ".github", "workflows", "build-clots.yml"), "utf8");
+    const wf = Bun.YAML.parse(raw) as any;
+    expect(wf.concurrency).toBeUndefined();
+
+    const targets: Array<[string, string, string]> = [
+      ["build-linux", "publish-linux", "linux-x86_64"],
+      ["build-windows", "publish-windows", "windows-x86_64"],
+      ["build-macos", "publish-macos", "macos-arm64"],
+    ];
+
+    const evalGroup = (
+      template: string,
+      ctx: {
+        ref: string;
+        eventName: "push" | "workflow_dispatch";
+        inputs?: { mod_id?: string | null; version?: string | null; marrow_version?: string | null } | null;
+        plannedMarrow?: string;
+      }
+    ): string => {
+      const expectedPrefix = template.slice(0, template.indexOf("${{"));
+      const expected =
+        `${expectedPrefix}\${{ github.ref }}\${{ github.event_name == 'workflow_dispatch' && ` +
+        `format('-manual/{0}/{1}/{2}', github.event.inputs.mod_id || '_all', ` +
+        `github.event.inputs.version || '_all', ` +
+        `needs.plan.outputs.marrow_version || github.event.inputs.marrow_version || '_stable') || '' }}`;
+      expect(template).toBe(expected);
+      if (ctx.eventName !== "workflow_dispatch") {
+        return `${expectedPrefix}${ctx.ref}`;
+      }
+      const modId = ctx.inputs?.mod_id || "_all";
+      const ver = ctx.inputs?.version || "_all";
+      const mver = ctx.plannedMarrow || ctx.inputs?.marrow_version || "_stable";
+      return `${expectedPrefix}${ctx.ref}-manual/${modId}/${ver}/${mver}`;
+    };
+
+    const ref = "refs/heads/main";
+    const pushGroupsAcrossOs = new Set<string>();
+    const manualGroupsAcrossOs = new Set<string>();
+
+    for (const [buildKey, publishKey, target] of targets) {
+      const buildJob = wf.jobs[buildKey];
+      expect(buildJob.permissions).toEqual({});
+      expect(buildJob.needs).toBe("plan");
+      expect(buildJob.concurrency["cancel-in-progress"]).toBe(false);
+      expect(buildJob.concurrency.queue).toBeUndefined();
+
+      const groupTpl = String(buildJob.concurrency.group);
+      expect(groupTpl).not.toMatch(/\b(secrets|env|steps|runner|job)\./);
+
+      const pushA = evalGroup(groupTpl, { ref, eventName: "push", inputs: null });
+      const pushB = evalGroup(groupTpl, { ref, eventName: "push", inputs: null });
+      expect(pushA).toBe(`build-clots-${target}-${ref}`);
+      expect(pushB).toBe(pushA);
+      pushGroupsAcrossOs.add(pushA.toLowerCase());
+
+      const distinct = [
+        pushA,
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "arcana", version: "0.0.2", marrow_version: "0.3.8" },
+          plannedMarrow: "0.3.8",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "earshot", version: "0.0.2", marrow_version: "0.3.8" },
+          plannedMarrow: "0.3.8",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "arcana", version: "0.0.1", marrow_version: "0.3.8" },
+          plannedMarrow: "0.3.8",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "arcana", version: "0.0.2", marrow_version: "0.3.9" },
+          plannedMarrow: "0.3.9",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "arcana", version: "", marrow_version: "0.3.8" },
+          plannedMarrow: "0.3.8",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "", version: "", marrow_version: "0.3.8" },
+          plannedMarrow: "0.3.8",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "", version: "", marrow_version: "" },
+          plannedMarrow: "0.3.9",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "all", version: "", marrow_version: "" },
+          plannedMarrow: "0.3.9",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "foo-bar", version: "0.0.1", marrow_version: "0.3.9" },
+          plannedMarrow: "0.3.9",
+        }),
+        evalGroup(groupTpl, {
+          ref,
+          eventName: "workflow_dispatch",
+          inputs: { mod_id: "foo", version: "bar-0.0.1", marrow_version: "0.3.9" },
+          plannedMarrow: "0.3.9",
+        }),
+      ];
+      // GitHub Actions concurrency group names are case-insensitive.
+      expect(new Set(distinct.map((g) => g.toLowerCase())).size).toBe(distinct.length);
+      manualGroupsAcrossOs.add(distinct[1].toLowerCase());
+
+      // Identical manual dispatches (including omitted marrow_version resolving to stable) share a group.
+      const implicitStable = evalGroup(groupTpl, {
+        ref,
+        eventName: "workflow_dispatch",
+        inputs: { mod_id: "arcana", version: "0.0.2", marrow_version: "" },
+        plannedMarrow: "0.3.9",
+      });
+      const explicitStable = evalGroup(groupTpl, {
+        ref,
+        eventName: "workflow_dispatch",
+        inputs: { mod_id: "arcana", version: "0.0.2", marrow_version: "0.3.9" },
+        plannedMarrow: "0.3.9",
+      });
+      expect(implicitStable).toBe(explicitStable);
+
+      const publishJob = wf.jobs[publishKey];
+      expect(publishJob.concurrency).toEqual({
+        group: "publish-clots-${{ github.ref }}",
+        "cancel-in-progress": false,
+        queue: "max",
+      });
+    }
+
+    expect(pushGroupsAcrossOs.size).toBe(3);
+    expect(manualGroupsAcrossOs.size).toBe(3);
+    expect(wf.jobs["build-macos"].with.max_parallel).toBe(4);
+
+    const recoverRaw = readFileSync(join(REPO_ROOT, ".github", "workflows", "recover-clots.yml"), "utf8");
+    const recoverWf = Bun.YAML.parse(recoverRaw) as any;
+    expect(recoverWf.jobs.publish.concurrency).toEqual({
+      group: "publish-clots-${{ github.ref }}",
+      "cancel-in-progress": false,
+      queue: "max",
+    });
+  });
 });
 
 describe("extractExternalRequiredDeps and buildPlan (#106)", () => {

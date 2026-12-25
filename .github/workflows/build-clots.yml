@@ -29,6 +29,9 @@ permissions: {}
 
 # Concurrency is set per job (not workflow-wide) so a slow or queued OS runner
 # never blocks another OS from building or publishing, or blocks newer pushes.
+# Manual workflow_dispatch builds get a separate per-scope group so pushes and
+# manual runs (including older marrow_version backfills) never cancel each
+# other's waiting slot, while identical manual dispatches still serialize.
 jobs:
   plan:
     name: Plan missing .clot layers
@@ -111,7 +114,7 @@ jobs:
     # Zero permissions and zero secrets while compiling third-party mod source.
     permissions: {}
     concurrency:
-      group: build-clots-linux-x86_64-${{ github.ref }}
+      group: build-clots-linux-x86_64-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-manual/{0}/{1}/{2}', github.event.inputs.mod_id || '_all', github.event.inputs.version || '_all', needs.plan.outputs.marrow_version || github.event.inputs.marrow_version || '_stable') || '' }}
       cancel-in-progress: false
     uses: ./.github/workflows/build-clot-target.yml
     with:
@@ -150,7 +153,7 @@ jobs:
     # Zero permissions and zero secrets while compiling third-party mod source.
     permissions: {}
     concurrency:
-      group: build-clots-windows-x86_64-${{ github.ref }}
+      group: build-clots-windows-x86_64-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-manual/{0}/{1}/{2}', github.event.inputs.mod_id || '_all', github.event.inputs.version || '_all', needs.plan.outputs.marrow_version || github.event.inputs.marrow_version || '_stable') || '' }}
       cancel-in-progress: false
     uses: ./.github/workflows/build-clot-target.yml
     with:
@@ -182,7 +185,7 @@ jobs:
     # Zero permissions and zero secrets while compiling third-party mod source.
     permissions: {}
     concurrency:
-      group: build-clots-macos-arm64-${{ github.ref }}
+      group: build-clots-macos-arm64-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-manual/{0}/{1}/{2}', github.event.inputs.mod_id || '_all', github.event.inputs.version || '_all', needs.plan.outputs.marrow_version || github.event.inputs.marrow_version || '_stable') || '' }}
       cancel-in-progress: false
     uses: ./.github/workflows/build-clot-target.yml
     with:
