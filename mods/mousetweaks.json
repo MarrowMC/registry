@@ -301,6 +301,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu integration with a Configure button on the Title Screen and Pause Menu, a new pixel-art icon and mod metadata, and /mousetweaks command tab-completion.",
+      "yanked": false,
+      "caps": [
+        "Input",
+        "Hud",
+        "MenuWrite",
+        "Save",
+        "Assets"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "694412804fb0ab98316e13d3a61d8f1509e01b8f38d501f9913fabf52fbd2129",
+          "size": 61073,
+          "urls": [
+            "https://github.com/MarrowMC/mousetweaks/releases/download/v0.0.2/mousetweaks-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "0703d0f3ce2d76d84d1d05bca744ab879c359833c945b68aae98a4959cd31dcc",
+          "size": 1536,
+          "urls": [
+            "https://github.com/MarrowMC/mousetweaks/releases/download/v0.0.2/mousetweaks-assets-0703d0f3.zip"
+          ]
+        }
+      ]
     }
   ]
 }

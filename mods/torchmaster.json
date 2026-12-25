@@ -252,6 +252,66 @@
           "urls": [
             "https://github.com/MarrowMC/torchmaster/releases/download/v0.0.2/torchmaster-assets-280d4e8d.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3886dcf92a230b40c1ca3ce8a38077743fdd079b22cf7825be0fa06cdb3c3778",
+          "size": 531584,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-4300b5e946b6/torchmaster-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8cf768a7adcab5d9cfb9e16a20f906bb0884eb5f8d0025d7ab285d40cf73e3e9",
+          "size": 526208,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-4300b5e946b6/torchmaster-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }
