@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "vessel",
   "name": "Vessel",
-  "summary": "Early preview of Marrow's performance suite (26.4.1 Renderpearl wiring in progress; benchmarks pending).",
+  "summary": "Marrow's 11-module performance suite for Minecraft 26.4.1 on Vulkan and Metal 3, keeping vanilla visuals intact.",
   "category": "utility",
   "owners": [
     "Hona"
