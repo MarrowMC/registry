@@ -1709,8 +1709,6 @@ export const MIN_FUZZ_MARROW_VERSION = "0.3.8";
  * closed. Newer versions are always strictly enforced.
  */
 export const FUZZ_LEGACY_ADVISORY_VERSIONS: ReadonlyMap<string, string> = new Map([
-  ["artifacts@0.0.2", "immutable release hitting marrow fuzz accessories quick-equip void false positive (MarrowMC/registry#160; enforced for 0.0.4+)"],
-  ["artifacts@0.0.3", "immutable release hitting marrow fuzz accessories quick-equip void false positive (MarrowMC/registry#160; enforced for 0.0.4+)"],
   ["enderio@0.0.4", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.5", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.6", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
