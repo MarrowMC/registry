@@ -409,6 +409,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.1-efd215ae6480/vessel-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "aba069d6f1a8527652286d2b0dc09bd91fa497573be9e8b68e69aa7fe73b0d50",
+          "size": 538560,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.1-4300b5e946b6/vessel-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4d8aae49c98864799923a7007ce17eecdebf63bab51cec54d472c1c8e8e4a657",
+          "size": 522688,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.1-4300b5e946b6/vessel-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -701,6 +761,66 @@
           "marrow_version": "0.3.8",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.2-efd215ae6480/vessel-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3bb805e1fc596095c49aedd02c9e18db82f003e917812f6c7a2c315f41ba0ce3",
+          "size": 424256,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.2-4300b5e946b6/vessel-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "101423f7f1f9913e41c9d820196d5c878ddffa8efdc33cbac0bb9c4a2e8af73f",
+          "size": 397248,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.2-4300b5e946b6/vessel-0.0.2-windows-x86_64.clot"
           ]
         }
       ],

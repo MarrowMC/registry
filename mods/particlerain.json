@@ -61,6 +61,66 @@
           "urls": [
             "https://github.com/MarrowMC/particlerain/releases/download/v0.0.1/particlerain-assets-3e4bf080.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3d0b98dbb20926a913bd5492f4efdbe6bbb861bdd9d237ef29b9d5c61ad6be14",
+          "size": 1431232,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-4300b5e946b6/particlerain-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bc323a5c860c1647eaf8ca0b10ab3a6cc3bf8606eb84ca9f9bf8d62787804ff3",
+          "size": 1459200,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-4300b5e946b6/particlerain-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }
