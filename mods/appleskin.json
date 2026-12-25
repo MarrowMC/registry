@@ -121,6 +121,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.1-efd215ae6480/appleskin-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "f7acb70161c33de9030ab91cddbc10641d8c46c9ece1ea4bdf2a5133d61d3da6",
+          "size": 463360,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.1-efd215ae6480/appleskin-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

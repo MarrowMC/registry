@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "ironjetpacks",
+  "name": "Iron Jetpacks",
+  "summary": "Customizable FE-powered jetpacks with 14 default tiers, hover and throttle, 3D worn models, HUD, upgrade crafting, and Accessories support.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/ironjetpacks",
+  "upstream": {
+    "name": "Iron Jetpacks",
+    "repo": "BlakeBr0/IronJetpacks",
+    "url": "https://github.com/BlakeBr0/IronJetpacks",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/ironjetpacks/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Control player input",
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of BlakeBr0/IronJetpacks 26.1.2-9.0.4 (9afa24ab) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 4eb2cc77+, #753, SDK_SCHEMA_HASH 0xD3C57E9CAAD9DFEF).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "InputWrite",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xD3C57E9CAAD9DFEF",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d701c522b7c624d451cfd543078b647bb1927d3c08da3969803eba3e30c8e667",
+          "size": 81698,
+          "urls": [
+            "https://github.com/MarrowMC/ironjetpacks/releases/download/v0.0.1/ironjetpacks-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3d1f4d817bf72f5dcc2fee00fbfc1d33e5f5013d8f15cf0dc967f1ef85c0f44e",
+          "size": 88166,
+          "urls": [
+            "https://github.com/MarrowMC/ironjetpacks/releases/download/v0.0.1/ironjetpacks-assets-3d1f4d81.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

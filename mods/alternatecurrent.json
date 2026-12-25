@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "alternatecurrent",
+  "name": "Alternate Current",
+  "summary": "Efficient, non-locational redstone dust implementation (fixes MC-11193) with 4 configurable update orders and live /alternatecurrent toggle.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "server",
+  "repo": "https://github.com/MarrowMC/alternatecurrent",
+  "upstream": {
+    "name": "Alternate Current",
+    "repo": "SpaceWalkerRS/alternate-current",
+    "url": "https://github.com/SpaceWalkerRS/alternate-current",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/alternatecurrent/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Save mod data"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of SpaceWalkerRS/alternate-current 1.9.0 for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main a9c13590+, #695 RWE1, SDK_SCHEMA_HASH 0x32DE21984CBE9946).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x32DE21984CBE9946",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f0dd097bf674a5e0261235b8bab1fc0af402414f9495f8f7d87e40343977ed2d",
+          "size": 84779,
+          "urls": [
+            "https://github.com/MarrowMC/alternatecurrent/releases/download/v0.0.1/alternatecurrent-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "d40c42fc9549c4227e11176dea4c6402aadf6f52696e872216f0a89812f016a2",
+          "size": 809,
+          "urls": [
+            "https://github.com/MarrowMC/alternatecurrent/releases/download/v0.0.1/alternatecurrent-assets-d40c42fc.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

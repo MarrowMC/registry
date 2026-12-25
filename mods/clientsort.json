@@ -33,6 +33,44 @@
   "needs_pc_access": false,
   "versions": [
     {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds optional built-in ClientSort: Dark Mode resource pack (live enable/disable reload) and real per-voice stop/replace for allowSoundOverlap = false via Ui.play_client_sound_voice. Requires Marrow v0.3.9+ (post-v0.3.8 main 8fa168a6+, SDK_SCHEMA_HASH 0x945960E9E3034B77).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "InputWrite",
+        "Hud",
+        "MenuWrite",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x945960E9E3034B77",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1cbedbc60f29db7d91e6de00053b16daf64f4fe38b3edf63c4929bca053beee2",
+          "size": 164640,
+          "urls": [
+            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "0dacc36c3cf3d49523f704817ff3586e64eaf663063946f39c8d9db404c613c1",
+          "size": 61672,
+          "urls": [
+            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-assets-0dacc36c.zip"
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",

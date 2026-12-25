@@ -213,6 +213,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-efd215ae6480/shulkerboxtooltip-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e58263f94a47862a07dc64f4cc328e009bd2563f44c0e4fea2abba819e8c633a",
+          "size": 904704,
+          "sdk_schema_hash": "0xEFD215AE648041DD",
+          "sdk_op_counts": [
+            40,
+            25,
+            4,
+            18,
+            4,
+            118,
+            62,
+            128,
+            106,
+            5,
+            14,
+            13,
+            9,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.8",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-efd215ae6480/shulkerboxtooltip-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

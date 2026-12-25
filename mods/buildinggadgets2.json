@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "buildinggadgets2",
+  "name": "Building Gadgets 2",
+  "summary": "Build, exchange, copy, cut, paste, and clear structures with five powered gadgets, templates, redprints, and the Template Manager.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/buildinggadgets2",
+  "upstream": {
+    "name": "Building Gadgets 2",
+    "repo": "Direwolf20-MC/BuildingGadgets2",
+    "url": "https://github.com/Direwolf20-MC/BuildingGadgets2",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/buildinggadgets2/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Machines & automation",
+    "Graphics & effects",
+    "Read nearby world",
+    "Change blocks & world",
+    "Keyboard & mouse input",
+    "On-screen UI",
+    "Read mod assets",
+    "Multiplayer sync",
+    "Save mod data"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Initial unofficial clean-room Marrow port of Direwolf20-MC/BuildingGadgets2 v26.1.2.4 (31f3a1bd) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 0784086b+, #724 and #769, SDK_SCHEMA_HASH 0x1979CAB093B1DAB5).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x1979CAB093B1DAB5",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "947ebabdd200ff97af08ffc7cc31b4ffdd78257c25bcdcc699b231aaed88b588",
+          "size": 145761,
+          "urls": [
+            "https://github.com/MarrowMC/buildinggadgets2/releases/download/v0.0.1/buildinggadgets2-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5f9e6ca7a533d402c59b5cadf2a0e8f5fc836cce8e1a0653b774b30a1119e299",
+          "size": 117615,
+          "urls": [
+            "https://github.com/MarrowMC/buildinggadgets2/releases/download/v0.0.1/buildinggadgets2-assets-5f9e6ca7.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "pingwheel",
+  "name": "Ping Wheel",
+  "summary": "Mark locations, entities, and dropped items with 3D-projected pings, off-screen arrows, team colors, player heads, channels, and directional sound.",
+  "category": "social",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/pingwheel",
+  "upstream": {
+    "name": "Ping Wheel",
+    "repo": "LukenSkyne/Minecraft-Ping-Wheel",
+    "url": "https://github.com/LukenSkyne/Minecraft-Ping-Wheel",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/pingwheel/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of LukenSkyne/Minecraft-Ping-Wheel v1.13.1 for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 0a721568+, #672, SDK_SCHEMA_HASH 0x1AECB5AA9DDB141E).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Render",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x1AECB5AA9DDB141E",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "65ae596f0328cd17ba0cd5fac4300b6b9d5e15cae52698b59a7469e1386aae2f",
+          "size": 76679,
+          "urls": [
+            "https://github.com/MarrowMC/pingwheel/releases/download/v0.0.1/pingwheel-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3672c29d66474cf9b92cc9582d1d5d11b6980dd50e67af0800e3f8744d7925b9",
+          "size": 41346,
+          "urls": [
+            "https://github.com/MarrowMC/pingwheel/releases/download/v0.0.1/pingwheel-assets-3672c29d.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
