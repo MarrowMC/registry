@@ -142,6 +142,7 @@ Mod {
     repo: "https://github.com/G9Pedro/earshot"
     keeps_state: false
     has_jobs: true
+    terrain_preview: false
 }
 `;
 

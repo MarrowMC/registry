@@ -1064,7 +1064,8 @@ export function parseMarrowManifest(
           readString();
           break;
         case "keeps_state":
-        case "has_jobs": {
+        case "has_jobs":
+        case "terrain_preview": {
           const w = readIdent();
           if (w !== "true" && w !== "false") {
             throw new Error(`invalid ${key} value at line ${fieldLine} (expected true or false)`);
