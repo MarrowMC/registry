@@ -227,6 +227,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Fixes iron-tier XNet blocks showing both Stone and Iron harvest levels in The One Probe (now Iron only), aligns stone-tier block harvest levels, and makes Controllers, Routers, and Wireless Routers face you when placed while looking down on the same floor.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "b7723910ba152a229da09ea59a4a8826c5b4bbf4747756784e3d7ce30be392d1",
+          "size": 173089,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.3/xnet-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "851a3bd9e20aff95b8e63ff2d016b3b61a13df946e64ab93d23c2931b617523f",
+          "size": 210710,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.3/xnet-assets-851a3bd9.zip"
+          ]
+        }
+      ]
     }
   ]
 }
