@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "shulkerboxtooltip",
+  "name": "Shulker Box Tooltip",
+  "summary": "Compact, full, and locked tooltip previews for shulker boxes, Ender Chests, bundles, and containers.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/shulkerboxtooltip",
+  "upstream": {
+    "name": "Shulker Box Tooltip",
+    "repo": "MisterPeModder/ShulkerBoxTooltip",
+    "url": "https://github.com/MisterPeModder/ShulkerBoxTooltip",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/shulkerboxtooltip/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Interact with open menus",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Shulker Box Tooltip v5.4.4+26.4 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main 0bf3194f+, HOOK_ITEM_TOOLTIP, HOOK_SCREEN_MOUSE, SDK_SCHEMA_HASH 0x0FDF12AB58B9DC26).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save",
+        "MenuWrite"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8bc53ce3accdc533fb8cf334ab602b6bad23de3bae05156a399321c770d44d3d",
+          "size": 102535,
+          "urls": [
+            "https://github.com/MarrowMC/shulkerboxtooltip/releases/download/v0.0.1/shulkerboxtooltip-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "830dd0bfc3bf5575553306214142b6f75d39d00530835fd4809f813935b10c93",
+          "size": 47565,
+          "urls": [
+            "https://github.com/MarrowMC/shulkerboxtooltip/releases/download/v0.0.1/shulkerboxtooltip-assets-830dd0bf.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
