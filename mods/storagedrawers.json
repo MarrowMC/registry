@@ -32,43 +32,6 @@
   "needs_pc_access": false,
   "versions": [
     {
-      "version": "0.0.2",
-      "mc": "26.4.1",
-      "released": "2026-12-26",
-      "notes": "Packs MeshInstance.light_mat with marrow.pack_mesh_light (0..240) for full daylight brightness on trim status icons, fill-level bars, and overlays with accurate dark-room Illumination Upgrade contrast; adds include_c_tags: true (320 c:* tags); includes PR #3 item-conservation and disconnect-refund fixes. Requires Marrow v0.3.9+ (40b25370, SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
-      "yanked": false,
-      "caps": [
-        "Machine",
-        "Render",
-        "WorldRead",
-        "WorldWrite",
-        "Hud",
-        "Input",
-        "Assets",
-        "Net"
-      ],
-      "needs_pc_access": false,
-      "sdk_schema_hash": "0x4300B5E946B6B30F",
-      "layers": [
-        {
-          "kind": "code",
-          "blake3": "222454b4025c7f831c4816e709c99964d1a88d02d0a2ac04eb82f732e530f722",
-          "size": 150843,
-          "urls": [
-            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.2/storagedrawers-0.0.2.marrow"
-          ]
-        },
-        {
-          "kind": "assets",
-          "blake3": "2ac7560e853d4a538e97f09a1f172ccd6409f6b4a4c23663f27316233b4dff2c",
-          "size": 502646,
-          "urls": [
-            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.2/storagedrawers-assets-2ac7560e.zip"
-          ]
-        }
-      ]
-    },
-    {
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
@@ -251,6 +214,103 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-4300b5e946b6/storagedrawers-0.0.1-windows-x86_64.clot"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Packs MeshInstance.light_mat with marrow.pack_mesh_light (0..240) for full daylight brightness on trim status icons, fill-level bars, and overlays with accurate dark-room Illumination Upgrade contrast; adds include_c_tags: true (320 c:* tags); includes PR #3 item-conservation and disconnect-refund fixes. Requires Marrow v0.3.9+ (40b25370, SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "222454b4025c7f831c4816e709c99964d1a88d02d0a2ac04eb82f732e530f722",
+          "size": 150843,
+          "urls": [
+            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.2/storagedrawers-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "2ac7560e853d4a538e97f09a1f172ccd6409f6b4a4c23663f27316233b4dff2c",
+          "size": 502646,
+          "urls": [
+            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.2/storagedrawers-assets-2ac7560e.zip"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "88c7b1fcb2a1e33b7e15cec04540ba182fe46696289c12b887715c0d3def572a",
+          "size": 2671296,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-4300b5e946b6/storagedrawers-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1c9ac49f18bee860b0584d52e104456807ca12d92e22bac19d48f66021a36488",
+          "size": 2620032,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-4300b5e946b6/storagedrawers-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

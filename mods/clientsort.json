@@ -33,104 +33,6 @@
   "needs_pc_access": false,
   "versions": [
     {
-      "version": "0.0.2",
-      "mc": "26.4.1",
-      "released": "2026-12-26",
-      "notes": "Adds optional built-in ClientSort: Dark Mode resource pack (live enable/disable reload) and real per-voice stop/replace for allowSoundOverlap = false via Ui.play_client_sound_voice. Requires Marrow v0.3.9+ (post-v0.3.8 main 8fa168a6+, SDK_SCHEMA_HASH 0x945960E9E3034B77).",
-      "yanked": false,
-      "caps": [
-        "WorldRead",
-        "WorldWrite",
-        "Input",
-        "InputWrite",
-        "Hud",
-        "MenuWrite",
-        "Assets",
-        "Net",
-        "Save"
-      ],
-      "needs_pc_access": false,
-      "sdk_schema_hash": "0x945960E9E3034B77",
-      "layers": [
-        {
-          "kind": "code",
-          "blake3": "1cbedbc60f29db7d91e6de00053b16daf64f4fe38b3edf63c4929bca053beee2",
-          "size": 164640,
-          "urls": [
-            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-0.0.2.marrow"
-          ]
-        },
-        {
-          "kind": "assets",
-          "blake3": "0dacc36c3cf3d49523f704817ff3586e64eaf663063946f39c8d9db404c613c1",
-          "size": 61672,
-          "urls": [
-            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-assets-0dacc36c.zip"
-          ]
-        },
-        {
-          "kind": "clot-linux-x86_64",
-          "blake3": "a8cb5bef7b13e0926c0d9d1d2b32557b02ddf1cfe3239fcd1771ff4094c958c1",
-          "size": 868224,
-          "sdk_schema_hash": "0x4300B5E946B6B30F",
-          "sdk_op_counts": [
-            41,
-            26,
-            4,
-            22,
-            4,
-            129,
-            83,
-            146,
-            139,
-            5,
-            15,
-            15,
-            9,
-            7,
-            5,
-            3,
-            8
-          ],
-          "bmod_abi": 4,
-          "marrow_version": "0.3.9",
-          "urls": [
-            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-4300b5e946b6/clientsort-0.0.2-linux-x86_64.clot"
-          ]
-        },
-        {
-          "kind": "clot-windows-x86_64",
-          "blake3": "93735ca960b30b5e6b2f57df69bfa77d36163165161f09adc94c64af79b37f3b",
-          "size": 860800,
-          "sdk_schema_hash": "0x4300B5E946B6B30F",
-          "sdk_op_counts": [
-            41,
-            26,
-            4,
-            22,
-            4,
-            129,
-            83,
-            146,
-            139,
-            5,
-            15,
-            15,
-            9,
-            7,
-            5,
-            3,
-            8
-          ],
-          "bmod_abi": 4,
-          "marrow_version": "0.3.9",
-          "urls": [
-            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-4300b5e946b6/clientsort-0.0.2-windows-x86_64.clot"
-          ]
-        }
-      ]
-    },
-    {
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
@@ -314,6 +216,104 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.1-4300b5e946b6/clientsort-0.0.1-windows-x86_64.clot"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds optional built-in ClientSort: Dark Mode resource pack (live enable/disable reload) and real per-voice stop/replace for allowSoundOverlap = false via Ui.play_client_sound_voice. Requires Marrow v0.3.9+ (post-v0.3.8 main 8fa168a6+, SDK_SCHEMA_HASH 0x945960E9E3034B77).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "InputWrite",
+        "Hud",
+        "MenuWrite",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x945960E9E3034B77",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1cbedbc60f29db7d91e6de00053b16daf64f4fe38b3edf63c4929bca053beee2",
+          "size": 164640,
+          "urls": [
+            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "0dacc36c3cf3d49523f704817ff3586e64eaf663063946f39c8d9db404c613c1",
+          "size": 61672,
+          "urls": [
+            "https://github.com/MarrowMC/clientsort/releases/download/v0.0.2/clientsort-assets-0dacc36c.zip"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a8cb5bef7b13e0926c0d9d1d2b32557b02ddf1cfe3239fcd1771ff4094c958c1",
+          "size": 868224,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-4300b5e946b6/clientsort-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "93735ca960b30b5e6b2f57df69bfa77d36163165161f09adc94c64af79b37f3b",
+          "size": 860800,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-4300b5e946b6/clientsort-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
