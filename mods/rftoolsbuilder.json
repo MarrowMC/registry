@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "rftoolsbuilder",
+  "name": "RFTools Builder",
+  "summary": "Build, quarry, pump, and move structures with the Builder, Shape Cards, Space Chambers, Shield Projectors, Scanner, Composer, Projector, and Mover vehicles.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/rftoolsbuilder",
+  "upstream": {
+    "name": "RFTools Builder",
+    "repo": "McJtyMods/RFToolsBuilder",
+    "url": "https://github.com/McJtyMods/RFToolsBuilder",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/rftoolsbuilder/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Machines & automation",
+    "Graphics & effects",
+    "Read nearby world",
+    "Change blocks & world",
+    "Keyboard & mouse input",
+    "On-screen UI",
+    "Read mod assets",
+    "Multiplayer sync",
+    "Save mod data"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Initial unofficial clean-room Marrow port of McJtyMods/RFToolsBuilder 26.3-10.0.4 (82f1eea3) with 5 standalone MIT RFToolsBase companion items (575ae938) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "6e5e25c6cb5bec444432d2ff3eb0e91638ca8be7d6609c7ed25f68d18fc1ab2f",
+          "size": 175607,
+          "urls": [
+            "https://github.com/MarrowMC/rftoolsbuilder/releases/download/v0.0.1/rftoolsbuilder-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "efe7d57e268580512d8e4b90280e017b261b63c1525ecb87b94f2b6ec1acdc67",
+          "size": 405711,
+          "urls": [
+            "https://github.com/MarrowMC/rftoolsbuilder/releases/download/v0.0.1/rftoolsbuilder-assets-efe7d57e.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
