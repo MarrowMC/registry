@@ -186,10 +186,17 @@ jobs:
               $hasAssets = $true
             }
           }
-          # Versions with required external deps are skipped in scripts/clot-ci.ts plan rather than
-          # bundling dependencies into a multi-mod .clot or stripping deps from marrow.blood; if this
-          # workflow is invoked directly for one, marrow fuse intentionally fails closed.
+          # Pass --allow-external-deps only on Marrow >= v0.3.10 and only when this version declares
+          # non-empty external required deps (computed from mods/<id>.json, never bundling deps or
+          # stripping them from marrow.blood). Normal mods stay strictly fail-closed, and older
+          # Marrow versions fail closed here if invoked directly.
+          $fusePolicyJson = & bun scripts/clot-ci.ts fuse-policy $env:MOD_ID $env:MOD_VERSION $env:MARROW_VERSION
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $fusePolicy = $fusePolicyJson | ConvertFrom-Json
           $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
+          if ($fusePolicy.allow_external_deps -eq $true) {
+            $fuseArgs += '--allow-external-deps'
+          }
           if ($hasAssets) {
             $fuseArgs += @('--assets-dir', $assetsDir)
           }
@@ -216,6 +223,7 @@ jobs:
           MOD_VERSION: ${{ matrix.version }}
           TARGET: ${{ matrix.target }}
           MARROW_VERSION: ${{ matrix.marrow_version }}
+          SDK_SCHEMA_HASH: ${{ matrix.sdk_schema_hash }}
         run: |
           set -euo pipefail
           POLICY_JSON="$(bun scripts/clot-ci.ts fuzz-policy "$MOD_ID" "$MOD_VERSION" "$TARGET" "$MARROW_VERSION")"
@@ -236,6 +244,8 @@ jobs:
           CLOT_PATH="${RUNNER_TEMP}/clot-out/${STEM}.clot"
           MARROW_LIB="${RUNNER_TEMP}/marrow-bin/lib/libmarrow.so"
           FUZZ_DIR="${RUNNER_TEMP}/fuzz-out"
+          # Keep fetched dependency .clot files outside clot-out/ and fuzz-out/ so they are never uploaded.
+          FUZZ_DEPS_DIR="${RUNNER_TEMP}/fuzz-deps"
           FUZZ_HOME="${RUNNER_TEMP}/fuzz-home"
           FUZZ_TMP="${RUNNER_TEMP}/fuzz-tmp"
           FUZZ_WORK="${RUNNER_TEMP}/fuzz-work"
@@ -251,8 +261,30 @@ jobs:
             exit 1
           fi
 
-          rm -rf "$FUZZ_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
-          mkdir -p "$FUZZ_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+          rm -rf "$FUZZ_DIR" "$FUZZ_DEPS_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+          mkdir -p "$FUZZ_DIR" "$FUZZ_DEPS_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+
+          # Resolve and verify official: true transitive dependency .clot files (trusted URL,
+          # exact size, BLAKE3-256, and scanClotBinary) in dependency-first order.
+          DEP_CLOTS_JSON="$(bun scripts/clot-ci.ts fetch-fuzz-deps "$MOD_ID" "$MOD_VERSION" "$TARGET" "$MARROW_VERSION" "$SDK_SCHEMA_HASH" "$FUZZ_DEPS_DIR")"
+          DEP_COUNT="$(printf '%s' "$DEP_CLOTS_JSON" | jq '.clots | length')"
+          FUZZ_CLOT_ARGS=()
+          while IFS= read -r -d '' dep_path; do
+            if [ ! -f "$dep_path" ]; then
+              echo "::error::Missing fetched dependency .clot for marrow fuzz: ${dep_path}"
+              exit 1
+            fi
+            FUZZ_CLOT_ARGS+=(--clot "$dep_path")
+          done < <(printf '%s' "$DEP_CLOTS_JSON" | jq -j '.clots[] | .path + "\u0000"')
+          if [ "$(( ${#FUZZ_CLOT_ARGS[@]} / 2 ))" -ne "$DEP_COUNT" ]; then
+            echo "::error::Parsed dependency .clot count did not match expected ${DEP_COUNT}"
+            exit 1
+          fi
+          FUZZ_CLOT_ARGS+=(--clot "$CLOT_PATH")
+          if [ "$DEP_COUNT" -gt 0 ]; then
+            DEP_LIST="$(printf '%s' "$DEP_CLOTS_JSON" | jq -r '[.clots[] | "\(.mod_id)@\(.version)"] | join(", ")')"
+            echo "Mounting ${DEP_COUNT} verified official dependency .clot(s) for marrow fuzz: ${DEP_LIST}"
+          fi
 
           echo "Running marrow fuzz on ${MOD_ID}@${MOD_VERSION} (mode=${FUZZ_MODE}, marrow=v${MARROW_VERSION}): ${FUZZ_REASON}"
           set +e
@@ -265,7 +297,7 @@ jobs:
               LANG="C.UTF-8" \
               ALSOFT_DRIVERS="null" \
               "$MARROW_BIN" fuzz \
-                --clot "$CLOT_PATH" \
+                "${FUZZ_CLOT_ARGS[@]}" \
                 --dll "$MARROW_LIB" \
                 --seed 0x6D6172726F77 \
                 --runs 200 \

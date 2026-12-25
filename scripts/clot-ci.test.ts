@@ -4,17 +4,34 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   buildPlan,
+  compareSemver,
   evaluateFuzzReport,
   extractExternalRequiredDeps,
   extractZipSafe,
+  fetchFuzzDeps,
+  fetchTrustedClotBytes,
   FUZZ_LEGACY_ADVISORY_VERSIONS,
+  matchesSemverReq,
+  MAX_FUZZ_DEP_COUNT,
+  MAX_FUZZ_DEP_DEPTH,
+  MAX_FUZZ_DEPS_TOTAL_BYTES,
+  MIN_EXTERNAL_DEPS_MARROW_VERSION,
   MIN_FUZZ_MARROW_VERSION,
+  type ResolvedFuzzDep,
+  resolveFusePolicy,
+  resolveFuzzDeps,
   resolveFuzzPolicy,
+  resolveRuntimeTarget,
   runSelfTest,
+  type RuntimeTarget,
+  selectCompatibleClotLayer,
+  supportsExternalDeps,
   supportsMarrowFuzz,
 } from "./clot-ci.ts";
 import {
+  blake3Hex,
   MAX_ASSETS_ZIP_ENTRIES,
+  MAX_CLOT_BYTES,
   MAX_CODE_ZIP_ENTRIES,
   MAX_MOD_DEPS,
   MAX_ZIP_ENTRIES,
@@ -421,6 +438,15 @@ describe("build-clot-target.yml security invariants", () => {
     expect(steps[fuzzIdx].if).toBe("runner.os == 'Linux' && matrix.target == 'linux-x86_64'");
     expect(steps[fuzzUploadIdx].with.name).not.toMatch(/^clot-/);
     expect(steps[clotUploadIdx].if).toBeUndefined();
+    // External-deps flag is gated through fuse-policy, and fuzz dep .clots stay outside uploaded paths.
+    const compileStep = steps.find((s) => typeof s.run === "string" && s.run.includes("fetch-extract"));
+    expect(compileStep.run).toContain("scripts/clot-ci.ts fuse-policy");
+    expect(compileStep.run).toContain("--allow-external-deps");
+    expect(steps[fuzzIdx].run).toContain("scripts/clot-ci.ts fetch-fuzz-deps");
+    expect(steps[fuzzIdx].run).toContain('FUZZ_DEPS_DIR="${RUNNER_TEMP}/fuzz-deps"');
+    expect(steps[fuzzIdx].run).toContain('"${FUZZ_CLOT_ARGS[@]}"');
+    expect(String(steps[fuzzUploadIdx].with.path)).not.toContain("fuzz-deps");
+    expect(String(steps[clotUploadIdx].with.path)).not.toContain("fuzz-deps");
   });
 
   test("build-clots.yml parses cleanly, avoids raw expressions in run blocks, and logs skipped_deps", () => {
@@ -778,21 +804,662 @@ describe("extractExternalRequiredDeps and buildPlan (#106)", () => {
     expect(() => buildPlan([badDep], rt, "", "")).toThrow(/invalid dependency id/);
   });
 
-  test("plan CLI skips real artifacts@0.0.2 on current registry entries", () => {
-    const res = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan"], {
+  test("plan CLI skips real artifacts@0.0.2 on Marrow 0.3.7/0.3.8/0.3.9 backfills and enables it on 0.3.10", () => {
+    for (const oldVer of ["0.3.7", "0.3.8", "0.3.9"]) {
+      const res = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan"], {
+        cwd: REPO_ROOT,
+        env: { ...process.env, MOD_ID: "artifacts", MOD_VERSION: "0.0.2", MARROW_VERSION: oldVer, TARGET: "" },
+      });
+      expect(res.exitCode).toBe(0);
+      const parsed = JSON.parse(res.stdout.toString());
+      expect(parsed.has_work).toBe(false);
+      expect(parsed.matrix.include).toEqual([]);
+      expect(parsed.skipped_deps).toHaveLength(1);
+      expect(parsed.skipped_deps[0]).toMatchObject({
+        mod_id: "artifacts",
+        version: "0.0.2",
+        deps: [{ id: "accessories", req: "^0.0.1" }],
+      });
+      expect(parsed.skipped_deps[0].reason).toContain(`v${oldVer}`);
+    }
+
+    const runtime = JSON.parse(readFileSync(join(REPO_ROOT, "runtime.json"), "utf8"));
+    const rt0310 = resolveRuntimeTarget(runtime, "0.3.10");
+    const artMod = JSON.parse(readFileSync(join(REPO_ROOT, "mods", "artifacts.json"), "utf8"));
+    const art002 = artMod.versions.find((v: any) => v.version === "0.0.2");
+    const present0310 = new Set(
+      (art002.layers ?? [])
+        .filter(
+          (l: any) =>
+            String(l.kind).startsWith("clot-") &&
+            String(l.sdk_schema_hash ?? art002.sdk_schema_hash ?? "").toLowerCase() ===
+              rt0310.sdk_schema_hash.toLowerCase()
+        )
+        .map((l: any) => l.kind)
+    );
+    const expectedMissing = 3 - present0310.size;
+
+    const res0310 = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan"], {
       cwd: REPO_ROOT,
-      env: { ...process.env, MOD_ID: "artifacts", MOD_VERSION: "0.0.2", MARROW_VERSION: "", TARGET: "" },
+      env: { ...process.env, MOD_ID: "artifacts", MOD_VERSION: "0.0.2", MARROW_VERSION: "0.3.10", TARGET: "" },
     });
-    expect(res.exitCode).toBe(0);
-    const parsed = JSON.parse(res.stdout.toString());
-    expect(parsed.has_work).toBe(false);
-    expect(parsed.matrix.include).toEqual([]);
-    expect(parsed.skipped_deps).toHaveLength(1);
-    expect(parsed.skipped_deps[0]).toMatchObject({
-      mod_id: "artifacts",
-      version: "0.0.2",
-      deps: [{ id: "accessories", req: "^0.0.1" }],
+    expect(res0310.exitCode).toBe(0);
+    const parsed0310 = JSON.parse(res0310.stdout.toString());
+    expect(parsed0310.skipped_deps).toEqual([]);
+    expect(parsed0310.matrix.include).toHaveLength(expectedMissing);
+    expect(parsed0310.has_work).toBe(expectedMissing > 0);
+    for (const item of parsed0310.matrix.include) {
+      expect(item.allow_external_deps).toBe(true);
+      expect(item.marrow_version).toBe("0.3.10");
+    }
+  });
+});
+
+describe("external deps support on Marrow >= 0.3.10 (#106)", () => {
+  const HASH_0310 = "0xAB1CF759741AB108";
+  const HASH_039 = "0x4300B5E946B6B30F";
+  const HASH_038 = "0xEFD215AE648041DD";
+  const HASH_UNKNOWN = "0x1111222233334444";
+  const rt0310: RuntimeTarget = {
+    marrow_version: "0.3.10",
+    sdk_schema_hash: HASH_0310,
+    blood_version: "0.0.22",
+    mc: "26.4.1",
+    bmod_abi: 4,
+    sdk_op_counts: [41, 26, 4],
+    compatible_sdk_schema_hashes: [HASH_039, HASH_038],
+  };
+  const codeLayer = {
+    kind: "code",
+    blake3: "a".repeat(64),
+    size: 100,
+    urls: ["https://github.com/MarrowMC/demo/releases/download/v0.0.1/demo-0.0.1.marrow"],
+  };
+  const mkClotLayer = (
+    id: string,
+    ver: string,
+    overrides: Record<string, unknown> = {}
+  ) => ({
+    kind: "clot-linux-x86_64",
+    blake3: "b".repeat(64),
+    size: 640,
+    sdk_schema_hash: HASH_0310,
+    bmod_abi: 4,
+    marrow_version: "0.3.10",
+    urls: [
+      `https://github.com/MarrowMC/registry/releases/download/clots-${id}-${ver}-ab1cf759741a/${id}-${ver}-linux-x86_64.clot`,
+    ],
+    ...overrides,
+  });
+
+  function makeValidClotBytes(id: string, ver: string, bmodAbi: number, sdkHash: bigint): Uint8Array {
+    const enc = new TextEncoder();
+    const idB = enc.encode(id);
+    const verB = enc.encode(ver);
+    const total = 640;
+    const buf = new Uint8Array(total);
+    const dv = new DataView(buf.buffer);
+    buf.set(enc.encode("CLOTIMG1"), 0);
+    dv.setUint32(8, 1, true);
+    dv.setUint32(12, 1, true);
+    dv.setBigUint64(16, BigInt(total), true);
+    dv.setUint32(24, 1, true);
+    dv.setUint32(28, 10, true);
+    const putDir = (idx: number, off: number, elems: number, len: number) => {
+      const b = 64 + idx * 16;
+      dv.setUint32(b, off / 64, true);
+      dv.setUint32(b + 4, elems, true);
+      dv.setBigUint64(b + 8, BigInt(len), true);
+    };
+    putDir(0, 320, 1, 32);
+    putDir(3, 384, 1, 8);
+    putDir(5, 448, 1, 80);
+    putDir(9, 576, idB.length + verB.length, 64);
+    dv.setUint32(320, 0, true);
+    dv.setUint16(324, idB.length, true);
+    buf[326] = 2;
+    dv.setUint32(328, idB.length, true);
+    dv.setUint32(332, verB.length, true);
+    dv.setUint32(448, 1, true);
+    dv.setUint32(464, 0x54454d4d, true);
+    dv.setUint32(468, 32, true);
+    dv.setUint32(472, 48, true);
+    dv.setUint32(480, 0x54454d4d, true);
+    dv.setUint32(484, 1, true);
+    dv.setUint32(488, 260401, true);
+    dv.setUint32(492, bmodAbi, true);
+    dv.setUint32(496, 3, true);
+    dv.setUint32(500, 1, true);
+    dv.setBigUint64(504, sdkHash, true);
+    buf.set(idB, 576);
+    buf.set(verB, 576 + idB.length);
+    const di = new Uint8Array(total - 32);
+    di.set(buf.subarray(0, 32), 0);
+    di.set(buf.subarray(64, total), 32);
+    const hex = blake3Hex(di);
+    for (let i = 0; i < 32; i++) buf[32 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    return buf;
+  }
+
+  test("supportsExternalDeps gates strictly on MIN_EXTERNAL_DEPS_MARROW_VERSION (0.3.10)", () => {
+    expect(MIN_EXTERNAL_DEPS_MARROW_VERSION).toBe("0.3.10");
+    for (const bad of ["", "0.2.99", "0.3.7", "0.3.8", "0.3.9", "0.3.9+build.1", "0.3.10-rc.1", "v0.3.10", "0.3", "bad"]) {
+      expect(supportsExternalDeps(bad), `expected false for ${bad}`).toBe(false);
+    }
+    for (const ok of ["0.3.10", "0.3.10+build.1", "0.3.11-rc.1", "0.3.11", "0.4.0", "1.0.0"]) {
+      expect(supportsExternalDeps(ok), `expected true for ${ok}`).toBe(true);
+    }
+  });
+
+  test("compareSemver and matchesSemverReq match Marrow/Cargo semantics", () => {
+    expect(compareSemver("0.3.9", "0.3.10")).toBe(-1);
+    expect(compareSemver("0.3.10", "0.3.10+meta")).toBe(0);
+    expect(compareSemver("1.0.0-alpha.1", "1.0.0-alpha.beta")).toBe(-1);
+    expect(compareSemver("1.0.0-alpha.2", "1.0.0-alpha.10")).toBe(-1);
+    expect(compareSemver("1.0.0-rc.1", "1.0.0")).toBe(-1);
+    expect(compareSemver("1.0.0-01", "1.0.0")).toBeNull();
+
+    // Caret zero-major and tilde (artifacts@0.0.2 ^0.0.1 vs artifacts@0.0.3 ~0.0.1).
+    expect(matchesSemverReq("0.0.1", "^0.0.1")).toBe(true);
+    expect(matchesSemverReq("0.0.2", "^0.0.1")).toBe(false);
+    expect(matchesSemverReq("0.0.1", "0.0.1")).toBe(true);
+    expect(matchesSemverReq("0.0.2", "0.0.1")).toBe(false);
+    expect(matchesSemverReq("0.0.1", "~0.0.1")).toBe(true);
+    expect(matchesSemverReq("0.0.2", "~0.0.1")).toBe(true);
+    expect(matchesSemverReq("0.0.0", "~0.0.1")).toBe(false);
+    expect(matchesSemverReq("0.1.0", "~0.0.1")).toBe(false);
+    expect(matchesSemverReq("0.2.9", "^0.2.3")).toBe(true);
+    expect(matchesSemverReq("0.3.0", "^0.2.3")).toBe(false);
+    expect(matchesSemverReq("1.9.0", "^1.2.3")).toBe(true);
+    expect(matchesSemverReq("2.0.0", "^1.2.3")).toBe(false);
+    expect(matchesSemverReq("0.0.5", "^0.0")).toBe(true);
+    expect(matchesSemverReq("0.1.0", "^0.0")).toBe(false);
+    expect(matchesSemverReq("1.5.0", ">=1.0.0, <2.0.0 || ^3.0.0")).toBe(true);
+    expect(matchesSemverReq("3.2.0", ">=1.0.0, <2.0.0 || ^3.0.0")).toBe(true);
+    expect(matchesSemverReq("2.0.0", ">=1.0.0, <2.0.0 || ^3.0.0")).toBe(false);
+    expect(matchesSemverReq("1.2.3", "1.2.*")).toBe(true);
+    expect(matchesSemverReq("1.3.0", "1.2.*")).toBe(false);
+    expect(matchesSemverReq("4.0.0", "*")).toBe(true);
+
+    // Cargo prerelease gating.
+    expect(matchesSemverReq("1.0.0-alpha.1", "*")).toBe(false);
+    expect(matchesSemverReq("1.0.0-alpha.2", ">=1.0.0-alpha.1")).toBe(true);
+    expect(matchesSemverReq("1.0.1-alpha.1", ">=1.0.0-alpha.1")).toBe(false);
+    expect(matchesSemverReq("0.0.1", "bad;req")).toBe(false);
+  });
+
+  test("resolveRuntimeTarget carries compatible_sdk_schema_hashes without leaking onto older releases", () => {
+    const sample = {
+      latest: { stable: "0.3.10" },
+      sdk_schema_hash: HASH_0310,
+      bmod_abi: 4,
+      compatible_sdk_schema_hashes: [HASH_039],
+      blood: "0.0.22",
+      mc: "26.4.1",
+      releases: [
+        { version: "0.3.10", sdk_schema_hash: HASH_0310, bmod_abi: 4, compatible_sdk_schema_hashes: [HASH_039, HASH_038] },
+        { version: "0.3.4", sdk_schema_hash: HASH_038, bmod_abi: 4 },
+      ],
+    };
+    expect(resolveRuntimeTarget(sample, "0.3.10").compatible_sdk_schema_hashes).toEqual([HASH_039, HASH_038]);
+    expect(resolveRuntimeTarget(sample, "0.3.4").compatible_sdk_schema_hashes).toBeUndefined();
+    expect(() =>
+      resolveRuntimeTarget(
+        { ...sample, releases: [{ version: "0.3.10", sdk_schema_hash: HASH_0310, compatible_sdk_schema_hashes: ["nope"] }] },
+        "0.3.10"
+      )
+    ).toThrow(/compatible_sdk_schema_hashes/);
+  });
+
+  test("resolveFusePolicy enables --allow-external-deps only for non-empty external deps on >= 0.3.10", () => {
+    const plain = makeMod({ versions: [{ version: "0.0.1", yanked: false }] });
+    expect(resolveFusePolicy(plain, "demo", "0.0.1", "0.3.10")).toEqual({
+      allow_external_deps: false,
+      external_deps: [],
+      reason: "no external required deps",
     });
+    expect(resolveFusePolicy(plain, "demo", "0.0.1", "0.3.9").allow_external_deps).toBe(false);
+
+    const sdkOnly = makeMod({
+      versions: [{ version: "0.0.1", deps: [{ id: "marrow/kits/vanilla", req: "^0.1.0" }] }],
+    });
+    expect(resolveFusePolicy(sdkOnly, "demo", "0.0.1", "0.3.10").allow_external_deps).toBe(false);
+
+    const withDep = makeMod({
+      versions: [{ version: "0.0.2", deps: [{ id: "accessories", req: "^0.0.1" }] }],
+    });
+    expect(resolveFusePolicy(withDep, "demo", "0.0.2", "0.3.10")).toMatchObject({
+      allow_external_deps: true,
+      external_deps: [{ id: "accessories", req: "^0.0.1" }],
+    });
+    expect(() => resolveFusePolicy(withDep, "demo", "0.0.2", "0.3.9")).toThrow(/requires Marrow >= v0\.3\.10/);
+    expect(() => resolveFusePolicy(withDep, "demo", "0.0.2", "0.3.10-rc.1")).toThrow(/requires Marrow >= v0\.3\.10/);
+
+    const yanked = makeMod({
+      versions: [{ version: "0.0.2", yanked: true, deps: [{ id: "accessories", req: "^0.0.1" }] }],
+    });
+    expect(() => resolveFusePolicy(yanked, "demo", "0.0.2", "0.3.10")).toThrow(/yanked/);
+  });
+
+  test("selectCompatibleClotLayer prefers exact hash, else newest compatible ABI-4+ layer, and fails closed", () => {
+    const ver = {
+      version: "0.0.1",
+      layers: [
+        mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_038, marrow_version: "0.3.8", blake3: "1".repeat(64) }),
+        mkClotLayer("acc", "0.0.1", {
+          sdk_schema_hash: HASH_039,
+          marrow_version: "0.3.9",
+          sdk_op_counts: [41, 26, 4],
+          blake3: "2".repeat(64),
+        }),
+        mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_UNKNOWN, marrow_version: "0.3.99", blake3: "3".repeat(64) }),
+      ],
+    };
+    const compat = selectCompatibleClotLayer(ver, "linux-x86_64", rt0310);
+    expect(compat).toMatchObject({ blake3: "2".repeat(64), exact: false, marrow_version: "0.3.9" });
+
+    // Exact match wins even after a compatible layer.
+    const withExact = {
+      version: "0.0.1",
+      layers: [...ver.layers, mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_0310.toLowerCase(), blake3: "9".repeat(64) })],
+    };
+    expect(selectCompatibleClotLayer(withExact, "linux-x86_64", rt0310)).toMatchObject({
+      blake3: "9".repeat(64),
+      exact: true,
+    });
+
+    // Rejects ABI mismatch, empty/omitted compat list, wider sdk_op_counts, zero hash, and untrusted URLs.
+    expect(selectCompatibleClotLayer(ver, "linux-x86_64", { ...rt0310, compatible_sdk_schema_hashes: [] })).toBeNull();
+    expect(selectCompatibleClotLayer(ver, "linux-x86_64", { ...rt0310, compatible_sdk_schema_hashes: undefined })).toBeNull();
+    expect(
+      selectCompatibleClotLayer(
+        { version: "0.0.1", layers: [mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_039, bmod_abi: 3 })] },
+        "linux-x86_64",
+        rt0310
+      )
+    ).toBeNull();
+    expect(
+      selectCompatibleClotLayer(
+        { version: "0.0.1", layers: [mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_039, sdk_op_counts: [41, 27, 4] })] },
+        "linux-x86_64",
+        rt0310
+      )
+    ).toBeNull();
+    expect(
+      selectCompatibleClotLayer(
+        { version: "0.0.1", layers: [mkClotLayer("acc", "0.0.1", { sdk_schema_hash: "0x0000000000000000" })] },
+        "linux-x86_64",
+        rt0310
+      )
+    ).toBeNull();
+    expect(
+      selectCompatibleClotLayer(
+        { version: "0.0.1", layers: [mkClotLayer("acc", "0.0.1", { urls: ["https://evil.example/acc.clot"] })] },
+        "linux-x86_64",
+        rt0310
+      )
+    ).toBeNull();
+  });
+
+  test("resolveFuzzDeps resolves transitive diamonds in dependency-first order and enforces safety gates", () => {
+    const mk = (id: string, deps: Array<{ id: string; req: string }> = [], extra: Record<string, unknown> = {}) => ({
+      id,
+      official: true,
+      side: "both",
+      versions: [{ version: "0.0.1", mc: "26.4.1", deps, layers: [codeLayer, mkClotLayer(id, "0.0.1")] }],
+      ...extra,
+    });
+    const mods = new Map<string, any>([
+      ["app", mk("app", [{ id: "zeta", req: "^0.0.1" }, { id: "alpha", req: "^0.0.1" }, { id: "marrow/kits/vanilla", req: "*" }])],
+      ["alpha", mk("alpha", [{ id: "base", req: "^0.0.1" }])],
+      ["zeta", mk("zeta", [{ id: "base", req: "~0.0.1" }])],
+      ["base", mk("base")],
+    ]);
+    const ok = resolveFuzzDeps(mods, "app", "0.0.1", rt0310);
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.deps.map((d) => d.mod_id)).toEqual(["base", "alpha", "zeta"]);
+    }
+
+    // Non-official transitive dep is refused.
+    const nonOff = new Map(mods);
+    nonOff.set("base", mk("base", [], { official: false }));
+    expect(resolveFuzzDeps(nonOff, "app", "0.0.1", rt0310)).toMatchObject({ ok: false, kind: "non_official_dep" });
+
+    // Non-official root throws.
+    const nonOffRoot = new Map(mods);
+    nonOffRoot.set("app", mk("app", [{ id: "base", req: "*" }], { official: false }));
+    expect(() => resolveFuzzDeps(nonOffRoot, "app", "0.0.1", rt0310)).toThrow(/non-official/);
+
+    // Non-linux target throws.
+    expect(() => resolveFuzzDeps(mods, "app", "0.0.1", rt0310, "windows-x86_64")).toThrow(/linux-x86_64/);
+
+    // Missing compatible clot skips newer unbuilt version when an older matching version is built, else missing_clot.
+    const fallback = new Map<string, any>([
+      ["app", mk("app", [{ id: "acc", req: "~0.0.1" }])],
+      [
+        "acc",
+        {
+          id: "acc",
+          official: true,
+          versions: [
+            { version: "0.0.1", mc: "26.4.1", layers: [codeLayer, mkClotLayer("acc", "0.0.1", { sdk_schema_hash: HASH_039, marrow_version: "0.3.9" })] },
+            { version: "0.0.2", mc: "26.4.1", layers: [codeLayer] },
+          ],
+        },
+      ],
+    ]);
+    const fbRes = resolveFuzzDeps(fallback, "app", "0.0.1", rt0310);
+    expect(fbRes.ok).toBe(true);
+    if (fbRes.ok) expect(fbRes.deps[0]).toMatchObject({ mod_id: "acc", version: "0.0.1" });
+
+    fallback.set("app", mk("app", [{ id: "acc", req: "^0.0.2" }]));
+    expect(resolveFuzzDeps(fallback, "app", "0.0.1", rt0310)).toMatchObject({ ok: false, kind: "missing_clot" });
+
+    // Version conflict.
+    const conflict = new Map<string, any>([
+      ["app", mk("app", [{ id: "aa", req: "*" }, { id: "bb", req: "*" }])],
+      ["aa", mk("aa", [{ id: "cc", req: "~0.0.1" }])],
+      ["bb", mk("bb", [{ id: "cc", req: "^0.0.1" }])],
+      [
+        "cc",
+        {
+          id: "cc",
+          official: true,
+          versions: [
+            { version: "0.0.1", mc: "26.4.1", layers: [codeLayer, mkClotLayer("cc", "0.0.1")] },
+            { version: "0.0.2", mc: "26.4.1", layers: [codeLayer, mkClotLayer("cc", "0.0.2")] },
+          ],
+        },
+      ],
+    ]);
+    expect(resolveFuzzDeps(conflict, "app", "0.0.1", rt0310)).toMatchObject({ ok: false, kind: "version_conflict" });
+
+    // Cycle (including back to root).
+    const cyc = new Map<string, any>([
+      ["app", mk("app", [{ id: "aa", req: "*" }])],
+      ["aa", mk("aa", [{ id: "bb", req: "*" }])],
+      ["bb", mk("bb", [{ id: "app", req: "*" }])],
+    ]);
+    const cycRes = resolveFuzzDeps(cyc, "app", "0.0.1", rt0310);
+    expect(cycRes).toMatchObject({ ok: false, kind: "cycle" });
+    if (!cycRes.ok) expect(cycRes.reason).toContain("app -> aa -> bb -> app");
+
+    // Depth bound (32 ok, 33 rejected, including shortcut edge from root to tail).
+    const makeChain = (len: number, shortcut = false) => {
+      const m = new Map<string, any>();
+      const rootDeps = [{ id: "n-1", req: "*" }];
+      if (shortcut) rootDeps.push({ id: `n-${len}`, req: "*" });
+      m.set("app", mk("app", rootDeps));
+      for (let i = 1; i <= len; i++) {
+        m.set(`n-${i}`, mk(`n-${i}`, i < len ? [{ id: `n-${i + 1}`, req: "*" }] : []));
+      }
+      return m;
+    };
+    expect(resolveFuzzDeps(makeChain(MAX_FUZZ_DEP_DEPTH), "app", "0.0.1", rt0310).ok).toBe(true);
+    expect(resolveFuzzDeps(makeChain(MAX_FUZZ_DEP_DEPTH + 1), "app", "0.0.1", rt0310)).toMatchObject({
+      ok: false,
+      kind: "depth_exceeded",
+    });
+    expect(resolveFuzzDeps(makeChain(MAX_FUZZ_DEP_DEPTH + 1, true), "app", "0.0.1", rt0310)).toMatchObject({
+      ok: false,
+      kind: "depth_exceeded",
+    });
+
+    // Count bound (65 transitive deps across two branches).
+    const wide = new Map<string, any>();
+    const b1 = Array.from({ length: 32 }, (_, i) => ({ id: `l-${i}`, req: "*" }));
+    const b2 = Array.from({ length: 31 }, (_, i) => ({ id: `r-${i}`, req: "*" }));
+    wide.set("app", mk("app", [{ id: "hub-a", req: "*" }, { id: "hub-b", req: "*" }]));
+    wide.set("hub-a", mk("hub-a", b1));
+    wide.set("hub-b", mk("hub-b", b2));
+    for (const d of [...b1, ...b2]) wide.set(d.id, mk(d.id));
+    expect(wide.size - 1).toBe(MAX_FUZZ_DEP_COUNT + 1);
+    expect(resolveFuzzDeps(wide, "app", "0.0.1", rt0310)).toMatchObject({ ok: false, kind: "count_exceeded" });
+
+    // Total byte-size bound.
+    const big = new Map<string, any>();
+    const bigCount = Math.floor(MAX_FUZZ_DEPS_TOTAL_BYTES / MAX_CLOT_BYTES) + 1;
+    const bigDeps = Array.from({ length: bigCount }, (_, i) => ({ id: `big-${i}`, req: "*" }));
+    big.set("app", mk("app", bigDeps));
+    for (const d of bigDeps) {
+      big.set(d.id, {
+        id: d.id,
+        official: true,
+        versions: [{ version: "0.0.1", mc: "26.4.1", layers: [codeLayer, mkClotLayer(d.id, "0.0.1", { size: MAX_CLOT_BYTES })] }],
+      });
+    }
+    expect(resolveFuzzDeps(big, "app", "0.0.1", rt0310)).toMatchObject({ ok: false, kind: "size_exceeded" });
+  });
+
+  test("buildPlan on 0.3.10 enables external deps, skips only linux-x86_64 when fuzz dep clot is missing, and keeps normal mods false", () => {
+    const accUnbuilt = {
+      id: "accessories",
+      official: true,
+      side: "both",
+      versions: [{ version: "0.0.1", mc: "26.4.1", layers: [codeLayer] }],
+    };
+    const art = {
+      id: "artifacts",
+      official: true,
+      side: "both",
+      versions: [{ version: "0.0.2", mc: "26.4.1", deps: [{ id: "accessories", req: "^0.0.1" }], layers: [codeLayer] }],
+    };
+    const clientMod = {
+      id: "clienthud",
+      official: true,
+      side: "client",
+      versions: [{ version: "0.0.1", mc: "26.4.1", deps: [{ id: "accessories", req: "^0.0.1" }], layers: [codeLayer] }],
+    };
+    const communityMod = {
+      id: "commmod",
+      official: false,
+      side: "both",
+      versions: [{ version: "0.0.1", mc: "26.4.1", deps: [{ id: "accessories", req: "^0.0.1" }], layers: [codeLayer] }],
+    };
+
+    const p1 = buildPlan([accUnbuilt, art, clientMod, communityMod], rt0310, "", "");
+    expect(p1.matrix_linux.include.map((x: any) => x.mod_id)).toEqual(["accessories", "clienthud", "commmod"]);
+    expect(p1.matrix_windows.include.map((x: any) => x.mod_id)).toEqual(["accessories", "artifacts", "clienthud", "commmod"]);
+    expect(p1.matrix_macos.include.map((x: any) => x.mod_id)).toEqual(["accessories", "artifacts", "clienthud", "commmod"]);
+    expect(p1.matrix_linux.include.find((x: any) => x.mod_id === "accessories").allow_external_deps).toBe(false);
+    expect(p1.matrix_windows.include.find((x: any) => x.mod_id === "artifacts").allow_external_deps).toBe(true);
+    expect(p1.skipped_deps).toHaveLength(1);
+    expect(p1.skipped_deps[0]).toMatchObject({ mod_id: "artifacts", version: "0.0.2", target: "linux-x86_64" });
+    expect(p1.skipped_deps[0].reason).toContain("no compatible clot-linux-x86_64");
+
+    // Once a compatible accessories clot-linux-x86_64 exists, artifacts builds on all 3 targets.
+    const accBuilt = {
+      ...accUnbuilt,
+      versions: [
+        {
+          version: "0.0.1",
+          mc: "26.4.1",
+          layers: [codeLayer, mkClotLayer("accessories", "0.0.1", { sdk_schema_hash: HASH_039, marrow_version: "0.3.9" })],
+        },
+      ],
+    };
+    const p2 = buildPlan([accBuilt, art], rt0310, "artifacts", "0.0.2");
+    expect(p2.skipped_deps).toEqual([]);
+    expect(p2.matrix.include.map((x: any) => x.target).sort()).toEqual(["linux-x86_64", "macos-arm64", "windows-x86_64"]);
+    expect(p2.matrix.include.every((x: any) => x.allow_external_deps === true)).toBe(true);
+
+    // Non-official dep skips linux-x86_64 cleanly instead of running third-party code in marrow fuzz.
+    const accThirdParty = { ...accBuilt, official: false };
+    const p3 = buildPlan([accThirdParty, art], rt0310, "artifacts", "0.0.2", "linux-x86_64");
+    expect(p3.has_work).toBe(false);
+    expect(p3.skipped_deps[0].reason).toContain("not official: true");
+
+    // Missing mod entry and cycles fail closed in buildPlan.
+    expect(() => buildPlan([art], rt0310, "artifacts", "0.0.2", "linux-x86_64")).toThrow(/not in mods\//);
+  });
+
+  test("fetchTrustedClotBytes and fetchFuzzDeps enforce URL/redirect allowlist, exact size, BLAKE3, and scanClotBinary", async () => {
+    const validBytes = makeValidClotBytes("accessories", "0.0.1", 4, BigInt(HASH_039));
+    const validB3 = blake3Hex(validBytes);
+    const trustedUrl =
+      "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.1-4300b5e946b6/accessories-0.0.1-linux-x86_64.clot";
+    const cdnUrl = "https://objects.githubusercontent.com/github-production-release-asset/acc.clot?sig=ok";
+
+    const dep: ResolvedFuzzDep = {
+      mod_id: "accessories",
+      version: "0.0.1",
+      layer: {
+        kind: "clot-linux-x86_64",
+        blake3: validB3,
+        size: validBytes.length,
+        sdk_schema_hash: HASH_039,
+        bmod_abi: 4,
+        marrow_version: "0.3.9",
+        urls: [trustedUrl],
+        exact: false,
+      },
+    };
+
+    const dir = mkdtempSync(join(tmpdir(), "clot-ci-fuzz-deps-"));
+    try {
+      // Happy path with manual redirect to allowlisted GitHub release asset CDN.
+      const okFetch = (async (input: string | URL | Request) => {
+        const u = String(input);
+        if (u === trustedUrl) return new Response(null, { status: 302, headers: { location: cdnUrl } });
+        if (u === cdnUrl) {
+          return new Response(validBytes, { status: 200, headers: { "content-length": String(validBytes.length) } });
+        }
+        throw new Error(`unexpected URL ${u}`);
+      }) as typeof fetch;
+      const paths = await fetchFuzzDeps([dep], dir, okFetch, 4);
+      expect(paths).toEqual([join(dir, "accessories-0.0.1-linux-x86_64.clot")]);
+      expect(blake3Hex(new Uint8Array(readFileSync(paths[0])))).toBe(validB3);
+
+      // Untrusted start URL never calls fetch.
+      let called = false;
+      await expect(
+        fetchTrustedClotBytes(["https://evil.example/a.clot"], validBytes.length, validB3, "x", (async () => {
+          called = true;
+          return new Response(validBytes);
+        }) as typeof fetch)
+      ).rejects.toThrow(/untrusted clot URL/);
+      expect(called).toBe(false);
+
+      // Untrusted redirect host and HTTPS downgrade rejected.
+      for (const loc of [
+        "https://evil.example/a.clot",
+        "http://objects.githubusercontent.com/a.clot",
+        "https://objects.githubusercontent.com:8443/a.clot",
+      ]) {
+        await expect(
+          fetchTrustedClotBytes([trustedUrl], validBytes.length, validB3, "x", (async () =>
+            new Response(null, { status: 302, headers: { location: loc } })) as typeof fetch)
+        ).rejects.toThrow(/untrusted/);
+      }
+
+      // Redirect loop rejected.
+      await expect(
+        fetchTrustedClotBytes([trustedUrl], validBytes.length, validB3, "x", (async () =>
+          new Response(null, { status: 302, headers: { location: trustedUrl } })) as typeof fetch)
+      ).rejects.toThrow(/too many redirects/);
+
+      // Oversized and truncated streaming bodies rejected.
+      const bigger = new Uint8Array(validBytes.length + 1);
+      bigger.set(validBytes);
+      await expect(
+        fetchTrustedClotBytes([trustedUrl], validBytes.length, validB3, "x", (async () =>
+          new Response(bigger, { status: 200 })) as typeof fetch)
+      ).rejects.toThrow(/size mismatch|content-length mismatch/);
+      await expect(
+        fetchTrustedClotBytes([trustedUrl], validBytes.length, validB3, "x", (async () =>
+          new Response(validBytes.subarray(0, validBytes.length - 1), { status: 200 })) as typeof fetch)
+      ).rejects.toThrow(/size mismatch|content-length mismatch/);
+
+      // BLAKE3 mismatch rejected.
+      const tampered = new Uint8Array(validBytes);
+      tampered[tampered.length - 1] ^= 0xff;
+      await expect(
+        fetchTrustedClotBytes([trustedUrl], validBytes.length, validB3, "x", (async () =>
+          new Response(tampered, { status: 200 })) as typeof fetch)
+      ).rejects.toThrow(/blake3 mismatch/);
+
+      // Wrong mod_id or bmod_abi inside .clot fails scanClotBinary even if BLAKE3 matches.
+      const wrongMod = makeValidClotBytes("other", "0.0.1", 4, BigInt(HASH_039));
+      await expect(
+        fetchFuzzDeps(
+          [{ ...dep, layer: { ...dep.layer, blake3: blake3Hex(wrongMod), size: wrongMod.length } }],
+          join(dir, "bad-mod"),
+          (async () => new Response(wrongMod, { status: 200 })) as typeof fetch,
+          4
+        )
+      ).rejects.toThrow(/failed verification/);
+
+      const wrongAbi = makeValidClotBytes("accessories", "0.0.1", 3, BigInt(HASH_039));
+      await expect(
+        fetchFuzzDeps(
+          [{ ...dep, layer: { ...dep.layer, bmod_abi: undefined, blake3: blake3Hex(wrongAbi), size: wrongAbi.length } }],
+          join(dir, "bad-abi"),
+          (async () => new Response(wrongAbi, { status: 200 })) as typeof fetch,
+          4
+        )
+      ).rejects.toThrow(/bmod_abi mismatch/);
+
+      // Path traversal mod_id rejected.
+      await expect(fetchFuzzDeps([{ ...dep, mod_id: "../escape" }], join(dir, "trav"), okFetch)).rejects.toThrow(
+        /invalid dependency mod_id/
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("real registry fuse-policy CLI and resolveFuzzDeps for artifacts@0.0.2 and artifacts@0.0.3", () => {
+    const runCli = (args: string[]) =>
+      Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", ...args], { cwd: REPO_ROOT });
+
+    const fpArt = runCli(["fuse-policy", "artifacts", "0.0.2", "0.3.10"]);
+    expect(fpArt.exitCode).toBe(0);
+    expect(JSON.parse(fpArt.stdout.toString())).toMatchObject({
+      allow_external_deps: true,
+      external_deps: [{ id: "accessories", req: "^0.0.1" }],
+    });
+
+    const fpArtOld = runCli(["fuse-policy", "artifacts", "0.0.2", "0.3.9"]);
+    expect(fpArtOld.exitCode).toBe(1);
+
+    const fpAcc = runCli(["fuse-policy", "accessories", "0.0.1", "0.3.10"]);
+    expect(fpAcc.exitCode).toBe(0);
+    expect(JSON.parse(fpAcc.stdout.toString()).allow_external_deps).toBe(false);
+
+    const runtime = JSON.parse(readFileSync(join(REPO_ROOT, "runtime.json"), "utf8"));
+    const realRt = resolveRuntimeTarget(runtime, "0.3.10");
+    const modsById = new Map<string, any>([
+      ["artifacts", JSON.parse(readFileSync(join(REPO_ROOT, "mods", "artifacts.json"), "utf8"))],
+      ["accessories", JSON.parse(readFileSync(join(REPO_ROOT, "mods", "accessories.json"), "utf8"))],
+    ]);
+    const r002 = resolveFuzzDeps(modsById, "artifacts", "0.0.2", realRt);
+    expect(r002.ok).toBe(true);
+    if (r002.ok) {
+      expect(r002.deps).toHaveLength(1);
+      expect(r002.deps[0]).toMatchObject({ mod_id: "accessories", version: "0.0.1" });
+    }
+    const r003 = resolveFuzzDeps(modsById, "artifacts", "0.0.3", realRt);
+    expect(r003.ok).toBe(true);
+    if (r003.ok) {
+      expect(r003.deps).toHaveLength(1);
+      expect(r003.deps[0].mod_id).toBe("accessories");
+      expect(matchesSemverReq(r003.deps[0].version, "~0.0.1")).toBe(true);
+    }
+
+    // fetch-fuzz-deps rejects schema hash mismatch and non-official root without touching the network.
+    const tmp = mkdtempSync(join(tmpdir(), "clot-ci-ffd-cli-"));
+    try {
+      const badHash = runCli(["fetch-fuzz-deps", "artifacts", "0.0.2", "linux-x86_64", "0.3.10", HASH_UNKNOWN, tmp]);
+      expect(badHash.exitCode).toBe(1);
+      const nonOff = runCli(["fetch-fuzz-deps", "arcana", "0.0.1", "linux-x86_64", "0.3.10", realRt.sdk_schema_hash, tmp]);
+      expect(nonOff.exitCode).toBe(1);
+      const noDeps = runCli(["fetch-fuzz-deps", "accessories", "0.0.1", "linux-x86_64", "0.3.10", realRt.sdk_schema_hash, tmp]);
+      expect(noDeps.exitCode).toBe(0);
+      expect(JSON.parse(noDeps.stdout.toString())).toEqual({ clots: [] });
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
 
