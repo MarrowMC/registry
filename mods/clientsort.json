@@ -465,6 +465,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-ab1cf759741a/clientsort-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "cbf2dbbbeefaa6a2184a0bd0ccd6fcb2bb86397a936b032713e8418f4ffa8bfe",
+          "size": 841600,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-4300b5e946b6/clientsort-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     }
