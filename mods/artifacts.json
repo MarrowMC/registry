@@ -75,6 +75,50 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Works with both Accessories 0.0.1 and 0.0.2, and shows Upstream and Wiki instead of raw link keys in Mod Menu.",
+      "yanked": false,
+      "deps": [
+        {
+          "id": "accessories",
+          "req": "~0.0.1"
+        }
+      ],
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Gen",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "dced94358fda16f11c7cceabf3a4ca617b6c5f2a2e7e6a0fca634ac8d7bc6865",
+          "size": 117937,
+          "urls": [
+            "https://github.com/MarrowMC/artifacts/releases/download/v0.0.3/artifacts-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "e928ffc30fe07b172cf7b35e152c953cf0953d542806bb6b4b4e3e02ea58c951",
+          "size": 458539,
+          "urls": [
+            "https://github.com/MarrowMC/artifacts/releases/download/v0.0.3/artifacts-assets-e928ffc3.zip"
+          ]
+        }
+      ]
     }
   ]
 }

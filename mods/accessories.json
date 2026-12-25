@@ -247,6 +247,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Shows Upstream instead of a raw link key in Mod Menu, and prevents dropped sync messages on join in large modpacks.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ba76b606235ba1cf9642609e00a4519ec94e6930aa7c4b0960461377e9ddbcbe",
+          "size": 200924,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.2/accessories-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "976c971b0fdab9b10c3e0a9074682d63ecf0abe947d2720fab1e95cba35e226d",
+          "size": 94463,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.2/accessories-assets-976c971b.zip"
+          ]
+        }
+      ]
     }
   ]
 }

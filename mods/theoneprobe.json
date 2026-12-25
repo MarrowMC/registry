@@ -213,6 +213,41 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Hides the probe tooltip while the F3 debug screen is open, including BetterF3, so it no longer overlaps debug text, and updates compatibility for Marrow 0.3.8 and newer.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ed046dcf72a9e541c03195b1bfb97f7b0e10420f4d853a898c93e15a25e168cb",
+          "size": 97268,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.2/theoneprobe-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ff2f79138b4bbdcabc68e4591562dfb1e4dee000453c11efddd5f1a866bebd5f",
+          "size": 11882,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.2/theoneprobe-assets-ff2f7913.zip"
+          ]
+        }
+      ]
     }
   ]
 }

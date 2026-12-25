@@ -239,6 +239,39 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Shows readable labels like Upstream and Wiki for untranslated mod link keys instead of raw dotted keys, while keeping custom translations and plain labels unchanged.",
+      "yanked": false,
+      "caps": [
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2b1b2dada33ad1e145ed300afaa1b249ada2c5b115b16383f2f3f5c9061a227b",
+          "size": 97023,
+          "urls": [
+            "https://github.com/MarrowMC/modmenu/releases/download/v0.0.2/modmenu-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "f3607d52c902a096fca2da555d5b0ca04c34476222d491c1a4f762382e53e176",
+          "size": 180101,
+          "urls": [
+            "https://github.com/MarrowMC/modmenu/releases/download/v0.0.2/modmenu-assets-f3607d52.zip"
+          ]
+        }
+      ]
     }
   ]
 }
