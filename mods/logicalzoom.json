@@ -205,6 +205,37 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu metadata with the mod icon, description, author and contributor credits, and project links, and updates compatibility for Marrow 0.3.8 and newer.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Input"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "90546ccdc2d52d521bd14dad17170ed6ea6e1cca320523653d40aff6598d712a",
+          "size": 18744,
+          "urls": [
+            "https://github.com/MarrowMC/logicalzoom/releases/download/v0.0.2/logicalzoom-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "891c4166a755674053bc0f5cb8fcc50d5d82cb55f43ce0f1c4079c6800c3700c",
+          "size": 114075,
+          "urls": [
+            "https://github.com/MarrowMC/logicalzoom/releases/download/v0.0.2/logicalzoom-assets-891c4166.zip"
+          ]
+        }
+      ]
     }
   ]
 }
