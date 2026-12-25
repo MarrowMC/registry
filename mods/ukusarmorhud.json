@@ -32,7 +32,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of uku's Armor HUD 0.15.0+mc26.4 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main 0bf3194f+, HOOK_HUD_PHASE, SDK_SCHEMA_HASH 0x0FDF12AB58B9DC26).",
+      "notes": "Initial unofficial Marrow port of uku's Armor HUD 0.15.0+mc26.4 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

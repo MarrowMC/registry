@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of MattiDragon/ExtendedDrawers 5.3.0-mc.26.4.1 (316753d5) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 30d416ce+, #724, SDK_SCHEMA_HASH 0x001D17BC454B0E6D).",
+      "notes": "Initial unofficial Marrow port of Extended Drawers 5.3.0-mc.26.4.1 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Machine",
@@ -104,7 +104,7 @@
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Conservation fix for Marrow v0.3.9 (SDK_SCHEMA_HASH 0x4300B5E946B6B30F): lossless drop_item_ex, cancel drawer breaks on failed drop/intern, persisted pending_drops queue (EDW1 v2, v1-compatible) for committed/partial breaks, delivery-verified extractions, opaque META_ID_INVALID slot guards, and include_c_tags: true.",
+      "notes": "Prevents item loss when breaking drawers or extracting items, and saves pending drops while staying compatible with existing saves. Also enables common c: tags.",
       "yanked": false,
       "caps": [
         "Machine",

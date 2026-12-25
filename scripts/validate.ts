@@ -8,7 +8,7 @@
  *   bun scripts/validate.ts --base <git-ref> [--author <github-login>] [--fetch-new] [--json]
  *
  * Exit 0 on valid. When --json is set, prints:
- *   { "ok": true, "auto_merge_eligible": boolean, "reason": string, "checked": number }
+ *   { "ok": true, "auto_merge_eligible": boolean, "reason": string, "checked": number, "errors": string[], "warnings": string[] }
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
@@ -2265,7 +2265,85 @@ export function validateModDepsGraph(mods: ReadonlyArray<any>, errs: string[]): 
   }
 }
 
-export function validateMod(obj: any, fileId: string, errs: string[], modIds?: ReadonlySet<string>): void {
+function escapeWorkflowCommand(raw: string): string {
+  return raw
+    .replace(/[\x00-\x09\x0b\x0c\x0e-\x1f\x7f]/g, " ")
+    .slice(0, 1000)
+    .replace(/%/g, "%25")
+    .replace(/\r/g, "%0D")
+    .replace(/\n/g, "%0A");
+}
+
+const NOTES_SCHEMA_HASH_RE = /\b(?:SDK|ABI)_SCHEMA_HASH\b/gi;
+const NOTES_HEX_HASH_RE = /\b0x[0-9a-fA-F]{6,}\b/g;
+const NOTES_POST_TAG_RE = /\bpost-v\d+\.\d+\.\d+\b/gi;
+const NOTES_COMMIT_REF_RE = /\bcommit[ \t]+([0-9a-f]{7,40})\b/gi;
+const NOTES_MAIN_REF_RE = /\b[Mm]ain[ \t]+(?=[0-9a-f]*\d)([0-9a-f]{7,40})\b/g;
+const NOTES_STANDALONE_SHA_RE = /(?<![#0-9a-zA-Z_])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-zA-Z_])/g;
+
+/**
+ * Finds internal build details (schema hash names, 0x hex hashes, post-vX.Y.Z
+ * tags, and commit SHA references) inside a player-facing `versions[].notes`
+ * string. Returns unique matched tokens in scan order.
+ */
+export function findReleaseNotesBuildDetails(notes: string): string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const seenShas = new Set<string>();
+  const add = (token: string): void => {
+    const normalized = token.replace(/[ \t]+/g, " ");
+    const key = normalized.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      found.push(normalized);
+    }
+  };
+
+  for (const m of notes.matchAll(NOTES_SCHEMA_HASH_RE)) add(m[0]);
+  for (const m of notes.matchAll(NOTES_HEX_HASH_RE)) add(m[0]);
+  for (const m of notes.matchAll(NOTES_POST_TAG_RE)) add(m[0]);
+  for (const m of notes.matchAll(NOTES_COMMIT_REF_RE)) {
+    seenShas.add(m[1].toLowerCase());
+    add(m[0]);
+  }
+  for (const m of notes.matchAll(NOTES_MAIN_REF_RE)) {
+    seenShas.add(m[1].toLowerCase());
+    add(m[0]);
+  }
+  for (const m of notes.matchAll(NOTES_STANDALONE_SHA_RE)) {
+    if (!seenShas.has(m[0].toLowerCase())) {
+      add(m[0]);
+    }
+  }
+  return found;
+}
+
+/**
+ * Checks an optional `versions[].notes` value: rejects non-strings and appends a
+ * non-fatal warning when the text contains internal build metadata.
+ */
+export function validateReleaseNotes(notes: unknown, ctx: string, errs: string[], warnings?: string[]): void {
+  if (notes === undefined) return;
+  if (typeof notes !== "string") {
+    errs.push(`${ctx}: notes must be a string`);
+    return;
+  }
+  if (!warnings) return;
+  const details = findReleaseNotesBuildDetails(notes);
+  if (details.length > 0) {
+    warnings.push(
+      `${ctx}: notes contain internal build details (${details.join(", ")}); write 1-2 short, plain sentences for players and keep schema hashes in sdk_schema_hash`
+    );
+  }
+}
+
+export function validateMod(
+  obj: any,
+  fileId: string,
+  errs: string[],
+  modIds?: ReadonlySet<string>,
+  warnings?: string[],
+): void {
   const ctx = `mods/${fileId}.json`;
   if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
   if (obj.schema !== 1) errs.push(`${ctx}: schema must be 1`);
@@ -2339,6 +2417,7 @@ export function validateMod(obj: any, fileId: string, errs: string[], modIds?: R
     if (typeof v.mc !== "string" || !v.mc.trim()) errs.push(`${vc}: missing mc version`);
     if (typeof v.released !== "string" || !DATE_RE.test(v.released)) errs.push(`${vc}: released must be YYYY-MM-DD`);
     if (v.yanked !== undefined && typeof v.yanked !== "boolean") errs.push(`${vc}: yanked must be boolean`);
+    validateReleaseNotes(v.notes, vc, errs, warnings);
     if (v.needs_pc_access !== undefined && typeof v.needs_pc_access !== "boolean") {
       errs.push(`${vc}: needs_pc_access must be boolean`);
     }
@@ -2531,6 +2610,7 @@ export function validateShader(
   fileId: string,
   errs: string[],
   bloodstreamVersions?: ReadonlySet<string>,
+  warnings?: string[],
 ): void {
   const ctx = `shaders/${fileId}.json`;
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) { errs.push(`${ctx}: must be a JSON object`); return; }
@@ -2619,6 +2699,7 @@ export function validateShader(
     if (seen.has(v.version)) errs.push(`${vc}: duplicate version`);
     seen.add(v.version);
     if (typeof v.released !== "string" || !DATE_RE.test(v.released)) errs.push(`${vc}: released must be YYYY-MM-DD`);
+    validateReleaseNotes(v.notes, vc, errs, warnings);
     if (obj.kind === "look") {
       if (v.layers !== undefined) errs.push(`${vc}: looks are pure inline params and cannot have external layers`);
       validateLookParams(v.params, vc, errs);
@@ -2635,6 +2716,7 @@ export function validatePack(
   shaderIds: Set<string>,
   errs: string[],
   communityOnlyModLicenses?: ReadonlyMap<string, string>,
+  warnings?: string[],
 ): void {
   const ctx = `packs/${fileId}.json`;
   if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
@@ -2666,6 +2748,7 @@ export function validatePack(
     if (seen.has(v.version)) errs.push(`${vc}: duplicate version`);
     seen.add(v.version);
     if (typeof v.released !== "string" || !DATE_RE.test(v.released)) errs.push(`${vc}: released must be YYYY-MM-DD`);
+    validateReleaseNotes(v.notes, vc, errs, warnings);
     if (!Array.isArray(v.mods) || v.mods.length === 0) {
       errs.push(`${vc}: mods must be a non-empty array`);
       continue;
@@ -2697,15 +2780,17 @@ function stableStringify(val: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(rec[k])}`).join(",")}}`;
 }
 
-function stripYanked(v: any): string {
+function stripPublishedVersionMutable(v: any): string {
   const copy = { ...v };
   delete copy.yanked;
-  return JSON.stringify(copy);
+  delete copy.notes;
+  return stableStringify(copy);
 }
 
 function stripModVersionMutable(v: any): string {
   const copy = { ...v };
   delete copy.yanked;
+  delete copy.notes;
   delete copy.sdk_schema_hash;
   delete copy.layers;
   return stableStringify(copy);
@@ -2727,11 +2812,13 @@ export interface PublishedModVersionDiff {
   errors: string[];
   addedClotLayers: any[];
   touchedClotOrSchema: boolean;
+  touchedNotes: boolean;
 }
 
 /**
  * Enforces immutability for an already-published mod version while permitting:
  *   - toggling `yanked`
+ *   - editing `notes` (human-readable display text only; requires manual review)
  *   - setting version-level `sdk_schema_hash` if previously unset
  *   - strictly appending new `clot-*` layers after all existing layers
  */
@@ -2739,9 +2826,10 @@ export function diffPublishedModVersion(pv: any, cv: any, file: string, ver: str
   const errors: string[] = [];
   const addedClotLayers: any[] = [];
   let touchedClotOrSchema = false;
+  const touchedNotes = stableStringify(pv?.notes) !== stableStringify(cv?.notes);
 
   if (stripModVersionMutable(pv) !== stripModVersionMutable(cv)) {
-    errors.push(`${file}: published version ${ver} is immutable (only 'yanked', unset 'sdk_schema_hash', and appended clot-* layers may change)`);
+    errors.push(`${file}: published version ${ver} is immutable (only 'yanked', 'notes', unset 'sdk_schema_hash', and appended clot-* layers may change)`);
   }
 
   if (pv?.sdk_schema_hash === undefined && cv?.sdk_schema_hash !== undefined) {
@@ -2781,7 +2869,7 @@ export function diffPublishedModVersion(pv: any, cv: any, file: string, ver: str
     }
   }
 
-  return { errors, addedClotLayers, touchedClotOrSchema };
+  return { errors, addedClotLayers, touchedClotOrSchema, touchedNotes };
 }
 
 export interface ModDiffResult {
@@ -2830,6 +2918,10 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     }
     const d = diffPublishedModVersion(pv, cv, file, ver);
     for (const e of d.errors) errors.push(e);
+    if (d.touchedNotes) {
+      autoMerge = false;
+      reason = `${file}@${ver} edits published release notes (manual review required)`;
+    }
     if (d.touchedClotOrSchema) {
       autoMerge = false;
       reason = `${file}@${ver} touches clot-* layers or sdk_schema_hash (manual review required)`;
@@ -3545,6 +3637,7 @@ async function main(): Promise<void> {
   }
 
   const errs: string[] = [];
+  const warnings: string[] = [];
   const modsDir = "mods";
   const packsDir = "packs";
   const shadersDir = "shaders";
@@ -3564,7 +3657,7 @@ async function main(): Promise<void> {
     try {
       const parsed = JSON.parse(raw);
       const id = basename(f, ".json");
-      validateMod(parsed, id, errs, modIds);
+      validateMod(parsed, id, errs, modIds, warnings);
       parsedMods.push(parsed);
       if (typeof parsed?.license === "string" && COMMUNITY_ONLY_LICENSES.has(parsed.license)) {
         communityOnlyModLicenses.set(id, parsed.license);
@@ -3586,7 +3679,7 @@ async function main(): Promise<void> {
     try {
       const parsed = JSON.parse(raw);
       const id = basename(f, ".json");
-      validateShader(parsed, id, errs, bloodstreamVersions);
+      validateShader(parsed, id, errs, bloodstreamVersions, warnings);
       if (parsed?.kind === "look") {
         lookShaderIds.add(id);
       } else if (parsed?.kind === "signature" && Number.isSafeInteger(parsed?.preset)) {
@@ -3606,7 +3699,7 @@ async function main(): Promise<void> {
     const raw = readFileSync(join(packsDir, f), "utf8");
     if (raw.includes("\u2014")) errs.push(`packs/${f}: contains em dash (U+2014)`);
     try {
-      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, lookShaderIds, errs, communityOnlyModLicenses);
+      validatePack(JSON.parse(raw), basename(f, ".json"), modIds, lookShaderIds, errs, communityOnlyModLicenses, warnings);
     } catch (e: any) {
       errs.push(`packs/${f}: invalid JSON (${e.message})`);
     }
@@ -3721,8 +3814,11 @@ async function main(): Promise<void> {
         const cv = curVers.get(ver);
         if (!cv) {
           errs.push(`${file}: cannot delete published version ${ver} (set yanked: true instead)`);
-        } else if (stripYanked(pv) !== stripYanked(cv)) {
-          errs.push(`${file}: published version ${ver} is immutable (only 'yanked' may change)`);
+        } else if (stripPublishedVersionMutable(pv) !== stripPublishedVersionMutable(cv)) {
+          errs.push(`${file}: published version ${ver} is immutable (only 'yanked' and 'notes' may change)`);
+        } else if (stableStringify(pv?.notes) !== stableStringify(cv?.notes)) {
+          autoMerge = false;
+          reason = `${file}@${ver} edits published release notes (manual review required)`;
         }
       }
 
@@ -3743,11 +3839,21 @@ async function main(): Promise<void> {
   }
 
   if (jsonMode) {
-    console.log(JSON.stringify({ ok, auto_merge_eligible: autoMerge, reason, checked: modFiles.length + packFiles.length + shaderFiles.length, errors: errs }));
-  } else if (ok) {
-    console.log(`ok: validated ${modFiles.length} mods, ${packFiles.length} packs, and ${shaderFiles.length} shaders (auto_merge_eligible=${autoMerge}: ${reason})`);
+    console.log(JSON.stringify({ ok, auto_merge_eligible: autoMerge, reason, checked: modFiles.length + packFiles.length + shaderFiles.length, errors: errs, warnings }));
   } else {
-    for (const e of errs) console.error(`error: ${e}`);
+    for (const w of warnings) {
+      if (process.env.GITHUB_ACTIONS === "true") {
+        console.log(`::warning::${escapeWorkflowCommand(w)}`);
+      } else {
+        console.warn(`warning: ${w}`);
+      }
+    }
+    if (ok) {
+      const warnSuffix = warnings.length > 0 ? `, ${warnings.length} warning${warnings.length === 1 ? "" : "s"}` : "";
+      console.log(`ok: validated ${modFiles.length} mods, ${packFiles.length} packs, and ${shaderFiles.length} shaders${warnSuffix} (auto_merge_eligible=${autoMerge}: ${reason})`);
+    } else {
+      for (const e of errs) console.error(`error: ${e}`);
+    }
   }
   process.exit(ok ? 0 : 1);
 }

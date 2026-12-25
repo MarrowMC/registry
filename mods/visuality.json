@@ -33,7 +33,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial 100% parity unofficial Marrow port of Visuality 0.8.0+26.4 for Minecraft 26.4.1 (includes 11 clean-room MIT soul_0..10.png replacements). Requires Marrow v0.3.8+ (post-v0.3.7 main bb690a97+, Pillar J #656/#666, SDK_SCHEMA_HASH 0xEFD215AE648041DD).",
+      "notes": "Initial unofficial Marrow port of Visuality 0.8.0+26.4 for Minecraft 26.4.1, including 11 replacement soul particle textures.",
       "yanked": false,
       "caps": [
         "Render",

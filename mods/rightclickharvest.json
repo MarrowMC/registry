@@ -34,7 +34,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Right Click Harvest 4.7.2+26.4.x for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main f73d2b41+, SDK_SCHEMA_HASH 0xF5C8AC2DDE86D312).",
+      "notes": "Initial unofficial Marrow port of Right Click Harvest 4.7.2+26.4.x for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

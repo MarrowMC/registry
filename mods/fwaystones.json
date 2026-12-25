@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of LordDeatHunter/FabricWaystones v3.3.6 (8a35a5d8) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 58fc9a0b+, includes MarrowMC/marrow#642, SDK_SCHEMA_HASH 0x75E47FD5CE045EB3).",
+      "notes": "Initial unofficial Marrow port of Wraith Waystones (FabricWaystones) v3.3.6 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",
@@ -222,7 +222,7 @@
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Patch release for Marrow v0.3.9 (sdk ^0.3.8, SDK_SCHEMA_HASH 0x4300B5E946B6B30F): item-drop conservation fixes (#2, fail-closed breaks, FWPD v1 pending-drop retry queue, committed player harvests, atomic shears and payment redemption), packed 0..=240 MeshInstance.light_mat via marrow.pack_mesh_light, and include_c_tags: true (#3).",
+      "notes": "Prevents lost item drops on block breaks, harvests, shearing, and payment redemption, and retries pending drops. Updates mesh lighting and enables common c: tags.",
       "yanked": false,
       "caps": [
         "Render",

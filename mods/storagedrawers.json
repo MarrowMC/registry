@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Storage Drawers 26.3.0.2 (3af5f8e8) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB).",
+      "notes": "Initial unofficial Marrow port of Storage Drawers 26.3.0.2 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Machine",
@@ -222,7 +222,7 @@
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Packs MeshInstance.light_mat with marrow.pack_mesh_light (0..240) for full daylight brightness on trim status icons, fill-level bars, and overlays with accurate dark-room Illumination Upgrade contrast; adds include_c_tags: true (320 c:* tags); includes PR #3 item-conservation and disconnect-refund fixes. Requires Marrow v0.3.9+ (40b25370, SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "notes": "Fixes daylight brightness on trim status icons, fill-level bars, and overlays, with accurate Illumination Upgrade contrast in dark rooms. Fixes item conservation and disconnect refunds, and enables 320 common c: tags.",
       "yanked": false,
       "caps": [
         "Machine",

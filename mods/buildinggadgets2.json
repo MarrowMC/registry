@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Initial unofficial clean-room Marrow port of Direwolf20-MC/BuildingGadgets2 v26.1.2.4 (31f3a1bd) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 0784086b+, #724 and #769, SDK_SCHEMA_HASH 0x1979CAB093B1DAB5).",
+      "notes": "Initial unofficial Marrow port of Building Gadgets 2 v26.1.2.4 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Machine",

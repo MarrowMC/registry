@@ -14,10 +14,12 @@ import {
   COMMUNITY_ONLY_LICENSES,
   DEFAULT_FETCH_RETRY_DELAYS_MS,
   derivePermissions,
+  diffPublishedModVersion,
   ENGINE_CAP_PERMISSIONS,
   ENGINE_CAPS,
   evaluateModDiff,
   fetchAndVerifyLayer,
+  findReleaseNotesBuildDetails,
   FRESH_RELEASE_404_HINT,
   HOST_CAP_PERMISSIONS,
   HOST_CAPS,
@@ -36,6 +38,7 @@ import {
   validateMod,
   validateModDepsGraph,
   validatePack,
+  validateReleaseNotes,
   validateShader,
   verifyCodeArchive,
 } from "./validate.ts";
@@ -1788,5 +1791,256 @@ describe("versions[].deps validation and manifest cross-check (#106)", () => {
         deps: [{ id: "accessories", req: "^0.0.1" }],
       })
     ).toEqual([]);
+  });
+});
+
+describe("release notes warnings and published notes edits (#114)", () => {
+  test("detects schema hashes, 0x hex values, post-v tags, and commit SHAs without duplicates", () => {
+    expect(
+      findReleaseNotesBuildDetails(
+        "Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB)."
+      )
+    ).toEqual(["SDK_SCHEMA_HASH", "0x64A2ADAA27C2D0CB", "post-v0.3.7", "main 94aee11e"]);
+
+    expect(findReleaseNotesBuildDetails("Built against ABI_SCHEMA_HASH and sdk_schema_hash.")).toEqual([
+      "ABI_SCHEMA_HASH",
+      "sdk_schema_hash",
+    ]);
+    expect(findReleaseNotesBuildDetails("Hex 0x123456 and 0xdeadbeef and 0x64a2adaa27c2d0cb.")).toEqual([
+      "0x123456",
+      "0xdeadbeef",
+      "0x64a2adaa27c2d0cb",
+    ]);
+    expect(findReleaseNotesBuildDetails("Tracks post-v1.2.3 main 47465913+ and commit deadbeef.")).toEqual([
+      "post-v1.2.3",
+      "commit deadbeef",
+      "main 47465913",
+    ]);
+    expect(findReleaseNotesBuildDetails("Port of Artifacts 15.1.3 (4b67278d), commit 47465913.")).toEqual([
+      "commit 47465913",
+      "4b67278d",
+    ]);
+    const sha40 = "94aee11e".repeat(5);
+    expect(findReleaseNotesBuildDetails(`Short a1b2c3d and full ${sha40}.`)).toEqual(["a1b2c3d", sha40]);
+    expect(findReleaseNotesBuildDetails("Upstream repo@8fa168a6 and 1.0.0+31f3a1bd.")).toEqual([
+      "8fa168a6",
+      "31f3a1bd",
+    ]);
+  });
+
+  test("avoids false positives on normal words, versions, numbers, and short hex", () => {
+    const clean = [
+      "Initial unofficial Marrow port of Accessories 1.4.3-beta for Minecraft 26.4.1.",
+      "Supports v3.106.0+26.4.1, v22.0.0-rc.3, 26.4_neo-17.0.1, 0.15.0+mc26.4, and 5.3.0-mc.26.4.1.",
+      "Adds a cozy cafe, stone facade, and fixes a defaced or effaced main defaced banner.",
+      "Standalone deadbeef has no digits, and 1000000 FE or 20261226 has no hex letters.",
+      "Short hex like 0x10, 0xFFFF, 0x12345, a1b2c3, grid 10x200000, and color #ff00aa11 are ignored.",
+      "First post-release patch for Marrow v0.3.9 with 1.0.0-alpha.1 and 1.0.0-beta123.",
+      `Too long for a git SHA: ${"a1".repeat(20)}b.`,
+    ];
+    for (const text of clean) {
+      expect(findReleaseNotesBuildDetails(text)).toEqual([]);
+    }
+  });
+
+  test("emits non-fatal warnings on mod, pack, and shader notes and rejects non-string notes", () => {
+    const modErrs: string[] = [];
+    const modWarns: string[] = [];
+    validateMod(
+      makeMod([makeVer({ notes: "Initial port (post-v0.3.8 main 8fa168a6+, SDK_SCHEMA_HASH 0x945960E9E3034B77)." })]),
+      "demo",
+      modErrs,
+      undefined,
+      modWarns
+    );
+    expect(modErrs).toEqual([]);
+    expect(modWarns).toHaveLength(1);
+    expect(modWarns[0]).toContain("mods/demo.json@0.0.1");
+    expect(modWarns[0]).toContain("SDK_SCHEMA_HASH");
+
+    const cleanErrs: string[] = [];
+    const cleanWarns: string[] = [];
+    validateMod(
+      makeMod([
+        makeVer({ notes: "Initial unofficial Marrow port of Demo 1.4.3-beta for Minecraft 26.4.1." }),
+        makeVer({ version: "0.0.2" }),
+      ]),
+      "demo",
+      cleanErrs,
+      undefined,
+      cleanWarns
+    );
+    expect(cleanErrs).toEqual([]);
+    expect(cleanWarns).toEqual([]);
+
+    const packErrs: string[] = [];
+    const packWarns: string[] = [];
+    validatePack(
+      {
+        schema: 1,
+        id: "demo-pack",
+        name: "Demo Pack",
+        summary: "A small demo pack for validator tests.",
+        owners: ["alice"],
+        author: "Alice",
+        official: false,
+        mc: "26.4.1",
+        versions: [
+          {
+            version: "0.0.1",
+            released: "2026-12-24",
+            notes: "Built from commit 94aee11e.",
+            mods: [{ id: "demo", version: "0.0.1" }],
+          },
+        ],
+      },
+      "demo-pack",
+      new Set(["demo"]),
+      new Set(),
+      packErrs,
+      undefined,
+      packWarns
+    );
+    expect(packErrs).toEqual([]);
+    expect(packWarns).toHaveLength(1);
+    expect(packWarns[0]).toContain("packs/demo-pack.json@0.0.1");
+
+    const shaderErrs: string[] = [];
+    const shaderWarns: string[] = [];
+    validateShader(
+      {
+        schema: 1,
+        id: "warm-look",
+        name: "Warm Look",
+        summary: "A warm native Bloodstream Look preset.",
+        kind: "look",
+        owners: ["alice"],
+        author: "Alice",
+        official: false,
+        license: "MIT",
+        requires: "bloodstream",
+        versions: [
+          {
+            version: "0.0.1",
+            released: "2026-12-24",
+            notes: "Tuned for 0x64A2ADAA27C2D0CB.",
+            params: { warmth: 0.1 },
+          },
+        ],
+      },
+      "warm-look",
+      shaderErrs,
+      undefined,
+      shaderWarns
+    );
+    expect(shaderErrs).toEqual([]);
+    expect(shaderWarns).toHaveLength(1);
+    expect(shaderWarns[0]).toContain("shaders/warm-look.json@0.0.1");
+
+    for (const bad of [null, 123, true, ["line"], { text: "hi" }]) {
+      const errs: string[] = [];
+      const warns: string[] = [];
+      validateReleaseNotes(bad, "mods/demo.json@0.0.1", errs, warns);
+      expect(errs).toEqual(["mods/demo.json@0.0.1: notes must be a string"]);
+      expect(warns).toEqual([]);
+    }
+  });
+
+  test("allows editing published version notes with manual review while locking artifact and contract fields", () => {
+    const clotLayer = {
+      kind: "clot-linux-x86_64",
+      blake3: "b".repeat(64),
+      size: 256,
+      sdk_schema_hash: "0x8609CD4896C848AF",
+      bmod_abi: 4,
+      sdk_op_counts: [1, 2, 3],
+      marrow_version: "0.3.8",
+      urls: ["https://github.com/MarrowMC/registry/releases/download/clot-demo-0.0.1/demo.clot"],
+    };
+    const baseVer = makeVer({
+      notes: "Initial port (SDK_SCHEMA_HASH 0x8609CD4896C848AF).",
+      caps: ["Hud"],
+      deps: [{ id: "echo", req: "^0.0.1" }],
+      sdk_schema_hash: "0x8609CD4896C848AF",
+      layers: [...makeVer().layers, clotLayer],
+    });
+    const prev = makeMod([baseVer]);
+
+    const editedNotesVer = { ...baseVer, notes: "Initial unofficial Marrow port of Demo 1.0.0." };
+    const verDiff = diffPublishedModVersion(baseVer, editedNotesVer, "mods/demo.json", "0.0.1");
+    expect(verDiff.errors).toEqual([]);
+    expect(verDiff.touchedNotes).toBe(true);
+    expect(verDiff.touchedClotOrSchema).toBe(false);
+
+    const modDiff = evaluateModDiff(prev, makeMod([editedNotesVer]), "mods/demo.json", "alice");
+    expect(modDiff.errors).toEqual([]);
+    expect(modDiff.autoMerge).toBe(false);
+    expect(modDiff.reason).toContain("manual review required");
+
+    // Appending a new source-only version without changing published notes stays auto-merge eligible.
+    const nextVer = makeVer({ version: "0.0.2", caps: ["Hud"], notes: "Adds a dark mode toggle." });
+    const appendDiff = evaluateModDiff(prev, makeMod([baseVer, nextVer]), "mods/demo.json", "alice");
+    expect(appendDiff.errors).toEqual([]);
+    expect(appendDiff.autoMerge).toBe(true);
+
+    // Every artifact and contract field remains strictly immutable, even when notes also change.
+    const forbiddenEdits = [
+      { ...editedNotesVer, mc: "26.4.2" },
+      { ...editedNotesVer, released: "2026-12-25" },
+      { ...editedNotesVer, caps: [] },
+      { ...editedNotesVer, deps: [{ id: "echo", req: "^0.0.2" }] },
+      { ...editedNotesVer, needs_pc_access: true },
+      { ...editedNotesVer, sdk_schema_hash: "0xCB01C6DB2DD78A1C" },
+      { ...editedNotesVer, version: "0.0.9" },
+      { ...editedNotesVer, layers: [{ ...baseVer.layers[0], blake3: "c".repeat(64) }, clotLayer] },
+      { ...editedNotesVer, layers: [{ ...baseVer.layers[0], size: 129 }, clotLayer] },
+      {
+        ...editedNotesVer,
+        layers: [
+          { ...baseVer.layers[0], urls: ["https://github.com/alice/demo/releases/download/v0.0.1/other.marrow"] },
+          clotLayer,
+        ],
+      },
+      { ...editedNotesVer, layers: [baseVer.layers[0], { ...clotLayer, bmod_abi: 5 }] },
+      { ...editedNotesVer, layers: [baseVer.layers[0], { ...clotLayer, sdk_op_counts: [1, 2, 4] }] },
+      { ...editedNotesVer, layers: [baseVer.layers[0], { ...clotLayer, marrow_version: "0.3.9" }] },
+      { ...editedNotesVer, layers: [baseVer.layers[0]] },
+      { ...editedNotesVer, layers: [clotLayer, baseVer.layers[0]] },
+    ];
+    for (const mutated of forbiddenEdits) {
+      const d = evaluateModDiff(prev, makeMod([mutated]), "mods/demo.json", "alice");
+      expect(d.errors.length).toBeGreaterThan(0);
+      expect(d.autoMerge).toBe(false);
+    }
+  });
+
+  test("CLI keeps --json stdout clean and emits ::warning:: under GITHUB_ACTIONS", () => {
+    const dir = mkdtempSync(join(tmpdir(), "marrow-reg-notes-"));
+    const script = join(import.meta.dir, "validate.ts");
+    try {
+      mkdirSync(join(dir, "mods"));
+      const mod = makeMod([makeVer({ notes: "Initial port (SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB)." })]);
+      writeFileSync(join(dir, "mods", "demo.json"), JSON.stringify(mod, null, 2));
+
+      const jsonRun = Bun.spawnSync([process.execPath, script, "--json"], {
+        cwd: dir,
+        env: { ...process.env, GITHUB_ACTIONS: "true" },
+      });
+      expect(jsonRun.exitCode).toBe(0);
+      const parsed = JSON.parse(jsonRun.stdout.toString("utf8"));
+      expect(parsed.ok).toBe(true);
+      expect(parsed.errors).toEqual([]);
+      expect(parsed.warnings).toHaveLength(1);
+      expect(parsed.warnings[0]).toContain("SDK_SCHEMA_HASH");
+
+      const ghaRun = Bun.spawnSync([process.execPath, script], {
+        cwd: dir,
+        env: { ...process.env, GITHUB_ACTIONS: "true" },
+      });
+      expect(ghaRun.exitCode).toBe(0);
+      expect(ghaRun.stdout.toString("utf8")).toContain("::warning::mods/demo.json@0.0.1:");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

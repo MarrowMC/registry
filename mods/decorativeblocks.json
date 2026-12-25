@@ -32,7 +32,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of lilypuree/Decorative-Blocks 5.0.2 (5775f8bb) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 58fc9a0b+, SDK_SCHEMA_HASH 0x75E47FD5CE045EB3).",
+      "notes": "Initial unofficial Marrow port of Decorative Blocks 5.0.2 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

@@ -34,7 +34,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Shulker Box Tooltip v5.4.4+26.4 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main 0bf3194f+, HOOK_ITEM_TOOLTIP, HOOK_SCREEN_MOUSE, SDK_SCHEMA_HASH 0x0FDF12AB58B9DC26).",
+      "notes": "Initial unofficial Marrow port of Shulker Box Tooltip v5.4.4+26.4 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

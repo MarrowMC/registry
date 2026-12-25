@@ -33,7 +33,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Fourmisain/fallingleaves 2.0.9 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (SDK_SCHEMA_HASH 0xEFD215AE648041DD).",
+      "notes": "Initial unofficial Marrow port of Falling Leaves 2.0.9 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",

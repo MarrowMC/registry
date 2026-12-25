@@ -34,7 +34,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of MinecraftFreecam/Freecam v1.6.1 (807d14ab) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main 4cc6ac48+, #656, #666, and #673, SDK_SCHEMA_HASH 0x6F7FB62602418EE1).",
+      "notes": "Initial unofficial Marrow port of Freecam v1.6.1 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",

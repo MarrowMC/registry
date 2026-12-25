@@ -14,6 +14,15 @@ Authors host their own release files on GitHub, Codeberg, or GitLab. This repo h
 
 Marrow Core/SDK uses SemVer (patch-only `0.3.x` while early, decoupled from Minecraft's version; see [VERSIONING.md](https://github.com/MarrowMC/marrow/blob/main/site/docs/specs/VERSIONING.md)). Mods and packs version and release independently (starting at `0.0.x` while early) and declare their compatible Marrow SDK range with `sdk:` in `marrow.blood`.
 
+### Release notes (`versions[].notes`)
+
+Write `versions[].notes` for players in 1 to 2 short, plain sentences describing what they will notice in that version. `marrowmc.com` and clients display `notes` as written, so keep them free of internal build details.
+
+- **Leave out build metadata:** Do not include `SDK_SCHEMA_HASH`, `ABI_SCHEMA_HASH`, `0x` hex hashes, `post-vX.Y.Z` build tags, internal commit SHAs, or internal hook and API names. Put compatibility and hash metadata in structured fields such as `sdk_schema_hash`, `mc`, `deps`, and `marrow.blood`'s `sdk:`.
+- **Keep ports attributed:** For a first ported release, state that it is an unofficial Marrow port along with the upstream mod name and version (for example, `"Initial unofficial Marrow port of Accessories 1.4.3-beta for Minecraft 26.4.1."`).
+- **Focus on player-visible changes:** For updates, summarize new features, fixes, or caveats a player cares about (for example, `"Adds the optional built-in ClientSort: Dark Mode resource pack, which reloads live when toggled. Stops and replaces the previous sound when sound overlap is disabled."`).
+- **Validation warning:** `scripts/validate.ts` emits a non-fatal warning when `notes` contain `SDK_SCHEMA_HASH`, `ABI_SCHEMA_HASH`, a `0x` hex value of 6 or more digits, a `post-vX.Y.Z` tag, or a commit SHA reference.
+
 ### Categories
 
 Every `mods/<id>.json` entry sets `category` to one of the 8 allowed values (`ALLOWED_CATEGORIES` in `scripts/validate.ts`):
@@ -88,7 +97,7 @@ Player-facing permissions come from each version's `caps` list using the canonic
 - **Manifest match:** During `--fetch-new`, CI reads `marrow.blood` and every root or nested `package.blood` from each `code` archive in memory (strictly bounded, never executed). The entry's `id`, `version`, `side`, `mc`, `caps`, and external required `deps` must match `marrow.blood` (SDK-bundled `marrow/*` deps are excluded; for multi-mod `Pack` archives with no root `package.blood`, `caps` must equal the union across root `marrow.blood` and every bundled `mods/<dir>/marrow.blood`, bundled sub-mod IDs are excluded from external `deps`, and non-`Pack` archives cannot include `mods/` without a root `package.blood`), and every `package.blood` must declare `caps: []` with no `ffi` or `allow_ffi: true`.
 - **Source only (author submissions):** Authors only ever submit source-only `code` (required) plus optional `assets`, `lang`, `audio`, and `overrides` archives. Those archives may never contain `.dll`, `.so`, `.dylib`, `.exe`, `.class`, `.jar`, or `.wasm`.
 - **Ready-built `.clot` layers (registry CI only):** Registry CI (`.github/workflows/build-clots.yml`) is the only trusted builder of `clot-*` layers. Any PR that adds, removes, or changes a `clot-*` layer or `sdk_schema_hash` is never auto-merged and requires manual maintainer review.
-- **Immutable versions:** Never delete or edit a published version. Append a new version, or set `"yanked": true`. The one additive exception is appending new `clot-*` layers (and setting `sdk_schema_hash` if previously unset) to an existing mod version without editing or removing any prior layer.
+- **Immutable versions:** Never delete or edit a published version's artifacts, hashes, or compatibility fields. Append a new version, or set `"yanked": true`. The only allowed edits to an existing version are appending new `clot-*` layers (and setting `sdk_schema_hash` if previously unset) on a mod version without editing or removing any prior layer, and editing `notes` (human-readable display text only). Both require manual maintainer review and are never auto-merged.
 - **Allowed hosts (v1):** `github.com`, `codeberg.org`, `gitlab.com` over HTTPS for source/asset layers. `clot-*` layers must live under `https://github.com/MarrowMC/registry/releases/download/`.
 
 ### Ready-built `.clot` layers

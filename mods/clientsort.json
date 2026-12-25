@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of ClientSort v3.106.0+26.4.1 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 47465913+, SDK_SCHEMA_HASH 0x820F30BED43AFD52).",
+      "notes": "Initial unofficial Marrow port of ClientSort v3.106.0+26.4.1 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",
@@ -224,7 +224,7 @@
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Adds optional built-in ClientSort: Dark Mode resource pack (live enable/disable reload) and real per-voice stop/replace for allowSoundOverlap = false via Ui.play_client_sound_voice. Requires Marrow v0.3.9+ (post-v0.3.8 main 8fa168a6+, SDK_SCHEMA_HASH 0x945960E9E3034B77).",
+      "notes": "Adds the optional built-in ClientSort: Dark Mode resource pack, which reloads live when toggled. Stops and replaces the previous sound when sound overlap is disabled.",
       "yanked": false,
       "caps": [
         "WorldRead",

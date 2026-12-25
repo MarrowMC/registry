@@ -34,7 +34,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of XP Tome 2.5.2 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (HOOK_ITEM_TOOLTIP, MITD, spawn_xp_orb).",
+      "notes": "Initial unofficial Marrow port of XP Tome 2.5.2 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

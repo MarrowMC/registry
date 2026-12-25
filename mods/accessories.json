@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of wisp-forest/accessories 1.4.3-beta for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB).",
+      "notes": "Initial unofficial Marrow port of Accessories 1.4.3-beta for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",

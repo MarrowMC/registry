@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Xalcon/TorchMaster v21.1.14 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 42f2c509+, HOOK_ENTITY_SPAWN, Data.entity_type_categories, BLK_AIR, GPU_MAT_VFX_XRAY, SDK_SCHEMA_HASH 0x0B4908A82CFC5FD9).",
+      "notes": "Initial unofficial Marrow port of Torchmaster v21.1.14 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",

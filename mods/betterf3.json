@@ -32,7 +32,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of BetterF3 v20.0.0 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 259ac118+, HOOK_HUD_PHASE and HOOK_DEBUG_KEY, SDK_SCHEMA_HASH 0xC445AA1F434E8AB4).",
+      "notes": "Initial unofficial Marrow port of BetterF3 v20.0.0 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "WorldRead",

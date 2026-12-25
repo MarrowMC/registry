@@ -32,7 +32,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Mouse Tweaks 2.32 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main 8dd052c4+, HOOK_SCREEN_MOUSE, SDK_SCHEMA_HASH 0x5FFF3E4893EE68DA).",
+      "notes": "Initial unofficial Marrow port of Mouse Tweaks 2.32 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Input",

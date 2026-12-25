@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Initial unofficial clean-room Marrow port of McJtyMods/RFToolsBuilder 26.3-10.0.4 (82f1eea3) with 5 standalone MIT RFToolsBase companion items (575ae938) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "notes": "Initial unofficial Marrow port of RFTools Builder 26.3-10.0.4 for Minecraft 26.4.1, including 5 standalone RFToolsBase companion items.",
       "yanked": false,
       "caps": [
         "Machine",

@@ -26,7 +26,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Theoness1/EatingAnimation v1.9.72 for Minecraft 26.4.1, including the built-in supporteatinganimation pack (75 Farmer's Delight, 4 Adorn, 3 Winterly items). Requires Marrow v0.3.8+ (post-v0.3.7 main 238b8dd1+, MarrowMC/marrow#665, SDK_SCHEMA_HASH 0x5A1A4FFEB926E0A9).",
+      "notes": "Initial unofficial Marrow port of Eating Animation v1.9.72 for Minecraft 26.4.1. Includes the built-in support pack for 75 Farmer's Delight, 4 Adorn, and 3 Winterly items.",
       "yanked": false,
       "caps": [],
       "needs_pc_access": false,

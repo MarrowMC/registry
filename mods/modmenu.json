@@ -31,7 +31,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Mod Menu v22.0.0-rc.3 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main a7483680+, MarrowMC/marrow#608, SDK_SCHEMA_HASH 0x6406B20C1156427D).",
+      "notes": "Initial unofficial Marrow port of Mod Menu v22.0.0-rc.3 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Input",

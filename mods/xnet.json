@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Initial unofficial clean-room Marrow port of McJtyMods/XNet 26.3-10.0.4 (8ba5f863) with standalone MIT RFToolsBase machine_frame and filter_module (575ae938) for Minecraft 26.4.1. Requires Marrow v0.3.9+ (post-v0.3.8 main e7bb5f0f+, #724 and #806, SDK_SCHEMA_HASH 0x726AA560EC18A9F7).",
+      "notes": "Initial unofficial Marrow port of XNet 26.3-10.0.4 for Minecraft 26.4.1, including a standalone RFToolsBase machine frame and filter module.",
       "yanked": false,
       "caps": [
         "Machine",
@@ -104,7 +104,7 @@
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Item conservation fix closing all 13 marrow fuzz violations from 0.0.1: fail-closed stateful block breaks and facade peels, persisted XNSV v1 pending_drops retry queue, transactional debit-first GUI slot writes and Survival item consumption, META_ID_INVALID rejection, and live max_stack syncing. Targets Marrow v0.3.9 (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "notes": "Fixes item loss and duplication when breaking blocks, peeling facades, using GUI slots, and consuming items in Survival. Saves pending drops to retry and keeps max stack sizes synced.",
       "yanked": false,
       "caps": [
         "Machine",

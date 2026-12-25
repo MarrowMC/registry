@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of Tom's Simple Storage Mod 2.13.0 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 47465913+, SDK_SCHEMA_HASH 0x820F30BED43AFD52).",
+      "notes": "Initial unofficial Marrow port of Tom's Simple Storage Mod 2.13.0 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Machine",

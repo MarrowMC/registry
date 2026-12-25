@@ -35,7 +35,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-25",
-      "notes": "Initial unofficial Marrow port of B1n-ry/Youre-in-grave-danger 2.4.18 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB).",
+      "notes": "Initial unofficial Marrow port of You're in Grave Danger 2.4.18 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Render",

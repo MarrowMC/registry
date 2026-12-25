@@ -36,7 +36,7 @@
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-26",
-      "notes": "Initial unofficial clean-room Marrow port of desht/ModularRouters 26.4.1.1 (MC26.4-master, 39ff9220) for Minecraft 26.4.1 (213/213 applicable parity rows done). Requires Marrow v0.3.9+ (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "notes": "Initial unofficial Marrow port of Modular Routers 26.4.1.1 for Minecraft 26.4.1.",
       "yanked": false,
       "caps": [
         "Machine",
