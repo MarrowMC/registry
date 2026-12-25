@@ -217,6 +217,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Patch release for Marrow v0.3.9 (sdk ^0.3.8, SDK_SCHEMA_HASH 0x4300B5E946B6B30F): item-drop conservation fixes (#2, fail-closed breaks, FWPD v1 pending-drop retry queue, committed player harvests, atomic shears and payment redemption), packed 0..=240 MeshInstance.light_mat via marrow.pack_mesh_light, and include_c_tags: true (#3).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "03d44aec3f010d50abfd8cf2bb8ca013fa7c847a267e090f2fdb56803bae3296",
+          "size": 113023,
+          "urls": [
+            "https://github.com/MarrowMC/fwaystones/releases/download/v0.0.2/fwaystones-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "1a0ed9ec0ca52c19e32ca63ab66e9af3ade71275059b534bb3d41ef715fb50e4",
+          "size": 178303,
+          "urls": [
+            "https://github.com/MarrowMC/fwaystones/releases/download/v0.0.2/fwaystones-assets-1a0ed9ec.zip"
+          ]
+        }
+      ]
     }
   ]
 }
