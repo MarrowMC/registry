@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "fallingleaves",
+  "name": "Falling Leaves",
+  "summary": "Configurable, wind-driven falling leaves, conifer needles, cherry petals, and snowflakes for all leaf blocks, with hit and decay bursts.",
+  "category": "visuals",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "client",
+  "repo": "https://github.com/MarrowMC/fallingleaves",
+  "upstream": {
+    "name": "Falling Leaves",
+    "repo": "Fourmisain/fallingleaves",
+    "url": "https://github.com/Fourmisain/fallingleaves",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/fallingleaves/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Read nearby world",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Fourmisain/fallingleaves 2.0.9 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (SDK_SCHEMA_HASH 0xEFD215AE648041DD).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xEFD215AE648041DD",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "daea132a2b37483f63ef0b39c26aae156c2a942d350151df8d672e781d921da2",
+          "size": 105346,
+          "urls": [
+            "https://github.com/MarrowMC/fallingleaves/releases/download/v0.0.1/fallingleaves-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ca2a088d0f35c286045b57cbd4196224c94a49c37e477de4fea8aac16e24cc1b",
+          "size": 22405,
+          "urls": [
+            "https://github.com/MarrowMC/fallingleaves/releases/download/v0.0.1/fallingleaves-assets-ca2a088d.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
