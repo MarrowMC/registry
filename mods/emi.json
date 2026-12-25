@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "emi",
+  "name": "EMI",
+  "summary": "Item and recipe viewer with four configurable sidebars, syntax-highlighted search, recipe filling, and an interactive recipe tree.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/emi",
+  "upstream": {
+    "name": "EMI",
+    "repo": "emilyploszaj/emi",
+    "url": "https://github.com/emilyploszaj/emi",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/emi/v0.0.2/docs/cover.webp",
+  "permissions": [
+    "Interact with open menus",
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Read mod config files",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Unofficial Marrow port of EMI 1.1.24 for Minecraft 26.4.1 with four configurable sidebars, syntax-highlighted search, the interactive recipe tree, recipe filling, status-effect relocation, and recipe PNG export. Keeps the overlay hidden on non-container menu and config screens such as Mod Menu.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "MenuWrite",
+        "Assets",
+        "Net",
+        "Save",
+        "Files"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xAB1CF759741AB108",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8c6cb2a75349e2d617034b04d5057fea7ce91df128e654eb127c100f36fd58df",
+          "size": 204013,
+          "urls": [
+            "https://github.com/MarrowMC/emi/releases/download/v0.0.2/emi-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "4b43611ca16e9eed377aeb09a504b305abbf4de48ccd3f63f5d1a531ffc709a6",
+          "size": 159644,
+          "urls": [
+            "https://github.com/MarrowMC/emi/releases/download/v0.0.2/emi-assets-4b43611c.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

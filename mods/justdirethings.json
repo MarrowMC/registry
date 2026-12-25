@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "justdirethings",
+  "name": "Just Dire Things",
+  "summary": "Tiered goo progression, 11 custom fluids, 24 automation machines, wireless FE, portals, wands, canisters, and 4 tiers of upgradeable gear.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/justdirethings",
+  "upstream": {
+    "name": "Just Dire Things",
+    "repo": "Direwolf20-MC/JustDireThings",
+    "url": "https://github.com/Direwolf20-MC/JustDireThings",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/justdirethings/v0.0.2/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Machines & automation",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Unofficial Marrow port of Just Dire Things 1.6.11 for Minecraft 26.4.1 with tiered goo, 11 fluids, 24 machines, portals, wands, canisters, and 49 gear abilities. Includes miniature 3D captured-mob icons on Creature Catcher and 64 KiB mob capture support.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xAB1CF759741AB108",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "9c59c755719ca7ba53e1bfdc33f740a7196f93997f4cefc39f92215e2e3d2990",
+          "size": 176784,
+          "urls": [
+            "https://github.com/MarrowMC/justdirethings/releases/download/v0.0.2/justdirethings-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "61fafa720369a7d01304a1d0a0da7f64e84521e464ea806597fa56b5116cee7a",
+          "size": 1075102,
+          "urls": [
+            "https://github.com/MarrowMC/justdirethings/releases/download/v0.0.2/justdirethings-assets-61fafa72.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
