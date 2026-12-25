@@ -141,7 +141,7 @@ jobs:
           & $bloodBin --version
           & $marrowBin --version
 
-      - name: Fetch source layers and compile .clot (no mod code execution)
+      - name: Fetch source layers and compile .clot (no third-party mod code execution)
         shell: pwsh
         env:
           MOD_ID: ${{ matrix.mod_id }}
@@ -200,6 +200,104 @@ jobs:
           $releaseJson = Join-Path $env:RUNNER_TEMP 'dl/release.json'
           & bun scripts/clot-ci.ts record $clotPath $metaPath $env:MOD_ID $env:MOD_VERSION $env:TARGET $env:MARROW_VERSION $env:SDK_SCHEMA_HASH $releaseJson
           if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # Run marrow fuzz only for official: true mods on linux-x86_64 (Marrow >= 0.3.8).
+      # Third-party .clot files are never executed, and this job has zero permissions and zero secrets.
+      - name: Run marrow fuzz conservation check (official, linux-x86_64)
+        id: fuzz
+        if: runner.os == 'Linux' && matrix.target == 'linux-x86_64'
+        timeout-minutes: 10
+        shell: bash
+        env:
+          MOD_ID: ${{ matrix.mod_id }}
+          MOD_VERSION: ${{ matrix.version }}
+          TARGET: ${{ matrix.target }}
+          MARROW_VERSION: ${{ matrix.marrow_version }}
+        run: |
+          set -euo pipefail
+          POLICY_JSON="$(bun scripts/clot-ci.ts fuzz-policy "$MOD_ID" "$MOD_VERSION" "$TARGET" "$MARROW_VERSION")"
+          RUN_FUZZ="$(printf '%s' "$POLICY_JSON" | jq -r '.run')"
+          FUZZ_MODE="$(printf '%s' "$POLICY_JSON" | jq -r '.mode')"
+          FUZZ_REASON="$(printf '%s' "$POLICY_JSON" | jq -r '.reason')"
+
+          if [ "$RUN_FUZZ" != "true" ]; then
+            echo "Skipping marrow fuzz for ${MOD_ID}@${MOD_VERSION}: ${FUZZ_REASON}"
+            {
+              echo "outcome=skipped"
+              echo "upload_artifact=false"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          STEM="${MOD_ID}-${MOD_VERSION}-${TARGET}"
+          CLOT_PATH="${RUNNER_TEMP}/clot-out/${STEM}.clot"
+          MARROW_LIB="${RUNNER_TEMP}/marrow-bin/lib/libmarrow.so"
+          FUZZ_DIR="${RUNNER_TEMP}/fuzz-out"
+          FUZZ_HOME="${RUNNER_TEMP}/fuzz-home"
+          FUZZ_TMP="${RUNNER_TEMP}/fuzz-tmp"
+          FUZZ_WORK="${RUNNER_TEMP}/fuzz-work"
+          REPORT_PATH="${FUZZ_DIR}/report.json"
+          STDERR_PATH="${FUZZ_DIR}/stderr.log"
+
+          if [ ! -f "$CLOT_PATH" ]; then
+            echo "::error::Missing built .clot for marrow fuzz: ${CLOT_PATH}"
+            exit 1
+          fi
+          if [ ! -f "$MARROW_LIB" ]; then
+            echo "::error::Missing runtime library for marrow fuzz: ${MARROW_LIB}"
+            exit 1
+          fi
+
+          rm -rf "$FUZZ_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+          mkdir -p "$FUZZ_DIR" "$FUZZ_HOME" "$FUZZ_TMP" "$FUZZ_WORK"
+
+          echo "Running marrow fuzz on ${MOD_ID}@${MOD_VERSION} (mode=${FUZZ_MODE}, marrow=v${MARROW_VERSION}): ${FUZZ_REASON}"
+          set +e
+          (
+            cd "$FUZZ_WORK"
+            env -i \
+              PATH="/usr/local/bin:/usr/bin:/bin" \
+              HOME="$FUZZ_HOME" \
+              TMPDIR="$FUZZ_TMP" \
+              LANG="C.UTF-8" \
+              ALSOFT_DRIVERS="null" \
+              "$MARROW_BIN" fuzz \
+                --clot "$CLOT_PATH" \
+                --dll "$MARROW_LIB" \
+                --seed 0x6D6172726F77 \
+                --runs 200 \
+                --steps 100 \
+                --fault-rate 0.05 \
+                --timeout-sec 300 \
+                --out-dir "$FUZZ_DIR" \
+                --json
+          ) > "$REPORT_PATH" 2> "$STDERR_PATH"
+          FUZZ_RC=$?
+          set -e
+
+          if [ -s "$STDERR_PATH" ]; then
+            echo "--- marrow fuzz stderr ---"
+            head -c 65536 "$STDERR_PATH" | sed 's/^::/ ::/'
+            echo ""
+            echo "--- end stderr ---"
+          else
+            rm -f "$STDERR_PATH"
+          fi
+
+          bun scripts/clot-ci.ts fuzz-check "$REPORT_PATH" "$FUZZ_RC" "$FUZZ_MODE" "$MOD_ID" "$MOD_VERSION"
+
+      # Named fuzz-* (never clot-*) so publish-clot-target.yml and recover-clots.yml never pick it up.
+      - name: Upload marrow fuzz report and repros
+        if: ${{ !cancelled() && (steps.fuzz.outcome == 'failure' || steps.fuzz.outputs.upload_artifact == 'true') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.mod_id }}-${{ matrix.version }}-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/fuzz-out/report.json
+            ${{ runner.temp }}/fuzz-out/repro-*.json
+            ${{ runner.temp }}/fuzz-out/stderr.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - uses: actions/upload-artifact@v4
         with:

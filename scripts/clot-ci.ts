@@ -12,9 +12,14 @@
  *                       (args: <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash> [target])
  *   apply            -> additively appends verified clot-* layers from manifest.json to mods/<id>.json
  *                       (args: <manifest_json>)
+ *   fuzz-policy      -> decides whether and how to run marrow fuzz for a built .clot (prints JSON)
+ *                       (args: <mod_id> <version> <target> <marrow_version>)
+ *   fuzz-check       -> validates a marrow fuzz --json report and emits CI summary/outputs
+ *                       (args: <report_json> <exit_code> <enforce|advisory> <mod_id> <version>)
  *   self-test        -> runs unit checks for plan, safe ZIP extraction, and additive apply
  */
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -666,6 +671,346 @@ function cmdApply(manifestPath: string): void {
   console.log(`total added: ${totalAdded}`);
 }
 
+/** First Marrow release shipping `marrow fuzz` with the #528 and #593 harness fixes. */
+export const MIN_FUZZ_MARROW_VERSION = "0.3.8";
+
+/**
+ * Exact, already-published immutable mod versions tagged before their item
+ * conservation fixes landed. `marrow fuzz` still runs and uploads `report.json`
+ * plus any shrunk `repro-*.json` on violations, but conservation failures (exit
+ * 1) emit a warning instead of blocking `.clot` rebuilds. Harness errors (exit
+ * 2, crashes, or malformed reports) still fail closed. Newer versions are
+ * always strictly enforced.
+ */
+export const FUZZ_LEGACY_ADVISORY_VERSIONS: ReadonlyMap<string, string> = new Map([
+  ["enderio@0.0.4", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
+  ["enderio@0.0.5", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
+  ["enderio@0.0.6", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
+  ["laserio@0.0.3", "immutable release before MarrowMC/laserio#10, #11, and #13 (fixed in 0.0.5)"],
+  ["laserio@0.0.4", "immutable release before MarrowMC/laserio#10, #11, and #13 (fixed in 0.0.5)"],
+  ["mekanism@0.0.4", "immutable release before MarrowMC/mekanism#12 and #13 (fixed in 0.0.6)"],
+  ["mekanism@0.0.5", "immutable release before MarrowMC/mekanism#12 and #13 (fixed in 0.0.6)"],
+  ["refinedstorage@0.0.3", "immutable release before MarrowMC/refinedstorage#11 and #12 (fixed in 0.0.5)"],
+  ["refinedstorage@0.0.4", "immutable release before MarrowMC/refinedstorage#11 and #12 (fixed in 0.0.5)"],
+]);
+
+const SEMVER_PARTS_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+const MAX_SAMPLE_VIOLATIONS = 10;
+
+/** Returns true when `marrowVersion` is valid SemVer >= `MIN_FUZZ_MARROW_VERSION` (0.3.8). */
+export function supportsMarrowFuzz(marrowVersion: string): boolean {
+  if (typeof marrowVersion !== "string") return false;
+  const m = SEMVER_PARTS_RE.exec(marrowVersion);
+  if (!m) return false;
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  const patch = Number(m[3]);
+  const pre = m[4];
+  if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor) || !Number.isSafeInteger(patch)) {
+    return false;
+  }
+  if (major !== 0) return major > 0;
+  if (minor !== 3) return minor > 3;
+  if (patch !== 8) return patch > 8;
+  return pre === undefined;
+}
+
+export type FuzzMode = "skip" | "enforce" | "advisory";
+
+export interface FuzzPolicy {
+  run: boolean;
+  mode: FuzzMode;
+  reason: string;
+}
+
+/**
+ * Resolves whether `marrow fuzz` should run on a built `.clot`.
+ * Fails closed (throws) on malformed identifiers or missing mod/version entries,
+ * and strictly gates execution to `official === true` on `linux-x86_64`.
+ */
+export function resolveFuzzPolicy(
+  mod: any,
+  modId: string,
+  version: string,
+  target: string,
+  marrowVersion: string
+): FuzzPolicy {
+  if (!ID_RE.test(modId)) throw new Error(`invalid mod_id '${modId}'`);
+  if (!SAFE_TAG_VER_RE.test(version)) throw new Error(`invalid version '${version}'`);
+  if (!VALID_TARGETS.has(target)) throw new Error(`invalid target '${target}'`);
+  if (!SEMVER_RE.test(marrowVersion)) throw new Error(`invalid marrow_version '${marrowVersion}'`);
+  if (!mod || typeof mod !== "object" || mod.id !== modId) {
+    throw new Error(`mod metadata id mismatch for '${modId}'`);
+  }
+  const hasVersion = Array.isArray(mod.versions) && mod.versions.some((v: any) => v?.version === version);
+  if (!hasVersion) {
+    throw new Error(`${modId}@${version} not found in mod metadata`);
+  }
+
+  if (target !== "linux-x86_64") {
+    return { run: false, mode: "skip", reason: `target is ${target} (linux-x86_64 only)` };
+  }
+  if (mod.official !== true) {
+    return { run: false, mode: "skip", reason: "non-official mod (official: true only)" };
+  }
+  if (!supportsMarrowFuzz(marrowVersion)) {
+    return {
+      run: false,
+      mode: "skip",
+      reason: `Marrow v${marrowVersion} is older than v${MIN_FUZZ_MARROW_VERSION}`,
+    };
+  }
+  if (mod.side === "client") {
+    return { run: false, mode: "skip", reason: "client-only mod (side=client)" };
+  }
+  const advisoryReason = FUZZ_LEGACY_ADVISORY_VERSIONS.get(`${modId}@${version}`);
+  if (advisoryReason !== undefined) {
+    return { run: true, mode: "advisory", reason: advisoryReason };
+  }
+  return { run: true, mode: "enforce", reason: "official mod on linux-x86_64" };
+}
+
+function sanitizeLine(raw: unknown, maxLen = 240): string {
+  const s = String(raw ?? "")
+    .replace(/[\x00-\x1f\x7f]+/g, " ")
+    .trim();
+  return s.length > maxLen ? `${s.slice(0, maxLen - 3)}...` : s;
+}
+
+function escapeWorkflowCommand(raw: string): string {
+  return sanitizeLine(raw, 1000)
+    .replace(/%/g, "%25")
+    .replace(/\r/g, "%0D")
+    .replace(/\n/g, "%0A");
+}
+
+function escapeMarkdownInline(raw: string): string {
+  return sanitizeLine(raw, 300).replace(/[`|<>]/g, "_");
+}
+
+function isNonNegSafeInt(v: unknown): v is number {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+}
+
+export type FuzzOutcome = "pass" | "fail" | "advisory-fail" | "error";
+
+export interface FuzzCheckResult {
+  outcome: FuzzOutcome;
+  should_fail: boolean;
+  upload_artifact: boolean;
+  summary: string;
+  blocks_discovered: number;
+  blocks_fuzzed: number;
+  traps: number;
+  violations_count: number;
+  violation_kinds: Record<string, number>;
+  sample_violations: string[];
+}
+
+/**
+ * Evaluates a `marrow fuzz --json` (schema 1) report alongside the process exit code.
+ * Exit codes from `marrow fuzz`: 0 = pass, 1 = conservation failure, 2 = harness error.
+ */
+export function evaluateFuzzReport(
+  reportRaw: string,
+  exitCode: number,
+  mode: "enforce" | "advisory",
+  label: string,
+  advisoryReason = ""
+): FuzzCheckResult {
+  if (mode !== "enforce" && mode !== "advisory") {
+    throw new Error(`invalid fuzz mode '${String(mode)}' (expected enforce or advisory)`);
+  }
+  if (!Number.isSafeInteger(exitCode)) {
+    throw new Error(`invalid fuzz exit code '${String(exitCode)}'`);
+  }
+  const safeLabel = sanitizeLine(label, 128);
+  const makeError = (msg: string, partial?: Partial<FuzzCheckResult>): FuzzCheckResult => ({
+    outcome: "error",
+    should_fail: true,
+    upload_artifact: true,
+    summary: `${safeLabel}: marrow fuzz error (exit ${exitCode}): ${sanitizeLine(msg, 400)}`,
+    blocks_discovered: partial?.blocks_discovered ?? 0,
+    blocks_fuzzed: partial?.blocks_fuzzed ?? 0,
+    traps: partial?.traps ?? 0,
+    violations_count: partial?.violations_count ?? 0,
+    violation_kinds: partial?.violation_kinds ?? {},
+    sample_violations: partial?.sample_violations ?? [],
+  });
+
+  if (!reportRaw || !reportRaw.trim()) {
+    return makeError("missing or empty report.json");
+  }
+  let rep: any;
+  try {
+    rep = JSON.parse(reportRaw);
+  } catch (e: any) {
+    return makeError(`invalid JSON in report.json (${e?.message ?? "parse error"})`);
+  }
+  if (
+    !rep ||
+    typeof rep !== "object" ||
+    rep.schema !== 1 ||
+    typeof rep.ok !== "boolean" ||
+    (rep.status !== "pass" && rep.status !== "fail" && rep.status !== "error") ||
+    !isNonNegSafeInt(rep.runs) ||
+    !isNonNegSafeInt(rep.total_steps) ||
+    !isNonNegSafeInt(rep.blocks_discovered) ||
+    !isNonNegSafeInt(rep.blocks_fuzzed) ||
+    !isNonNegSafeInt(rep.traps) ||
+    !Array.isArray(rep.violations)
+  ) {
+    return makeError("report.json does not match marrow fuzz schema 1");
+  }
+
+  const kinds: Record<string, number> = {};
+  const samples: string[] = [];
+  for (const v of rep.violations) {
+    const kind = sanitizeLine(v?.kind ?? "unknown", 64) || "unknown";
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+    if (samples.length < MAX_SAMPLE_VIOLATIONS) {
+      const blockId = sanitizeLine(v?.block_id ?? "<unknown>", 96);
+      const ep = isNonNegSafeInt(v?.episode) ? String(v.episode) : "?";
+      const seed = sanitizeLine(v?.episode_seed_hex ?? "?", 32);
+      const rawSteps = isNonNegSafeInt(v?.raw_steps) ? String(v.raw_steps) : "?";
+      const shrunkSteps = isNonNegSafeInt(v?.shrunk_steps) ? String(v.shrunk_steps) : "?";
+      samples.push(`[${kind}] block=${blockId} ep=${ep} seed=${seed} steps=${rawSteps}->${shrunkSteps}`);
+    }
+  }
+  const kindSummary = Object.entries(kinds)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, n]) => `${k}=${n}`)
+    .join(", ");
+  const counts = {
+    blocks_discovered: rep.blocks_discovered,
+    blocks_fuzzed: rep.blocks_fuzzed,
+    traps: rep.traps,
+    violations_count: rep.violations.length,
+    violation_kinds: kinds,
+    sample_violations: samples,
+  };
+
+  if (rep.status === "error" || (exitCode !== 0 && exitCode !== 1)) {
+    const detail = typeof rep.error === "string" && rep.error.trim()
+      ? rep.error
+      : `unexpected status=${rep.status} exit=${exitCode}`;
+    return makeError(detail, counts);
+  }
+
+  if (exitCode === 0 && rep.ok === true && rep.status === "pass" && rep.traps === 0) {
+    const notes: string[] = [];
+    if (rep.blocks_fuzzed === 0) notes.push("no target blocks fuzzed");
+    if (rep.violations.length > 0) notes.push(`non-failing: ${kindSummary}`);
+    const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
+    return {
+      outcome: "pass",
+      should_fail: false,
+      upload_artifact: false,
+      summary: `${safeLabel}: marrow fuzz passed: ${rep.blocks_fuzzed}/${rep.blocks_discovered} blocks fuzzed, ${rep.runs} runs, ${rep.total_steps} steps, 0 traps${suffix}`,
+      ...counts,
+    };
+  }
+
+  if (exitCode === 1 && rep.ok === false && rep.status === "fail") {
+    const detail = `${rep.violations.length} violation(s)${kindSummary ? ` (${kindSummary})` : ""}, ${rep.traps} trap(s), ${rep.blocks_fuzzed}/${rep.blocks_discovered} blocks fuzzed`;
+    if (mode === "advisory") {
+      const why = advisoryReason ? ` [${sanitizeLine(advisoryReason, 200)}]` : "";
+      return {
+        outcome: "advisory-fail",
+        should_fail: false,
+        upload_artifact: true,
+        summary: `${safeLabel}: marrow fuzz found ${detail}; allowed in advisory mode${why}`,
+        ...counts,
+      };
+    }
+    return {
+      outcome: "fail",
+      should_fail: true,
+      upload_artifact: true,
+      summary: `${safeLabel}: marrow fuzz failed: ${detail}`,
+      ...counts,
+    };
+  }
+
+  return makeError(
+    `inconsistent report state (exit=${exitCode}, ok=${rep.ok}, status=${rep.status}, traps=${rep.traps})`,
+    counts
+  );
+}
+
+function cmdFuzzPolicy(modId: string, version: string, target: string, marrowVersion: string): void {
+  if (!ID_RE.test(modId)) throw new Error(`invalid mod_id '${modId}'`);
+  const modPath = join("mods", `${modId}.json`);
+  if (!existsSync(modPath)) throw new Error(`missing ${modPath}`);
+  const mod = JSON.parse(readFileSync(modPath, "utf8"));
+  const policy = resolveFuzzPolicy(mod, modId, version, target, marrowVersion);
+  console.log(JSON.stringify(policy));
+}
+
+function cmdFuzzCheck(
+  reportPath: string,
+  exitCodeRaw: string,
+  modeRaw: string,
+  modId: string,
+  version: string
+): number {
+  if (!ID_RE.test(modId) || !SAFE_TAG_VER_RE.test(version)) {
+    throw new Error("invalid mod_id or version");
+  }
+  if (!/^-?\d+$/.test(exitCodeRaw)) {
+    throw new Error(`invalid exit_code '${exitCodeRaw}'`);
+  }
+  if (modeRaw !== "enforce" && modeRaw !== "advisory") {
+    throw new Error(`invalid mode '${modeRaw}' (expected enforce or advisory)`);
+  }
+  const label = `${modId}@${version}`;
+  const raw = existsSync(reportPath) ? readFileSync(reportPath, "utf8") : "";
+  const advisoryReason = FUZZ_LEGACY_ADVISORY_VERSIONS.get(label) ?? "";
+  const res = evaluateFuzzReport(raw, Number(exitCodeRaw), modeRaw, label, advisoryReason);
+
+  if (res.outcome === "advisory-fail") {
+    console.log(`::warning::${escapeWorkflowCommand(res.summary)}`);
+  } else if (res.should_fail) {
+    console.log(`::error::${escapeWorkflowCommand(res.summary)}`);
+  } else {
+    console.log(res.summary);
+  }
+  for (const s of res.sample_violations) {
+    console.log(`  ${s}`);
+  }
+  if (res.violations_count > res.sample_violations.length) {
+    console.log(`  ... and ${res.violations_count - res.sample_violations.length} more (see report.json artifact)`);
+  }
+
+  const ghOut = process.env.GITHUB_OUTPUT;
+  if (ghOut) {
+    appendFileSync(
+      ghOut,
+      `outcome=${res.outcome}\nupload_artifact=${res.upload_artifact ? "true" : "false"}\n`,
+      "utf8"
+    );
+  }
+  const ghSummary = process.env.GITHUB_STEP_SUMMARY;
+  if (ghSummary) {
+    const lines = [
+      `### Conservation fuzz: \`${escapeMarkdownInline(label)}\``,
+      "",
+      `- **Outcome:** \`${res.outcome}\` (mode: \`${modeRaw}\`)`,
+      `- **Result:** ${escapeMarkdownInline(res.summary)}`,
+    ];
+    if (res.sample_violations.length > 0) {
+      lines.push("", "Sample findings:");
+      for (const s of res.sample_violations) {
+        lines.push(`- \`${escapeMarkdownInline(s)}\``);
+      }
+    }
+    lines.push("");
+    appendFileSync(ghSummary, lines.join("\n") + "\n", "utf8");
+  }
+
+  return res.should_fail ? 1 : 0;
+}
+
 function makeStoredZip(entries: Array<{ name: string; data: Uint8Array; symlink?: boolean }>): Uint8Array {
   const enc = new TextEncoder();
   const lfhParts: Uint8Array[] = [];
@@ -717,7 +1062,7 @@ function makeStoredZip(entries: Array<{ name: string; data: Uint8Array; symlink?
   return out;
 }
 
-function runSelfTest(): void {
+export function runSelfTest(): void {
   const rt = { marrow_version: "0.3.3", sdk_schema_hash: "0x8609CD4896C848AF", blood_version: "0.0.22", mc: "26.4.1" };
   const mod = {
     id: "demo",
@@ -1038,6 +1383,19 @@ async function main(): Promise<void> {
   if (cmd === "apply") {
     if (rest.length !== 1) throw new Error("usage: apply <manifest.json>");
     cmdApply(rest[0]);
+    return;
+  }
+  if (cmd === "fuzz-policy") {
+    if (rest.length !== 4) throw new Error("usage: fuzz-policy <mod_id> <version> <target> <marrow_version>");
+    cmdFuzzPolicy(rest[0], rest[1], rest[2], rest[3]);
+    return;
+  }
+  if (cmd === "fuzz-check") {
+    if (rest.length !== 5) {
+      throw new Error("usage: fuzz-check <report_json> <exit_code> <enforce|advisory> <mod_id> <version>");
+    }
+    const rc = cmdFuzzCheck(rest[0], rest[1], rest[2], rest[3], rest[4]);
+    if (rc !== 0) process.exit(rc);
     return;
   }
   throw new Error(`unknown subcommand '${cmd ?? ""}'`);
