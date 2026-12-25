@@ -245,6 +245,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-inmis-0.0.1-4300b5e946b6/inmis-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "94afb559a4422b0858c1dea33e0e34cf9a718d77012e00837387c06676d13b3f",
+          "size": 644800,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inmis-0.0.1-ab1cf759741a/inmis-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "bc5820654c36f08a5cda7c3f5d90a5bf09e35a6b1b7f810b1c9ae13757d2ad29",
+          "size": 641280,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inmis-0.0.1-ab1cf759741a/inmis-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

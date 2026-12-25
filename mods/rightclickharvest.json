@@ -333,6 +333,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.1-4300b5e946b6/rightclickharvest-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "dbe64e3647a420fda76f414b23fc6dada06fd136e7586ac98481433d89071cdd",
+          "size": 529152,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.1-ab1cf759741a/rightclickharvest-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "1c59c511b39c0099a2a2903928c6443be04ecd2de421ac3e695fa619c51c5640",
+          "size": 532096,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.1-ab1cf759741a/rightclickharvest-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -428,6 +488,66 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-4300b5e946b6/rightclickharvest-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9a8c8d4ca6e7f7bda1a215a8e2613234feb0db65ddddc82f460110f0778d873d",
+          "size": 531456,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-ab1cf759741a/rightclickharvest-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "bd8adafc257b5da81617654a24d8da5b111275e5f8c1faae8b864005b8f8a38d",
+          "size": 535936,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-ab1cf759741a/rightclickharvest-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

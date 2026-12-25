@@ -127,6 +127,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-4300b5e946b6/ironjetpacks-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "96e080020a0619aa9df91ea4b9b81f00862cb8ff4b5fd034fd5e110776aa3b2b",
+          "size": 989824,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-ab1cf759741a/ironjetpacks-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a9a90490b4fa1efae0f9d763cacfb1d358689a5ec0128aa5c68e5bc09045c4a3",
+          "size": 974400,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-ab1cf759741a/ironjetpacks-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "tinkersconstruct",
+  "name": "Tinkers' Construct",
+  "summary": "Forge modular tools, weapons, and armor from 99 materials and 339 modifiers with the Melter, Smeltery, Alloyer, Foundry, 72 fluids, and slime islands.",
+  "category": "gameplay",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/tinkersconstruct",
+  "upstream": {
+    "name": "Tinkers' Construct",
+    "repo": "SlimeKnights/TinkersConstruct",
+    "url": "https://github.com/SlimeKnights/TinkersConstruct",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/tinkersconstruct/v0.0.2/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Machines & automation",
+    "World generation",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Unofficial Marrow port of Tinkers' Construct 3.12.1.231 for Minecraft 26.4.1. Adds modular tools, weapons, and 3D layered armor, connected stations, the Melter, Smeltery, Alloyer, and Foundry with 72 fluids, connected glass, 11 brewable potions, naturally spawning Skyslime, Enderslime, and Terracube mobs, gadgets, and 6 lectern-ready guidebooks.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xAB1CF759741AB108",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "cac85a0cc25b08840d11667450c2e508ac19dd6217d2c3dc3b60f7c31d26a714",
+          "size": 243346,
+          "urls": [
+            "https://github.com/MarrowMC/tinkersconstruct/releases/download/v0.0.2/tinkersconstruct-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "050eba713196eb33f3d76242c1c8b9fdd94bfa995794a4f2844ed8cd92d68bae",
+          "size": 9252331,
+          "urls": [
+            "https://github.com/MarrowMC/tinkersconstruct/releases/download/v0.0.2/tinkersconstruct-assets-050eba71.zip"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "db26ecfc8b7505d4830a94c0ed017be0d9761811c763280f6c4f4e167150d07e",
+          "size": 19116480,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tinkersconstruct-0.0.2-ab1cf759741a/tinkersconstruct-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "da3a4a55497a70bfa8991ac9e663ba743409484cbdbdebfbaf47b378ac662d15",
+          "size": 19132928,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tinkersconstruct-0.0.2-ab1cf759741a/tinkersconstruct-0.0.2-linux-x86_64.clot"
+          ]
+        }
+      ]
+    }
+  ]
+}

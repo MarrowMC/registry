@@ -12,8 +12,12 @@
  *                       (args: <artifacts_dir> <out_dir> <marrow_version> <sdk_schema_hash> [target])
  *   apply            -> additively appends verified clot-* layers from manifest.json to mods/<id>.json
  *                       (args: <manifest_json>)
+ *   fuse-policy      -> decides whether marrow fuse should pass --allow-external-deps (prints JSON)
+ *                       (args: <mod_id> <version> <marrow_version>)
  *   fuzz-policy      -> decides whether and how to run marrow fuzz for a built .clot (prints JSON)
  *                       (args: <mod_id> <version> <target> <marrow_version>)
+ *   fetch-fuzz-deps  -> resolves, downloads, and verifies official transitive dep .clot files for marrow fuzz
+ *                       (args: <mod_id> <version> <target> <marrow_version> <sdk_schema_hash> <out_dir>)
  *   fuzz-check       -> validates a marrow fuzz --json report and emits CI summary/outputs
  *                       (args: <report_json> <exit_code> <enforce|advisory> <mod_id> <version>)
  *   self-test        -> runs unit checks for plan, safe ZIP extraction, and additive apply
@@ -36,7 +40,9 @@ import {
   CLOT_LAYER_KINDS,
   isAllowedDownloadUrl,
   isSdkDepId,
+  isTrustedClotUrl,
   isValidBmodAbi,
+  isValidCompatSchemaHashes,
   isValidDepId,
   isValidDepReq,
   isValidSdkOpCounts,
@@ -56,6 +62,23 @@ const SAFE_TAG_VER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z
 const EXTRACT_LAYER_KINDS = new Set(["code", "assets", "lang", "audio"]);
 const MAX_TOTAL_UNCOMP = 256 * 1024 * 1024;
 const MAX_MATRIX_JOBS = 256;
+const HEX64_RE = /^[0-9a-f]{64}$/;
+const ZERO_SDK_HASH = "0x0000000000000000";
+const MAX_CLOT_REDIRECT_HOPS = 5;
+const TRUSTED_CLOT_REDIRECT_HOSTS = new Set([
+  "objects.githubusercontent.com",
+  "release-assets.githubusercontent.com",
+  "github-releases.githubusercontent.com",
+]);
+
+/** First Marrow release shipping `marrow fuse --allow-external-deps` (MarrowMC/marrow#879). */
+export const MIN_EXTERNAL_DEPS_MARROW_VERSION = "0.3.10";
+/** Maximum transitive dependency depth (both BFS and longest DAG path) for `marrow fuzz`. */
+export const MAX_FUZZ_DEP_DEPTH = 32;
+/** Maximum transitive dependency `.clot` count mounted alongside a fuzzed `.clot` (below FZ_MAX_REPRO_CLOTS=256). */
+export const MAX_FUZZ_DEP_COUNT = 64;
+/** Maximum combined byte size of transitive dependency `.clot` files fetched for `marrow fuzz`. */
+export const MAX_FUZZ_DEPS_TOTAL_BYTES = 512 * 1024 * 1024;
 
 interface TargetSpec {
   target: "linux-x86_64" | "windows-x86_64" | "macos-arm64";
@@ -108,14 +131,17 @@ function extractEntryCompat(src: any, label: string): CompatMetadata {
   return out;
 }
 
-export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): {
+export interface RuntimeTarget {
   marrow_version: string;
   sdk_schema_hash: string;
   blood_version: string;
   mc: string;
   bmod_abi?: number;
   sdk_op_counts?: number[];
-} {
+  compatible_sdk_schema_hashes?: string[];
+}
+
+export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): RuntimeTarget {
   const cleanReq = requestedMarrowVer.trim().replace(/^v/, "");
   const wanted = cleanReq || String(runtime?.latest?.stable ?? "");
   if (!SEMVER_RE.test(wanted)) {
@@ -135,9 +161,17 @@ export function resolveRuntimeTarget(runtime: any, requestedMarrowVer: string): 
     throw new Error(`invalid blood version '${bloodVer}' in runtime.json`);
   }
   const mc = String(rel?.mc ?? runtime?.mc ?? "26.4.1");
-  // Never inherit top-level bmod_abi or sdk_op_counts onto a distinct older release entry.
-  const compat = extractEntryCompat(rel ?? runtime, `runtime.json for ${wanted}`);
-  return { marrow_version: wanted, sdk_schema_hash: sdkHash, blood_version: bloodVer, mc, ...compat };
+  // Never inherit top-level bmod_abi, sdk_op_counts, or compatible_sdk_schema_hashes onto a distinct older release entry.
+  const compatSrc = rel ?? runtime;
+  const compat = extractEntryCompat(compatSrc, `runtime.json for ${wanted}`);
+  const out: RuntimeTarget = { marrow_version: wanted, sdk_schema_hash: sdkHash, blood_version: bloodVer, mc, ...compat };
+  if (compatSrc?.compatible_sdk_schema_hashes !== undefined) {
+    if (!isValidCompatSchemaHashes(compatSrc.compatible_sdk_schema_hashes)) {
+      throw new Error(`invalid compatible_sdk_schema_hashes in runtime.json for ${wanted}`);
+    }
+    out.compatible_sdk_schema_hashes = [...compatSrc.compatible_sdk_schema_hashes];
+  }
+  return out;
 }
 
 export function resolveCompatMetadata(
@@ -197,8 +231,280 @@ export function resolveCompatMetadata(
 export interface SkippedDepEntry {
   mod_id: string;
   version: string;
+  target?: string;
   deps: ModDepSpec[];
   reason: string;
+}
+
+export interface FusePolicy {
+  allow_external_deps: boolean;
+  external_deps: ModDepSpec[];
+  reason: string;
+}
+
+export interface SelectedClotLayer {
+  kind: string;
+  blake3: string;
+  size: number;
+  sdk_schema_hash: string;
+  bmod_abi?: number;
+  marrow_version: string;
+  urls: string[];
+  exact: boolean;
+}
+
+export interface ResolvedFuzzDep {
+  mod_id: string;
+  version: string;
+  layer: SelectedClotLayer;
+}
+
+export type FuzzDepsFailureKind =
+  | "missing_clot"
+  | "non_official_dep"
+  | "missing_mod"
+  | "no_matching_version"
+  | "version_conflict"
+  | "cycle"
+  | "depth_exceeded"
+  | "count_exceeded"
+  | "size_exceeded";
+
+export type FuzzDepsResolution =
+  | { ok: true; deps: ResolvedFuzzDep[] }
+  | { ok: false; kind: FuzzDepsFailureKind; reason: string };
+
+interface ParsedSemver {
+  major: number;
+  minor: number;
+  patch: number;
+  pre: string;
+}
+
+const NUMERIC_IDENT_RE = /^\d+$/;
+const PRE_IDENT_RE = /^[0-9A-Za-z-]+$/;
+const CMP_WILDCARD_PARTS_RE = /^(?:([*xX])|(0|[1-9]\d*)\.[*xX](?:\.[*xX])?|(0|[1-9]\d*)\.(0|[1-9]\d*)\.[*xX])$/;
+const CMP_VER_PARTS_RE =
+  /^(>=|<=|>|<|=|\^|~)? *(0|[1-9]\d*)(?:\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?)?)?$/;
+
+function cmpAscii(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isValidPrerelease(pre: string): boolean {
+  if (pre.length === 0) return true;
+  for (const part of pre.split(".")) {
+    if (!part || !PRE_IDENT_RE.test(part)) return false;
+    if (NUMERIC_IDENT_RE.test(part) && part.length > 1 && part.startsWith("0")) return false;
+  }
+  return true;
+}
+
+function parseSemver(raw: string): ParsedSemver | null {
+  if (typeof raw !== "string") return null;
+  const m = SEMVER_PARTS_RE.exec(raw);
+  if (!m) return null;
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  const patch = Number(m[3]);
+  const pre = m[4] ?? "";
+  if (
+    !Number.isSafeInteger(major) ||
+    !Number.isSafeInteger(minor) ||
+    !Number.isSafeInteger(patch) ||
+    major > 0xffffffff ||
+    minor > 0xffffffff ||
+    patch > 0xffffffff ||
+    !isValidPrerelease(pre)
+  ) {
+    return null;
+  }
+  return { major, minor, patch, pre };
+}
+
+function comparePrerelease(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return 1;
+  if (b.length === 0) return -1;
+  const ap = a.split(".");
+  const bp = b.split(".");
+  const n = Math.min(ap.length, bp.length);
+  for (let i = 0; i < n; i++) {
+    const ai = ap[i];
+    const bi = bp[i];
+    if (ai === bi) continue;
+    const aNum = NUMERIC_IDENT_RE.test(ai);
+    const bNum = NUMERIC_IDENT_RE.test(bi);
+    if (aNum && bNum) {
+      if (ai.length !== bi.length) return ai.length < bi.length ? -1 : 1;
+      return cmpAscii(ai, bi);
+    }
+    if (aNum) return -1;
+    if (bNum) return 1;
+    return cmpAscii(ai, bi);
+  }
+  return ap.length < bp.length ? -1 : ap.length > bp.length ? 1 : 0;
+}
+
+/** Compares two SemVer 2.0.0 strings by precedence, returning -1, 0, 1, or null if either is invalid. */
+export function compareSemver(a: string, b: string): number | null {
+  const va = parseSemver(a);
+  const vb = parseSemver(b);
+  if (!va || !vb) return null;
+  if (va.major !== vb.major) return va.major < vb.major ? -1 : 1;
+  if (va.minor !== vb.minor) return va.minor < vb.minor ? -1 : 1;
+  if (va.patch !== vb.patch) return va.patch < vb.patch ? -1 : 1;
+  return comparePrerelease(va.pre, vb.pre);
+}
+
+function isNewerMarrow(a: string, b: string): boolean {
+  const va = parseSemver(a);
+  if (!va) return false;
+  const vb = parseSemver(b);
+  if (!vb) return true;
+  if (va.major !== vb.major) return va.major > vb.major;
+  if (va.minor !== vb.minor) return va.minor > vb.minor;
+  if (va.patch !== vb.patch) return va.patch > vb.patch;
+  return comparePrerelease(va.pre, vb.pre) > 0;
+}
+
+interface ParsedComparator {
+  op: "*" | "=" | ">" | ">=" | "<" | "<=" | "~" | "^";
+  major?: number;
+  minor?: number;
+  patch?: number;
+  pre: string;
+}
+
+function parseComparator(raw: string): ParsedComparator | null {
+  const wm = CMP_WILDCARD_PARTS_RE.exec(raw);
+  if (wm) {
+    if (wm[1] !== undefined) return { op: "*", pre: "" };
+    if (wm[2] !== undefined) {
+      const major = Number(wm[2]);
+      return major <= 0xffffffff ? { op: "*", major, pre: "" } : null;
+    }
+    const major = Number(wm[3]);
+    const minor = Number(wm[4]);
+    return major <= 0xffffffff && minor <= 0xffffffff ? { op: "*", major, minor, pre: "" } : null;
+  }
+  const vm = CMP_VER_PARTS_RE.exec(raw);
+  if (!vm) return null;
+  const op = (vm[1] ?? "^") as ParsedComparator["op"];
+  const major = Number(vm[2]);
+  const minor = vm[3] !== undefined ? Number(vm[3]) : undefined;
+  const patch = vm[4] !== undefined ? Number(vm[4]) : undefined;
+  const pre = vm[5] ?? "";
+  if (
+    major > 0xffffffff ||
+    (minor !== undefined && minor > 0xffffffff) ||
+    (patch !== undefined && patch > 0xffffffff) ||
+    !isValidPrerelease(pre)
+  ) {
+    return null;
+  }
+  return { op, major, minor, patch, pre };
+}
+
+function matchesComparator(c: ParsedComparator, v: ParsedSemver): boolean {
+  switch (c.op) {
+    case "*":
+      if (c.major === undefined) return true;
+      if (v.major !== c.major) return false;
+      if (c.minor !== undefined && v.minor !== c.minor) return false;
+      if (c.patch !== undefined) return v.patch === c.patch;
+      return true;
+    case "=":
+      if (c.major === undefined || v.major !== c.major) return false;
+      if (c.minor === undefined) return true;
+      if (v.minor !== c.minor) return false;
+      if (c.patch === undefined) return true;
+      return v.patch === c.patch && comparePrerelease(v.pre, c.pre) === 0;
+    case ">":
+      if (c.major === undefined) return false;
+      if (v.major !== c.major) return v.major > c.major;
+      if (c.minor === undefined) return false;
+      if (v.minor !== c.minor) return v.minor > c.minor;
+      if (c.patch === undefined) return false;
+      if (v.patch !== c.patch) return v.patch > c.patch;
+      return comparePrerelease(v.pre, c.pre) > 0;
+    case ">=":
+      if (c.major === undefined) return false;
+      if (v.major !== c.major) return v.major > c.major;
+      if (c.minor === undefined) return true;
+      if (v.minor !== c.minor) return v.minor > c.minor;
+      if (c.patch === undefined) return true;
+      if (v.patch !== c.patch) return v.patch > c.patch;
+      return comparePrerelease(v.pre, c.pre) >= 0;
+    case "<":
+      if (c.major === undefined) return false;
+      if (v.major !== c.major) return v.major < c.major;
+      if (c.minor === undefined) return false;
+      if (v.minor !== c.minor) return v.minor < c.minor;
+      if (c.patch === undefined) return false;
+      if (v.patch !== c.patch) return v.patch < c.patch;
+      return comparePrerelease(v.pre, c.pre) < 0;
+    case "<=":
+      if (c.major === undefined) return false;
+      if (v.major !== c.major) return v.major < c.major;
+      if (c.minor === undefined) return true;
+      if (v.minor !== c.minor) return v.minor < c.minor;
+      if (c.patch === undefined) return true;
+      if (v.patch !== c.patch) return v.patch < c.patch;
+      return comparePrerelease(v.pre, c.pre) <= 0;
+    case "~":
+      if (c.major === undefined || v.major !== c.major) return false;
+      if (c.minor === undefined) return true;
+      if (v.minor !== c.minor) return false;
+      if (c.patch === undefined) return true;
+      if (v.patch !== c.patch) return v.patch > c.patch;
+      return comparePrerelease(v.pre, c.pre) >= 0;
+    case "^":
+      if (c.major === undefined || v.major !== c.major) return false;
+      if (c.minor === undefined) return true;
+      if (c.patch !== undefined) {
+        if (c.major > 0) {
+          if (v.minor !== c.minor) return v.minor > c.minor;
+          if (v.patch !== c.patch) return v.patch > c.patch;
+          return comparePrerelease(v.pre, c.pre) >= 0;
+        }
+        if (c.minor > 0) {
+          if (v.minor !== c.minor) return false;
+          if (v.patch !== c.patch) return v.patch > c.patch;
+          return comparePrerelease(v.pre, c.pre) >= 0;
+        }
+        if (v.minor !== 0 || v.patch !== c.patch) return false;
+        return comparePrerelease(v.pre, c.pre) >= 0;
+      }
+      return c.major > 0 ? v.minor >= c.minor : v.minor === c.minor;
+  }
+}
+
+/**
+ * Evaluates a Marrow SemVer requirement against `version`, mirroring
+ * `packages/core/semver/req.blood` (Cargo caret/tilde and prerelease gating).
+ * Fails closed (`false`) on invalid versions or requirements.
+ */
+export function matchesSemverReq(version: string, req: string): boolean {
+  if (!isValidDepReq(req)) return false;
+  const v = parseSemver(version);
+  if (!v) return false;
+  for (const rawSet of req.split("||")) {
+    const cmps: ParsedComparator[] = [];
+    let ok = true;
+    for (const rawCmp of rawSet.split(",")) {
+      const c = parseComparator(rawCmp.replace(/^ +| +$/g, ""));
+      if (!c) return false;
+      cmps.push(c);
+      if (!matchesComparator(c, v)) ok = false;
+    }
+    if (!ok) continue;
+    if (v.pre.length === 0) return true;
+    if (cmps.some((c) => c.pre.length > 0 && c.major === v.major && c.minor === v.minor && c.patch === v.patch)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -242,9 +548,609 @@ export function extractExternalRequiredDeps(versionEntry: any, label = "version"
   return out;
 }
 
+/**
+ * Resolves whether `marrow fuse` should receive `--allow-external-deps`.
+ * Only returns `allow_external_deps: true` when the version declares non-empty
+ * external required `deps` AND `marrowVersion >= 0.3.10`. Fails closed (throws)
+ * on malformed inputs, self-deps, yanked/missing versions, or external deps on
+ * Marrow `< 0.3.10`.
+ */
+export function resolveFusePolicy(mod: any, modId: string, version: string, marrowVersion: string): FusePolicy {
+  if (!ID_RE.test(modId)) throw new Error(`invalid mod_id '${modId}'`);
+  if (!SAFE_TAG_VER_RE.test(version)) throw new Error(`invalid version '${version}'`);
+  if (!SEMVER_RE.test(marrowVersion)) throw new Error(`invalid marrow_version '${marrowVersion}'`);
+  if (!mod || typeof mod !== "object" || mod.id !== modId) {
+    throw new Error(`mod metadata id mismatch for '${modId}'`);
+  }
+  const v = Array.isArray(mod.versions) ? mod.versions.find((x: any) => x?.version === version) : undefined;
+  if (!v) throw new Error(`${modId}@${version} not found in mod metadata`);
+  if (v.yanked) throw new Error(`${modId}@${version} is yanked`);
+  const extDeps = extractExternalRequiredDeps(v, `${modId}@${version}`);
+  if (extDeps.some((d) => d.id === modId)) {
+    throw new Error(`${modId}@${version}: mod cannot depend on itself`);
+  }
+  if (extDeps.length === 0) {
+    return { allow_external_deps: false, external_deps: [], reason: "no external required deps" };
+  }
+  if (!supportsExternalDeps(marrowVersion)) {
+    const depSummary = extDeps.map((d) => `${d.id} ${d.req}`).join(", ");
+    throw new Error(
+      `${modId}@${version}: declares required external deps (${depSummary}); requires Marrow >= v${MIN_EXTERNAL_DEPS_MARROW_VERSION} (got v${marrowVersion})`
+    );
+  }
+  return {
+    allow_external_deps: true,
+    external_deps: extDeps,
+    reason: `declares ${extDeps.length} external required dep(s) on Marrow v${marrowVersion}`,
+  };
+}
+
+/**
+ * Selects the best compatible `clot-<target>` layer on `versionEntry` for `rt`.
+ * Prefers the first exact `sdk_schema_hash` match (layer override, else version
+ * hash). Otherwise, when `rt.bmod_abi >= 4` and `rt.compatible_sdk_schema_hashes`
+ * is present, selects the newest matching ABI-compatible layer by `marrow_version`
+ * SemVer (empty/unreadable counts as oldest; ties keep the first seen).
+ * Fails closed on missing/zero hashes, ABI mismatch, or untrusted URLs.
+ */
+export function selectCompatibleClotLayer(
+  versionEntry: any,
+  target: string,
+  rt: Pick<RuntimeTarget, "sdk_schema_hash" | "bmod_abi" | "sdk_op_counts" | "compatible_sdk_schema_hashes">
+): SelectedClotLayer | null {
+  const kind = `clot-${target}`;
+  if (!CLOT_LAYER_KINDS.has(kind)) return null;
+  if (typeof rt.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(rt.sdk_schema_hash)) return null;
+  const wantHashLower = rt.sdk_schema_hash.toLowerCase();
+  if (wantHashLower === ZERO_SDK_HASH) return null;
+
+  const compatSet = new Set<string>();
+  if (
+    rt.bmod_abi !== undefined &&
+    isValidBmodAbi(rt.bmod_abi) &&
+    rt.bmod_abi >= 4 &&
+    Array.isArray(rt.compatible_sdk_schema_hashes)
+  ) {
+    for (const h of rt.compatible_sdk_schema_hashes) {
+      if (typeof h === "string" && SDK_SCHEMA_HASH_RE.test(h) && h.toLowerCase() !== ZERO_SDK_HASH) {
+        compatSet.add(h.toLowerCase());
+      }
+    }
+  }
+
+  const vHash =
+    typeof versionEntry?.sdk_schema_hash === "string" && SDK_SCHEMA_HASH_RE.test(versionEntry.sdk_schema_hash)
+      ? versionEntry.sdk_schema_hash
+      : "";
+  const layers: any[] = Array.isArray(versionEntry?.layers) ? versionEntry.layers : [];
+  let best: SelectedClotLayer | null = null;
+
+  for (const l of layers) {
+    if (!l || typeof l !== "object" || l.kind !== kind) continue;
+    if (typeof l.blake3 !== "string" || !HEX64_RE.test(l.blake3)) continue;
+    if (!Number.isSafeInteger(l.size) || l.size <= 0 || l.size > MAX_CLOT_BYTES) continue;
+    if (!Array.isArray(l.urls) || l.urls.length === 0 || !l.urls.every((u: unknown) => isTrustedClotUrl(u))) continue;
+
+    let layerAbi: number | undefined;
+    if (l.bmod_abi !== undefined) {
+      if (!isValidBmodAbi(l.bmod_abi)) continue;
+      if (rt.bmod_abi !== undefined && l.bmod_abi !== rt.bmod_abi) continue;
+      layerAbi = l.bmod_abi;
+    }
+
+    let effHash = vHash;
+    if (l.sdk_schema_hash !== undefined) {
+      if (typeof l.sdk_schema_hash !== "string" || !SDK_SCHEMA_HASH_RE.test(l.sdk_schema_hash)) continue;
+      effHash = l.sdk_schema_hash;
+    }
+    if (!effHash) continue;
+    const effLower = effHash.toLowerCase();
+    if (effLower === ZERO_SDK_HASH) continue;
+
+    const mver = typeof l.marrow_version === "string" ? l.marrow_version : "";
+    const candidate: SelectedClotLayer = {
+      kind,
+      blake3: l.blake3,
+      size: l.size,
+      sdk_schema_hash: effHash,
+      ...(layerAbi !== undefined ? { bmod_abi: layerAbi } : {}),
+      marrow_version: mver,
+      urls: [...l.urls],
+      exact: effLower === wantHashLower,
+    };
+
+    if (candidate.exact) return candidate;
+    if (!compatSet.has(effLower)) continue;
+    if (l.sdk_op_counts !== undefined) {
+      if (!isValidSdkOpCounts(l.sdk_op_counts)) continue;
+      if (rt.sdk_op_counts !== undefined) {
+        if (l.sdk_op_counts.length > rt.sdk_op_counts.length) continue;
+        if (!l.sdk_op_counts.every((n: number, i: number) => n <= rt.sdk_op_counts![i])) continue;
+      }
+    }
+    if (!best || isNewerMarrow(mver, best.marrow_version)) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+function findCyclePath(adj: ReadonlyMap<string, ReadonlySet<string>>, start: string, target: string): string | null {
+  if (start === target) return `${start} -> ${start}`;
+  const parent = new Map<string, string | null>([[start, null]]);
+  const queue = [start];
+  for (let qi = 0; qi < queue.length; qi++) {
+    const cur = queue[qi];
+    for (const next of adj.get(cur) ?? []) {
+      if (parent.has(next)) continue;
+      parent.set(next, cur);
+      if (next === target) {
+        const rev = [target];
+        let p: string | null = cur;
+        while (p !== null) {
+          rev.push(p);
+          p = parent.get(p) ?? null;
+        }
+        rev.reverse();
+        rev.push(start);
+        return rev.join(" -> ");
+      }
+      queue.push(next);
+    }
+  }
+  return null;
+}
+
+function buildModsById(mods: ReadonlyArray<any>): Map<string, any> {
+  const map = new Map<string, any>();
+  for (const mod of mods) {
+    if (!mod || typeof mod !== "object" || typeof mod.id !== "string") continue;
+    if (!isValidDepId(mod.id) || isSdkDepId(mod.id)) continue;
+    if (map.has(mod.id)) {
+      throw new Error(`duplicate mod entry '${mod.id}'`);
+    }
+    map.set(mod.id, mod);
+  }
+  return map;
+}
+
+function loadRegistryMods(modsDir = "mods"): any[] {
+  if (!existsSync(modsDir)) return [];
+  const files = readdirSync(modsDir).filter((f) => f.endsWith(".json")).sort();
+  return files.map((f) => {
+    const stem = f.slice(0, -".json".length);
+    if (!isValidDepId(stem) || isSdkDepId(stem)) {
+      throw new Error(`invalid mod filename '${f}' in ${modsDir}`);
+    }
+    const mod = JSON.parse(readFileSync(join(modsDir, f), "utf8"));
+    if (!mod || typeof mod !== "object" || mod.id !== stem) {
+      throw new Error(`${join(modsDir, f)}: id '${String(mod?.id)}' does not match filename '${stem}'`);
+    }
+    return mod;
+  });
+}
+
+/**
+ * Resolves required transitive external dependencies of an `official: true` mod
+ * version strictly from `modsById` for `marrow fuzz` on `linux-x86_64`.
+ * Returns dependencies in deterministic dependency-first topological order
+ * (lexicographic tie-break), excluding `rootModId`. Every resolved dependency
+ * must be `official: true`, non-yanked, match the root Minecraft version, and
+ * carry a compatible `clot-linux-x86_64` layer on a trusted registry URL.
+ */
+export function resolveFuzzDeps(
+  modsById: ReadonlyMap<string, any>,
+  rootModId: string,
+  rootVersion: string,
+  rt: RuntimeTarget,
+  target = "linux-x86_64"
+): FuzzDepsResolution {
+  if (!isValidDepId(rootModId) || isSdkDepId(rootModId)) {
+    throw new Error(`invalid root mod_id '${rootModId}'`);
+  }
+  if (!SAFE_TAG_VER_RE.test(rootVersion)) {
+    throw new Error(`invalid root version '${rootVersion}'`);
+  }
+  if (target !== "linux-x86_64") {
+    throw new Error(`resolveFuzzDeps only supports linux-x86_64 (got '${target}')`);
+  }
+  const rootMod = modsById.get(rootModId);
+  if (!rootMod || rootMod.id !== rootModId) {
+    throw new Error(`root mod '${rootModId}' not found in registry`);
+  }
+  if (rootMod.official !== true) {
+    throw new Error(`refusing to resolve fuzz deps for non-official mod '${rootModId}'`);
+  }
+  const rootVer = Array.isArray(rootMod.versions)
+    ? rootMod.versions.find((x: any) => x?.version === rootVersion)
+    : undefined;
+  if (!rootVer) throw new Error(`${rootModId}@${rootVersion} not found in mod metadata`);
+  if (rootVer.yanked) throw new Error(`${rootModId}@${rootVersion} is yanked`);
+
+  const rootMc = typeof rootVer.mc === "string" && rootVer.mc.trim() ? rootVer.mc.trim() : rt.mc;
+  const rootDeps = extractExternalRequiredDeps(rootVer, `${rootModId}@${rootVersion}`);
+  if (rootDeps.length === 0) return { ok: true, deps: [] };
+
+  const selected = new Map<string, { version: string; layer: SelectedClotLayer | null; deps: ModDepSpec[] }>();
+  selected.set(rootModId, { version: rootVersion, layer: null, deps: rootDeps });
+  const adj = new Map<string, Set<string>>([[rootModId, new Set()]]);
+  const queue: Array<{ id: string; depth: number }> = [{ id: rootModId, depth: 0 }];
+  let totalBytes = 0;
+
+  for (let qi = 0; qi < queue.length; qi++) {
+    const cur = queue[qi];
+    const curNode = selected.get(cur.id)!;
+    const sortedDeps = [...curNode.deps].sort((a, b) => cmpAscii(a.id, b.id));
+    for (const dep of sortedDeps) {
+      if (dep.id === cur.id) {
+        return { ok: false, kind: "cycle", reason: `dependency cycle detected (${cur.id} -> ${dep.id})` };
+      }
+      const nextDepth = cur.depth + 1;
+      if (nextDepth > MAX_FUZZ_DEP_DEPTH) {
+        return {
+          ok: false,
+          kind: "depth_exceeded",
+          reason: `dependency depth exceeds max ${MAX_FUZZ_DEP_DEPTH} at ${cur.id} -> ${dep.id}`,
+        };
+      }
+      const existing = selected.get(dep.id);
+      if (existing) {
+        const cycle = findCyclePath(adj, dep.id, cur.id);
+        if (cycle) {
+          return { ok: false, kind: "cycle", reason: `dependency cycle detected (${cycle})` };
+        }
+        if (!matchesSemverReq(existing.version, dep.req)) {
+          return {
+            ok: false,
+            kind: "version_conflict",
+            reason: `dependency conflict for ${dep.id}: ${cur.id}@${curNode.version} requires ${dep.req}, already selected ${existing.version}`,
+          };
+        }
+        adj.get(cur.id)!.add(dep.id);
+        continue;
+      }
+
+      if (selected.size - 1 >= MAX_FUZZ_DEP_COUNT) {
+        return {
+          ok: false,
+          kind: "count_exceeded",
+          reason: `transitive dependency count exceeds max ${MAX_FUZZ_DEP_COUNT}`,
+        };
+      }
+      const depMod = modsById.get(dep.id);
+      if (!depMod || depMod.id !== dep.id) {
+        return {
+          ok: false,
+          kind: "missing_mod",
+          reason: `required dependency '${dep.id}' (from ${cur.id}@${curNode.version}) is not in mods/`,
+        };
+      }
+      if (depMod.official !== true) {
+        return {
+          ok: false,
+          kind: "non_official_dep",
+          reason: `required dependency '${dep.id}' is not official: true (refusing to load into marrow fuzz)`,
+        };
+      }
+
+      const rawVers: any[] = Array.isArray(depMod.versions) ? depMod.versions : [];
+      const cands: Array<{ v: any; idx: number }> = [];
+      for (let i = 0; i < rawVers.length; i++) {
+        const cv = rawVers[i];
+        if (!cv || typeof cv !== "object" || cv.yanked) continue;
+        if (typeof cv.version !== "string" || !SAFE_TAG_VER_RE.test(cv.version)) continue;
+        if (!parseSemver(cv.version)) continue;
+        const cvMc = typeof cv.mc === "string" && cv.mc.trim() ? cv.mc.trim() : rt.mc;
+        if (cvMc !== rootMc) continue;
+        if (!matchesSemverReq(cv.version, dep.req)) continue;
+        cands.push({ v: cv, idx: i });
+      }
+      if (cands.length === 0) {
+        return {
+          ok: false,
+          kind: "no_matching_version",
+          reason: `required dependency ${dep.id} (${dep.req}) has no non-yanked version for Minecraft ${rootMc}`,
+        };
+      }
+      cands.sort((a, b) => {
+        const c = compareSemver(b.v.version, a.v.version) ?? 0;
+        return c !== 0 ? c : b.idx - a.idx;
+      });
+
+      let chosenVer: any = null;
+      let chosenLayer: SelectedClotLayer | null = null;
+      for (const cand of cands) {
+        const layer = selectCompatibleClotLayer(cand.v, target, rt);
+        if (layer) {
+          chosenVer = cand.v;
+          chosenLayer = layer;
+          break;
+        }
+      }
+      if (!chosenVer || !chosenLayer) {
+        return {
+          ok: false,
+          kind: "missing_clot",
+          reason: `required dependency ${dep.id} (${dep.req}, newest matching ${cands[0].v.version}) has no compatible clot-${target} layer for Marrow v${rt.marrow_version} (${rt.sdk_schema_hash}) yet`,
+        };
+      }
+      if (totalBytes + chosenLayer.size > MAX_FUZZ_DEPS_TOTAL_BYTES) {
+        return {
+          ok: false,
+          kind: "size_exceeded",
+          reason: `transitive dependency .clot total size exceeds max ${MAX_FUZZ_DEPS_TOTAL_BYTES} bytes`,
+        };
+      }
+      const subDeps = extractExternalRequiredDeps(chosenVer, `${dep.id}@${chosenVer.version}`);
+      totalBytes += chosenLayer.size;
+      selected.set(dep.id, { version: chosenVer.version, layer: chosenLayer, deps: subDeps });
+      adj.set(dep.id, new Set());
+      adj.get(cur.id)!.add(dep.id);
+      queue.push({ id: dep.id, depth: nextDepth });
+    }
+  }
+
+  // Deterministic Kahn topological sort: dependencies before dependents, ASCII tie-break.
+  const inDegree = new Map<string, number>();
+  const dependents = new Map<string, string[]>();
+  for (const id of selected.keys()) {
+    inDegree.set(id, adj.get(id)!.size);
+    dependents.set(id, []);
+  }
+  for (const [u, deps] of adj.entries()) {
+    for (const d of deps) dependents.get(d)!.push(u);
+  }
+  const ready = [...selected.keys()].filter((id) => inDegree.get(id) === 0).sort(cmpAscii);
+  const order: string[] = [];
+  while (ready.length > 0) {
+    const id = ready.shift()!;
+    order.push(id);
+    for (const parent of dependents.get(id)!) {
+      const nextDeg = inDegree.get(parent)! - 1;
+      inDegree.set(parent, nextDeg);
+      if (nextDeg === 0) {
+        ready.push(parent);
+        ready.sort(cmpAscii);
+      }
+    }
+  }
+  if (order.length !== selected.size) {
+    return { ok: false, kind: "cycle", reason: "dependency cycle detected" };
+  }
+
+  // Also enforce MAX_FUZZ_DEP_DEPTH on the longest DAG path from rootModId (catches shortcut edges).
+  const longest = new Map<string, number>([[rootModId, 0]]);
+  for (let i = order.length - 1; i >= 0; i--) {
+    const u = order[i];
+    const du = longest.get(u);
+    if (du === undefined) continue;
+    for (const d of adj.get(u)!) {
+      const cand = du + 1;
+      if (cand > MAX_FUZZ_DEP_DEPTH) {
+        return {
+          ok: false,
+          kind: "depth_exceeded",
+          reason: `longest dependency path exceeds max ${MAX_FUZZ_DEP_DEPTH} at ${u} -> ${d}`,
+        };
+      }
+      if (cand > (longest.get(d) ?? -1)) longest.set(d, cand);
+    }
+  }
+
+  const deps: ResolvedFuzzDep[] = [];
+  for (const id of order) {
+    if (id === rootModId) continue;
+    const node = selected.get(id)!;
+    deps.push({ mod_id: id, version: node.version, layer: node.layer! });
+  }
+  return { ok: true, deps };
+}
+
+function isTrustedClotRedirectUrl(raw: string): boolean {
+  if (isTrustedClotUrl(raw)) return true;
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === "https:" &&
+      !u.port &&
+      !u.username &&
+      !u.password &&
+      TRUSTED_CLOT_REDIRECT_HOSTS.has(u.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function readResponseExactBounded(res: Response, expectedSize: number): Promise<Uint8Array> {
+  if (!res.body) {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length !== expectedSize) {
+      throw new Error(`size mismatch (expected ${expectedSize}, got ${buf.length})`);
+    }
+    return buf;
+  }
+  const reader = res.body.getReader();
+  const out = new Uint8Array(expectedSize);
+  let offset = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      if (offset + value.byteLength > expectedSize) {
+        try {
+          await reader.cancel();
+        } catch {
+          // Ignore stream cancellation error on oversized response.
+        }
+        throw new Error(`size mismatch (exceeded expected ${expectedSize} bytes)`);
+      }
+      out.set(value, offset);
+      offset += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (offset !== expectedSize) {
+    throw new Error(`size mismatch (expected ${expectedSize}, got ${offset})`);
+  }
+  return out;
+}
+
+/**
+ * Downloads a `.clot` from trusted registry release URLs with manual redirect
+ * host allowlisting, streaming byte-size enforcement, and BLAKE3-256 verification.
+ */
+export async function fetchTrustedClotBytes(
+  urls: readonly string[],
+  expectedSize: number,
+  expectedBlake3: string,
+  label: string,
+  fetchFn: typeof fetch = fetch
+): Promise<Uint8Array> {
+  if (!Number.isSafeInteger(expectedSize) || expectedSize <= 0 || expectedSize > MAX_CLOT_BYTES) {
+    throw new Error(`${label}: invalid expected .clot size ${String(expectedSize)}`);
+  }
+  if (typeof expectedBlake3 !== "string" || !HEX64_RE.test(expectedBlake3)) {
+    throw new Error(`${label}: invalid expected .clot blake3`);
+  }
+  let lastErr = "no mirror URL";
+  for (const startUrl of urls) {
+    if (!isTrustedClotUrl(startUrl)) {
+      lastErr = `refusing untrusted clot URL`;
+      continue;
+    }
+    try {
+      let current = startUrl;
+      let res: Response | null = null;
+      for (let hop = 0; hop <= MAX_CLOT_REDIRECT_HOPS; hop++) {
+        const r = await fetchFn(current, {
+          redirect: "manual",
+          headers: { "Accept-Encoding": "identity" },
+          signal: AbortSignal.timeout(120_000),
+        });
+        if (r.status >= 300 && r.status < 400) {
+          const loc = r.headers.get("location");
+          try {
+            await r.body?.cancel();
+          } catch {
+            // Ignore cancellation errors on redirect responses.
+          }
+          if (!loc) throw new Error("redirect missing Location header");
+          const next = new URL(loc, current).toString();
+          if (!isTrustedClotRedirectUrl(next)) {
+            throw new Error("refusing clot redirect to untrusted URL");
+          }
+          current = next;
+          continue;
+        }
+        res = r;
+        break;
+      }
+      if (!res) throw new Error("too many redirects");
+      if (!res.ok) {
+        try {
+          await res.body?.cancel();
+        } catch {
+          // Ignore cancellation errors on failed responses.
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const ceHeader = (res.headers.get("content-encoding") ?? "").trim().toLowerCase();
+      const clHeader = res.headers.get("content-length");
+      if ((!ceHeader || ceHeader === "identity") && clHeader !== null && clHeader.trim() !== "") {
+        const cl = Number(clHeader);
+        if (!Number.isSafeInteger(cl) || cl !== expectedSize) {
+          try {
+            await res.body?.cancel();
+          } catch {
+            // Ignore cancellation errors on mismatched responses.
+          }
+          throw new Error(`content-length mismatch (expected ${expectedSize}, got ${sanitizeLine(clHeader, 32)})`);
+        }
+      }
+      const buf = await readResponseExactBounded(res, expectedSize);
+      const got = blake3Hex(buf);
+      if (got !== expectedBlake3) {
+        throw new Error(`blake3 mismatch (expected ${expectedBlake3}, got ${got})`);
+      }
+      return buf;
+    } catch (e: any) {
+      lastErr = sanitizeLine(e?.message ?? String(e), 300);
+    }
+  }
+  throw new Error(`failed to fetch verified .clot for ${label}: ${lastErr}`);
+}
+
+/**
+ * Fetches and statically verifies resolved `official: true` dependency `.clot`
+ * files into `outDir` (confined to `outDir`, exact size + BLAKE3-256 + `scanClotBinary`).
+ * Returns written absolute paths in the same dependency-first order as `deps`.
+ */
+export async function fetchFuzzDeps(
+  deps: readonly ResolvedFuzzDep[],
+  outDir: string,
+  fetchFn: typeof fetch = fetch,
+  expectedBmodAbi?: number
+): Promise<string[]> {
+  if (deps.length === 0) return [];
+  if (deps.length > MAX_FUZZ_DEP_COUNT) {
+    throw new Error(`dependency .clot count exceeds max ${MAX_FUZZ_DEP_COUNT}`);
+  }
+  const root = resolve(outDir);
+  mkdirSync(root, { recursive: true });
+  const seen = new Set<string>();
+  const paths: string[] = [];
+  let totalBytes = 0;
+
+  for (const dep of deps) {
+    if (!isValidDepId(dep.mod_id) || isSdkDepId(dep.mod_id) || !SAFE_TAG_VER_RE.test(dep.version)) {
+      throw new Error("invalid dependency mod_id or version");
+    }
+    if (dep.layer.kind !== "clot-linux-x86_64") {
+      throw new Error(`unexpected dependency layer kind '${dep.layer.kind}'`);
+    }
+    if (!Number.isSafeInteger(dep.layer.size) || dep.layer.size <= 0 || dep.layer.size > MAX_CLOT_BYTES) {
+      throw new Error(`invalid dependency .clot size for ${dep.mod_id}@${dep.version}`);
+    }
+    totalBytes += dep.layer.size;
+    if (totalBytes > MAX_FUZZ_DEPS_TOTAL_BYTES) {
+      throw new Error(`transitive dependency .clot total size exceeds max ${MAX_FUZZ_DEPS_TOTAL_BYTES} bytes`);
+    }
+    const fileName = `${dep.mod_id}-${dep.version}-linux-x86_64.clot`;
+    const dst = resolve(root, fileName);
+    if (!dst.startsWith(root + sep)) {
+      throw new Error(`dependency .clot path escapes output directory: ${fileName}`);
+    }
+    if (seen.has(dst)) {
+      throw new Error(`duplicate dependency .clot destination: ${fileName}`);
+    }
+    seen.add(dst);
+
+    const label = `${dep.mod_id}@${dep.version}`;
+    const bytes = await fetchTrustedClotBytes(dep.layer.urls, dep.layer.size, dep.layer.blake3, label, fetchFn);
+    const errs = scanClotBinary(bytes, {
+      expectedModId: dep.mod_id,
+      expectedVersion: dep.version,
+      expectedSdkSchemaHash: dep.layer.sdk_schema_hash,
+      expectedBmodAbi: dep.layer.bmod_abi ?? expectedBmodAbi,
+    });
+    if (errs.length > 0) {
+      throw new Error(`dependency .clot ${label} failed verification: ${errs.join("; ")}`);
+    }
+    writeFileSync(dst, bytes);
+    paths.push(dst);
+    console.error(
+      `fetched fuzz dep ${label} (${bytes.length} B, sdk=${dep.layer.sdk_schema_hash}, blake3=${dep.layer.blake3})`
+    );
+  }
+  return paths;
+}
+
 export function buildPlan(
   mods: any[],
-  rt: { marrow_version: string; sdk_schema_hash: string; blood_version: string; mc: string },
+  rt: RuntimeTarget,
   filterModId: string,
   filterVersion: string,
   filterTarget = ""
@@ -260,6 +1166,8 @@ export function buildPlan(
   }
   const activeTargets = filterTarget ? TARGETS.filter((t) => t.target === filterTarget) : TARGETS;
   const wantHashLower = rt.sdk_schema_hash.toLowerCase();
+  const canExternalDeps = supportsExternalDeps(rt.marrow_version);
+  const modsById = buildModsById(mods);
   const include: any[] = [];
   const skippedDeps: SkippedDepEntry[] = [];
   for (const mod of mods) {
@@ -284,25 +1192,47 @@ export function buildPlan(
       }
       const missingTargets = activeTargets.filter((t) => !present.has(t.kind));
       if (missingTargets.length === 0) continue;
-      // Released marrow fuse (through v0.3.9) has no flag to emit a standalone
-      // single-mod .clot with external runtime deps preserved in MCAT. Never
-      // bundle dependencies into the dependent's .clot (double-loads when
-      // mounted alongside the dep's own .clot, breaks single-mod pack_swap and
-      // marrow sync cap checks) or strip deps from marrow.blood.
-      if (extDeps.length > 0) {
+      // Marrow < v0.3.10 lacks `marrow fuse --allow-external-deps`, so older
+      // backfills keep skipping standalone builds for mods with external deps.
+      if (extDeps.length > 0 && !canExternalDeps) {
         const depSummary = extDeps.map((d) => `${d.id} ${d.req}`).join(", ");
         skippedDeps.push({
           mod_id: mod.id,
           version: v.version,
           deps: extDeps,
           reason: sanitizeLine(
-            `declares required external deps (${depSummary}); standalone single-mod .clot builds are skipped until marrow fuse supports external deps (Marrow v${rt.marrow_version})`,
+            `declares required external deps (${depSummary}); standalone single-mod .clot builds require Marrow >= v${MIN_EXTERNAL_DEPS_MARROW_VERSION} (got v${rt.marrow_version})`,
             500
           ),
         });
         continue;
       }
       for (const t of missingTargets) {
+        if (extDeps.length > 0 && t.target === "linux-x86_64") {
+          const fuzzPolicy = resolveFuzzPolicy(mod, mod.id, v.version, t.target, rt.marrow_version);
+          if (fuzzPolicy.run) {
+            const depRes = resolveFuzzDeps(modsById, mod.id, v.version, rt, t.target);
+            if (!depRes.ok) {
+              if (
+                depRes.kind === "cycle" ||
+                depRes.kind === "depth_exceeded" ||
+                depRes.kind === "count_exceeded" ||
+                depRes.kind === "size_exceeded" ||
+                depRes.kind === "missing_mod"
+              ) {
+                throw new Error(`${mod.id}@${v.version}: ${depRes.reason}`);
+              }
+              skippedDeps.push({
+                mod_id: mod.id,
+                version: v.version,
+                target: t.target,
+                deps: extDeps,
+                reason: sanitizeLine(`[${t.target}] ${depRes.reason}`, 500),
+              });
+              continue;
+            }
+          }
+        }
         include.push({
           mod_id: mod.id,
           version: v.version,
@@ -314,6 +1244,7 @@ export function buildPlan(
           marrow_version: rt.marrow_version,
           sdk_schema_hash: rt.sdk_schema_hash,
           blood_version: rt.blood_version,
+          allow_external_deps: extDeps.length > 0,
         });
       }
     }
@@ -760,13 +1691,15 @@ export const MIN_FUZZ_MARROW_VERSION = "0.3.8";
 
 /**
  * Exact, already-published immutable mod versions tagged before their item
- * conservation fixes landed. `marrow fuzz` still runs and uploads `report.json`
- * plus any shrunk `repro-*.json` on violations, but conservation failures (exit
- * 1) emit a warning instead of blocking `.clot` rebuilds. Harness errors (exit
- * 2, crashes, or malformed reports) still fail closed. Newer versions are
- * always strictly enforced.
+ * conservation fixes or `marrow fuzz` oracle fixes landed. `marrow fuzz` still
+ * runs and uploads `report.json` plus any shrunk `repro-*.json` on violations,
+ * but conservation failures (exit 1) emit a warning instead of blocking `.clot`
+ * rebuilds. Harness errors (exit 2, crashes, or malformed reports) still fail
+ * closed. Newer versions are always strictly enforced.
  */
 export const FUZZ_LEGACY_ADVISORY_VERSIONS: ReadonlyMap<string, string> = new Map([
+  ["artifacts@0.0.2", "immutable release hitting marrow fuzz accessories quick-equip void false positive (MarrowMC/registry#160; enforced for 0.0.4+)"],
+  ["artifacts@0.0.3", "immutable release hitting marrow fuzz accessories quick-equip void false positive (MarrowMC/registry#160; enforced for 0.0.4+)"],
   ["enderio@0.0.4", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.5", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
   ["enderio@0.0.6", "immutable release before MarrowMC/enderio#20 and #19 (fixed for 0.0.7+)"],
@@ -787,22 +1720,23 @@ export const FUZZ_LEGACY_ADVISORY_VERSIONS: ReadonlyMap<string, string> = new Ma
 const SEMVER_PARTS_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 const MAX_SAMPLE_VIOLATIONS = 10;
 
+function semverAtLeast(version: string, minMajor: number, minMinor: number, minPatch: number): boolean {
+  const v = parseSemver(version);
+  if (!v) return false;
+  if (v.major !== minMajor) return v.major > minMajor;
+  if (v.minor !== minMinor) return v.minor > minMinor;
+  if (v.patch !== minPatch) return v.patch > minPatch;
+  return v.pre.length === 0;
+}
+
 /** Returns true when `marrowVersion` is valid SemVer >= `MIN_FUZZ_MARROW_VERSION` (0.3.8). */
 export function supportsMarrowFuzz(marrowVersion: string): boolean {
-  if (typeof marrowVersion !== "string") return false;
-  const m = SEMVER_PARTS_RE.exec(marrowVersion);
-  if (!m) return false;
-  const major = Number(m[1]);
-  const minor = Number(m[2]);
-  const patch = Number(m[3]);
-  const pre = m[4];
-  if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor) || !Number.isSafeInteger(patch)) {
-    return false;
-  }
-  if (major !== 0) return major > 0;
-  if (minor !== 3) return minor > 3;
-  if (patch !== 8) return patch > 8;
-  return pre === undefined;
+  return semverAtLeast(marrowVersion, 0, 3, 8);
+}
+
+/** Returns true when `marrowVersion` is valid SemVer >= `MIN_EXTERNAL_DEPS_MARROW_VERSION` (0.3.10). */
+export function supportsExternalDeps(marrowVersion: string): boolean {
+  return semverAtLeast(marrowVersion, 0, 3, 10);
 }
 
 export type FuzzMode = "skip" | "enforce" | "advisory";
@@ -1028,6 +1962,15 @@ export function evaluateFuzzReport(
   );
 }
 
+function cmdFusePolicy(modId: string, version: string, marrowVersion: string): void {
+  if (!ID_RE.test(modId)) throw new Error(`invalid mod_id '${modId}'`);
+  const modPath = join("mods", `${modId}.json`);
+  if (!existsSync(modPath)) throw new Error(`missing ${modPath}`);
+  const mod = JSON.parse(readFileSync(modPath, "utf8"));
+  const policy = resolveFusePolicy(mod, modId, version, marrowVersion);
+  console.log(JSON.stringify(policy));
+}
+
 function cmdFuzzPolicy(modId: string, version: string, target: string, marrowVersion: string): void {
   if (!ID_RE.test(modId)) throw new Error(`invalid mod_id '${modId}'`);
   const modPath = join("mods", `${modId}.json`);
@@ -1035,6 +1978,53 @@ function cmdFuzzPolicy(modId: string, version: string, target: string, marrowVer
   const mod = JSON.parse(readFileSync(modPath, "utf8"));
   const policy = resolveFuzzPolicy(mod, modId, version, target, marrowVersion);
   console.log(JSON.stringify(policy));
+}
+
+async function cmdFetchFuzzDeps(
+  modId: string,
+  version: string,
+  target: string,
+  marrowVersion: string,
+  sdkSchemaHash: string,
+  outDir: string
+): Promise<void> {
+  if (!isValidDepId(modId) || isSdkDepId(modId) || !SAFE_TAG_VER_RE.test(version)) {
+    throw new Error("invalid mod_id or version");
+  }
+  if (target !== "linux-x86_64") {
+    throw new Error(`fetch-fuzz-deps only supports linux-x86_64 (got '${target}')`);
+  }
+  if (!SEMVER_RE.test(marrowVersion) || !SDK_SCHEMA_HASH_RE.test(sdkSchemaHash)) {
+    throw new Error("invalid marrow_version or sdk_schema_hash");
+  }
+  const runtime = JSON.parse(readFileSync("runtime.json", "utf8"));
+  const rt = resolveRuntimeTarget(runtime, marrowVersion);
+  if (rt.sdk_schema_hash.toLowerCase() !== sdkSchemaHash.toLowerCase()) {
+    throw new Error(
+      `runtime.json sdk_schema_hash '${rt.sdk_schema_hash}' does not match planned '${sdkSchemaHash}' for ${marrowVersion}`
+    );
+  }
+  const modsById = buildModsById(loadRegistryMods("mods"));
+  const rootMod = modsById.get(modId);
+  if (!rootMod) throw new Error(`missing mods/${modId}.json`);
+  const policy = resolveFuzzPolicy(rootMod, modId, version, target, marrowVersion);
+  if (!policy.run) {
+    throw new Error(`refusing to fetch fuzz deps for ${modId}@${version}: ${policy.reason}`);
+  }
+  const resolved = resolveFuzzDeps(modsById, modId, version, rt, target);
+  if (!resolved.ok) {
+    throw new Error(`${modId}@${version}: ${resolved.reason}`);
+  }
+  const paths = await fetchFuzzDeps(resolved.deps, outDir, fetch, rt.bmod_abi);
+  const clots = resolved.deps.map((d, i) => ({
+    mod_id: d.mod_id,
+    version: d.version,
+    blake3: d.layer.blake3,
+    size: d.layer.size,
+    sdk_schema_hash: d.layer.sdk_schema_hash,
+    path: paths[i],
+  }));
+  console.log(JSON.stringify({ clots }));
 }
 
 function cmdFuzzCheck(
@@ -1439,8 +2429,7 @@ async function main(): Promise<void> {
   if (cmd === "plan") {
     const runtime = JSON.parse(readFileSync("runtime.json", "utf8"));
     const rt = resolveRuntimeTarget(runtime, process.env.MARROW_VERSION ?? "");
-    const modFiles = existsSync("mods") ? readdirSync("mods").filter((f) => f.endsWith(".json")).sort() : [];
-    const mods = modFiles.map((f) => JSON.parse(readFileSync(join("mods", f), "utf8")));
+    const mods = loadRegistryMods("mods");
     const plan = buildPlan(
       mods,
       rt,
@@ -1475,9 +2464,21 @@ async function main(): Promise<void> {
     cmdApply(rest[0]);
     return;
   }
+  if (cmd === "fuse-policy") {
+    if (rest.length !== 3) throw new Error("usage: fuse-policy <mod_id> <version> <marrow_version>");
+    cmdFusePolicy(rest[0], rest[1], rest[2]);
+    return;
+  }
   if (cmd === "fuzz-policy") {
     if (rest.length !== 4) throw new Error("usage: fuzz-policy <mod_id> <version> <target> <marrow_version>");
     cmdFuzzPolicy(rest[0], rest[1], rest[2], rest[3]);
+    return;
+  }
+  if (cmd === "fetch-fuzz-deps") {
+    if (rest.length !== 6) {
+      throw new Error("usage: fetch-fuzz-deps <mod_id> <version> <target> <marrow_version> <sdk_schema_hash> <out_dir>");
+    }
+    await cmdFetchFuzzDeps(rest[0], rest[1], rest[2], rest[3], rest[4], rest[5]);
     return;
   }
   if (cmd === "fuzz-check") {

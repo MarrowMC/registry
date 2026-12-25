@@ -211,6 +211,221 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-4300b5e946b6/theoneprobe-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "cdf83b25f41eb3a03ec5dcc76cc0fdf76aaa24a2450b8b8b06df54a9b332d4ef",
+          "size": 557440,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-ab1cf759741a/theoneprobe-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2a0312a5cd07880ee55d07bc43fec4cb48320aecd1c13b07c07b52984ed072fb",
+          "size": 621952,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-ab1cf759741a/theoneprobe-0.0.1-linux-x86_64.clot"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Hides the probe tooltip while the F3 debug screen is open, including BetterF3, so it no longer overlaps debug text, and updates compatibility for Marrow 0.3.8 and newer.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ed046dcf72a9e541c03195b1bfb97f7b0e10420f4d853a898c93e15a25e168cb",
+          "size": 97268,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.2/theoneprobe-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ff2f79138b4bbdcabc68e4591562dfb1e4dee000453c11efddd5f1a866bebd5f",
+          "size": 11882,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.2/theoneprobe-assets-ff2f7913.zip"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8b7898c64072e89a3a96c0bc4e8f108d6490b6772feccd5199faa7d5f166442b",
+          "size": 558464,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-ab1cf759741a/theoneprobe-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ad5ed3b3e6c9f77e24049911101ed2967e6ba80e395ef17b1e9b971b53b1d359",
+          "size": 622720,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-ab1cf759741a/theoneprobe-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "307696f4f40314e9ccacbac5cdc53522258b7bf8615a7ed7a89522950df8370f",
+          "size": 558464,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-4300b5e946b6/theoneprobe-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f1121c5c0a0b836b186e810e0770493f89fd76a4947d5b719fb9f2a38bf5c61e",
+          "size": 622528,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-4300b5e946b6/theoneprobe-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

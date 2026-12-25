@@ -1218,7 +1218,7 @@ describe("canonical capability permissions (#42)", () => {
       expect(label.includes("\u2014")).toBe(false);
     }
     expect(CAP_PERMISSIONS.Mic).toBe("Use your microphone");
-    expect(CAP_PERMISSIONS.Files).toBe("Read mod config files");
+    expect(CAP_PERMISSIONS.Files).toBe("Read mod config & read/write mod exports");
     expect(CAP_PERMISSIONS.Cache).toBe("Store local cache data");
     expect(CAP_PERMISSIONS.Audio).toBe("Play sound");
   });
@@ -1226,7 +1226,7 @@ describe("canonical capability permissions (#42)", () => {
   test("derivePermissions deduplicates, accepts optional leading dot, and puts Mic first among engine caps", () => {
     expect(derivePermissions(["Hud", "Mic", ".Hud", "Render", "Files"])).toEqual([
       "Use your microphone",
-      "Read mod config files",
+      "Read mod config & read/write mod exports",
       "Graphics & effects",
       "On-screen UI",
     ]);
@@ -2253,5 +2253,89 @@ describe("ZIP entry-count limits by layer kind (#130)", () => {
       { fetchOptions: { fetchFn: makeFetch(overCode), retryDelaysMs: [] } }
     );
     expect(codeErrs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (4097 > 4096)"]);
+  });
+});
+
+describe("non-empty versions and first-version auto-merge guard (#153)", () => {
+  const makeDemoPack = (versions: any[]) => ({
+    schema: 1,
+    id: "demo-pack",
+    name: "Demo Pack",
+    summary: "A small demo pack for validator tests.",
+    owners: ["alice"],
+    author: "Alice",
+    official: false,
+    mc: "26.4.1",
+    versions,
+  });
+
+  test("rejects empty or non-array versions in validateMod and validatePack", () => {
+    for (const bad of [[], null, undefined, "0.0.1", {}]) {
+      const modErrs: string[] = [];
+      validateMod(makeMod(bad as any), "demo", modErrs);
+      expect(modErrs).toContain("mods/demo.json: versions must be a non-empty array");
+
+      const packErrs: string[] = [];
+      validatePack(makeDemoPack(bad as any), "demo-pack", new Set(["demo"]), new Set(), packErrs);
+      expect(packErrs).toContain("packs/demo-pack.json: versions must be a non-empty array");
+    }
+  });
+
+  test("evaluateModDiff forces manual review when prev has no published versions", () => {
+    const firstVer = makeVer({ version: "0.0.1", caps: [] });
+    for (const prevVersions of [[], undefined]) {
+      const prev = makeMod(prevVersions as any);
+      const cur = makeMod([firstVer]);
+      const diff = evaluateModDiff(prev, cur, "mods/demo.json", "alice");
+      expect(diff.errors).toEqual([]);
+      expect(diff.autoMerge).toBe(false);
+      expect(diff.reason).toContain("no previously published versions");
+      expect(diff.layersToFetch).toHaveLength(1);
+    }
+  });
+
+  test("CLI forces manual review when a pack transitions from empty versions to its first version", () => {
+    const dir = mkdtempSync(join(tmpdir(), "marrow-reg-emptyver-"));
+    const script = join(import.meta.dir, "validate.ts");
+    const runGit = (args: string[]) => {
+      const r = Bun.spawnSync(["git", ...args], {
+        cwd: dir,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Test",
+          GIT_AUTHOR_EMAIL: "test@example.com",
+          GIT_COMMITTER_NAME: "Test",
+          GIT_COMMITTER_EMAIL: "test@example.com",
+        },
+      });
+      if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr.toString("utf8")}`);
+    };
+    try {
+      mkdirSync(join(dir, "mods"));
+      mkdirSync(join(dir, "packs"));
+      writeFileSync(join(dir, "mods", "demo.json"), JSON.stringify(makeMod([makeVer()]), null, 2));
+      writeFileSync(join(dir, "packs", "demo-pack.json"), JSON.stringify(makeDemoPack([]), null, 2));
+      runGit(["init", "-q", "-b", "main"]);
+      runGit(["add", "-A"]);
+      runGit(["commit", "-q", "-m", "seed empty pack"]);
+
+      const withFirst = makeDemoPack([
+        { version: "0.0.1", released: "2026-12-26", mods: [{ id: "demo", version: "0.0.1" }] },
+      ]);
+      writeFileSync(join(dir, "packs", "demo-pack.json"), JSON.stringify(withFirst, null, 2));
+      runGit(["add", "packs/demo-pack.json"]);
+      runGit(["commit", "-q", "-m", "add first pack version"]);
+
+      const res = Bun.spawnSync([process.execPath, script, "--base", "HEAD~1", "--author", "alice", "--json"], {
+        cwd: dir,
+      });
+      expect(res.exitCode).toBe(0);
+      const parsed = JSON.parse(res.stdout.toString("utf8"));
+      expect(parsed.ok).toBe(true);
+      expect(parsed.auto_merge_eligible).toBe(false);
+      expect(parsed.reason).toContain("no previously published versions");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
