@@ -105,6 +105,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-0fdf12ab58b9/clumps-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "adaad9903a31d59418b1a9b32f9531ce019b54059ae7a323455825a52a9d4a6b",
+          "size": 219328,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-0fdf12ab58b9/clumps-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

@@ -413,6 +413,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-0fdf12ab58b9/refinedstorage-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c592ece47e22341c09b225176902eda5fb156f13ba893ddb8d2f0a14602ea0f1",
+          "size": 9803200,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-0fdf12ab58b9/refinedstorage-0.0.3-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -693,6 +723,36 @@
           "marrow_version": "0.3.7",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-0fdf12ab58b9/refinedstorage-0.0.5-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2340740d941ff3bf37c3b13a64506916ea81d17b1233c3c8b0c9954ea3d4db2e",
+          "size": 10036672,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-0fdf12ab58b9/refinedstorage-0.0.5-macos-arm64.clot"
           ]
         }
       ],
