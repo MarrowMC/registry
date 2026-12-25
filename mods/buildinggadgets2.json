@@ -165,6 +165,66 @@
           "urls": [
             "https://github.com/MarrowMC/buildinggadgets2/releases/download/v0.0.2/buildinggadgets2-assets-5f9e6ca7.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "22c6d735ed0c4dc31d624ba673ba123253e517a86463969fee1775b93169fd78",
+          "size": 1475776,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-4300b5e946b6/buildinggadgets2-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a7e214b91fc2eaf56b19c5aad44059d0cf06e48766ac95cbfa04897484534e04",
+          "size": 1490560,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-4300b5e946b6/buildinggadgets2-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     }

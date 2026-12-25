@@ -305,6 +305,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Bundles the conventional ender pearl tag automatically so the XP Tome crafting recipe and unlock advancement always work in standalone installs.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d3e07c34c6c29c01cdf5ceaee45e505cd68c541d776779df68ecbab598a1faae",
+          "size": 54895,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.2/xptome-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "59711d121640f61cecf710eec9c608e80a6da24f1c867466e91f0e530fb2e53b",
+          "size": 9936,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.2/xptome-assets-59711d12.zip"
+          ]
+        }
+      ]
     }
   ]
 }
