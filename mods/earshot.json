@@ -198,6 +198,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.1-0fdf12ab58b9/earshot-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0c8f076b2f9a3b1374c26a59eb6aa3e3aef9ae7753386fc5947e419bd374bc08",
+          "size": 384832,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.1-0fdf12ab58b9/earshot-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -287,6 +317,36 @@
           "marrow_version": "0.3.7",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-0fdf12ab58b9/earshot-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "3d2604fb879fdba96a9191f27bca7f898f0f6279ac6878b88ed6ca96ca7a9471",
+          "size": 434496,
+          "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+          "sdk_op_counts": [
+            24,
+            24,
+            3,
+            18,
+            4,
+            87,
+            45,
+            90,
+            63,
+            5,
+            9,
+            13,
+            8,
+            6,
+            5,
+            2,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.7",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-0fdf12ab58b9/earshot-0.0.2-macos-arm64.clot"
           ]
         }
       ],
