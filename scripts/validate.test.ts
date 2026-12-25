@@ -21,14 +21,20 @@ import {
   FRESH_RELEASE_404_HINT,
   HOST_CAP_PERMISSIONS,
   HOST_CAPS,
+  isSdkDepId,
+  isValidDepId,
+  isValidDepReq,
   MAX_CATEGORIES,
+  MAX_DEP_REQ_LEN,
   MAX_MANIFEST_BYTES,
+  MAX_MOD_DEPS,
   missingCanonicalPermissions,
   parseMarrowManifest,
   parseRetryAfterMs,
   scanZipSafety,
   validateEntryPermissions,
   validateMod,
+  validateModDepsGraph,
   validatePack,
   validateShader,
   verifyCodeArchive,
@@ -251,6 +257,10 @@ describe("parseMarrowManifest (#40)", () => {
       mc: ["26.4.1", "26.4.2"],
       caps: ["Audio", "Hud", "Input", "Mic", "Net", "Render", "Save", "WorldRead"],
       allowCaps: [],
+      deps: [
+        { id: "echo", req: "*" },
+        { id: "helper", req: "^0.1.0" },
+      ],
     });
   });
 
@@ -1550,5 +1560,233 @@ describe("verifyFeedDir", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("versions[].deps validation and manifest cross-check (#106)", () => {
+  test("validates dep IDs and SemVer requirement strings strictly", () => {
+    expect(isSdkDepId("marrow/kits/vanilla")).toBe(true);
+    expect(isSdkDepId("marrow/kits/studio")).toBe(true);
+    expect(isSdkDepId("marrow/../evil")).toBe(false);
+    expect(isSdkDepId("marrow/")).toBe(false);
+    expect(isSdkDepId("accessories")).toBe(false);
+
+    for (const ok of ["accessories", "beta-ui", "marrow/kits/vanilla"]) {
+      expect(isValidDepId(ok)).toBe(true);
+    }
+    for (const bad of ["", "a", "con", "nul", "com1", "../evil", "foo/bar", "marrow/../x", "Upper", "a_b"]) {
+      expect(isValidDepId(bad)).toBe(false);
+    }
+
+    for (const ok of [
+      "*",
+      "x",
+      "1.*",
+      "1.2.x",
+      "0.0.1",
+      "^0.0.1",
+      "~1.2",
+      "~1",
+      "=0.1.0-alpha.1",
+      ">=1.0.0, <2.0.0",
+      ">= 1.0, < 2.0 || ^3.0.0",
+    ]) {
+      expect(isValidDepReq(ok), `expected valid req: ${ok}`).toBe(true);
+    }
+    for (const bad of [
+      "",
+      " ",
+      " ^0.0.1",
+      "^0.0.1 ",
+      "^0.0.1\n",
+      "^0.0.1\t",
+      "^0.0.1 || ",
+      "|| ^0.0.1",
+      "^0.0.1 | ^0.0.2",
+      "^0.0.1,",
+      "^01.0.0",
+      ">1.*",
+      "::error::pwn",
+      "^0.0.1%0A",
+      "^0.0.1; rm -rf /",
+      "$(id)",
+      "https://example.com",
+      "1." + "0".repeat(MAX_DEP_REQ_LEN),
+    ]) {
+      expect(isValidDepReq(bad), `expected invalid req: ${JSON.stringify(bad)}`).toBe(false);
+    }
+  });
+
+  test("validateMod accepts valid deps and rejects malformed, unknown, duplicate, or self deps", () => {
+    const known = new Set(["demo", "accessories", "jei"]);
+    const okErrs: string[] = [];
+    validateMod(
+      makeMod([
+        makeVer({
+          deps: [
+            { id: "accessories", req: "^0.0.1" },
+            { id: "marrow/kits/vanilla", req: "^0.1.0" },
+          ],
+        }),
+      ]),
+      "demo",
+      okErrs,
+      known
+    );
+    expect(okErrs).toEqual([]);
+
+    const cases: Array<[unknown, string]> = [
+      ["accessories", "must be an array"],
+      [[null], "must be an { id, req } object"],
+      [[{ id: "accessories", req: "^0.0.1", url: "https://evil.example/a" }], "unknown field"],
+      [[{ id: "../evil", req: "^0.0.1" }], "invalid dependency id"],
+      [[{ id: "demo", req: "^0.0.1" }], "cannot depend on itself"],
+      [
+        [
+          { id: "accessories", req: "^0.0.1" },
+          { id: "accessories", req: "^0.0.2" },
+        ],
+        "duplicate dependency",
+      ],
+      [[{ id: "missingmod", req: "^0.0.1" }], "references unknown mod"],
+      [[{ id: "accessories", req: "^0.0.1\n::error::x" }], "invalid dependency req"],
+      [Array.from({ length: MAX_MOD_DEPS + 1 }, (_, i) => ({ id: `dep-${i}`, req: "*" })), `at most ${MAX_MOD_DEPS}`],
+    ];
+    for (const [deps, snippet] of cases) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer({ deps })]), "demo", errs, known);
+      expect(errs.join("\n"), `deps=${JSON.stringify(deps)}`).toContain(snippet);
+    }
+  });
+
+  test("validateModDepsGraph allows DAGs/diamonds and catches cycles on latest non-yanked versions", () => {
+    const dagErrs: string[] = [];
+    validateModDepsGraph(
+      [
+        { id: "app", versions: [{ version: "0.0.1", deps: [{ id: "left", req: "*" }, { id: "right", req: "*" }] }] },
+        { id: "left", versions: [{ version: "0.0.1", deps: [{ id: "base", req: "*" }] }] },
+        { id: "right", versions: [{ version: "0.0.1", deps: [{ id: "base", req: "*" }, { id: "marrow/kits/vanilla", req: "*" }] }] },
+        { id: "base", versions: [{ version: "0.0.1" }] },
+      ],
+      dagErrs
+    );
+    expect(dagErrs).toEqual([]);
+
+    const cycErrs: string[] = [];
+    validateModDepsGraph(
+      [
+        { id: "alpha", versions: [{ version: "0.0.1", deps: [{ id: "beta", req: "^0.0.1" }] }] },
+        { id: "beta", versions: [{ version: "0.0.1", deps: [{ id: "gamma", req: "^0.0.1" }] }] },
+        { id: "gamma", versions: [{ version: "0.0.1", deps: [{ id: "alpha", req: "^0.0.1" }] }] },
+      ],
+      cycErrs
+    );
+    expect(cycErrs).toHaveLength(1);
+    expect(cycErrs[0]).toContain("alpha -> beta -> gamma -> alpha");
+
+    // Superseded and yanked versions do not create false-positive cycles.
+    const oldErrs: string[] = [];
+    validateModDepsGraph(
+      [
+        {
+          id: "alpha",
+          versions: [
+            { version: "0.0.1", deps: [{ id: "beta", req: "*" }] },
+            { version: "0.0.2", deps: [] },
+            { version: "0.0.3", yanked: true, deps: [{ id: "beta", req: "*" }] },
+          ],
+        },
+        { id: "beta", versions: [{ version: "0.0.1", deps: [{ id: "alpha", req: "*" }] }] },
+      ],
+      oldErrs
+    );
+    expect(oldErrs).toEqual([]);
+  });
+
+  test("verifyCodeArchive cross-checks external required deps against marrow.blood", () => {
+    const modManifest = `Mod {
+      id: "artifacts"
+      version: "0.0.2"
+      side: .Both
+      mc: ["26.4.1"]
+      caps: []
+      deps: [
+        Dep { id: "marrow/kits/vanilla", req: "^0.1.0" },
+        Dep { id: "accessories", req: "^0.0.1" },
+        "helper",
+      ]
+      optional_deps: [Dep { id: "jei", req: "^0.0.5" }]
+    }`;
+    const pkg = 'Package { name: "artifacts" caps: [] unloaded: ["marrow.blood"] }';
+    const zip = makeZip([
+      { name: "marrow.blood", data: modManifest },
+      { name: "package.blood", data: pkg },
+    ]);
+
+    expect(
+      verifyCodeArchive(zip, {
+        id: "artifacts",
+        version: "0.0.2",
+        deps: [
+          { id: "accessories", req: "^0.0.1" },
+          { id: "helper", req: "*" },
+        ],
+      })
+    ).toEqual([]);
+
+    const missing = verifyCodeArchive(zip, { id: "artifacts", version: "0.0.2", deps: [] }).join("\n");
+    expect(missing).toContain("marrow.blood deps mismatch");
+    expect(missing).toContain("missing from entry");
+    expect(missing).toContain("accessories (^0.0.1)");
+    expect(missing).toContain("helper (*)");
+    expect(missing).not.toContain("marrow/kits/vanilla");
+
+    const wrong = verifyCodeArchive(zip, {
+      id: "artifacts",
+      version: "0.0.2",
+      deps: [
+        { id: "accessories", req: "^0.0.2" },
+        { id: "helper", req: "*" },
+        { id: "extra", req: "^1.0.0" },
+      ],
+    }).join("\n");
+    expect(wrong).toContain("extra in entry: [extra (^1.0.0)]");
+    expect(wrong).toContain("req mismatch: [accessories (entry '^0.0.2', archive '^0.0.1')]");
+
+    // Pack archive excludes bundled mods/<dir>/marrow.blood sub-mods, but catches unbundled deps.
+    const packZip = makeZip([
+      {
+        name: "marrow.blood",
+        data: 'Pack { id: "suite", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [], deps: ["alpha"] }',
+      },
+      {
+        name: "mods/alpha/marrow.blood",
+        data: 'Mod { id: "alpha", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [] }',
+      },
+      { name: "mods/alpha/package.blood", data: 'Package { name: "alpha" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(packZip, { id: "suite", version: "0.0.1", deps: [] })).toEqual([]);
+
+    const packExtZip = makeZip([
+      {
+        name: "marrow.blood",
+        data: 'Pack { id: "suite", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [], deps: ["alpha"] }',
+      },
+      {
+        name: "mods/alpha/marrow.blood",
+        data: 'Mod { id: "alpha", version: "0.0.1", side: .Both, mc: ["26.4.1"], caps: [], deps: [Dep { id: "accessories", req: "^0.0.1" }] }',
+      },
+      { name: "mods/alpha/package.blood", data: 'Package { name: "alpha" caps: [] }' },
+    ]);
+    expect(verifyCodeArchive(packExtZip, { id: "suite", version: "0.0.1", deps: [] }).join("\n")).toContain(
+      "accessories (^0.0.1)"
+    );
+    expect(
+      verifyCodeArchive(packExtZip, {
+        id: "suite",
+        version: "0.0.1",
+        deps: [{ id: "accessories", req: "^0.0.1" }],
+      })
+    ).toEqual([]);
   });
 });

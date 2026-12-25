@@ -35,9 +35,14 @@ import {
   blake3Hex,
   CLOT_LAYER_KINDS,
   isAllowedDownloadUrl,
+  isSdkDepId,
   isValidBmodAbi,
+  isValidDepId,
+  isValidDepReq,
   isValidSdkOpCounts,
   MAX_CLOT_BYTES,
+  MAX_MOD_DEPS,
+  type ModDepSpec,
   scanClotBinary,
   scanZipSafety,
   SDK_SCHEMA_HASH_RE,
@@ -188,6 +193,54 @@ export function resolveCompatMetadata(
   return out;
 }
 
+export interface SkippedDepEntry {
+  mod_id: string;
+  version: string;
+  deps: ModDepSpec[];
+  reason: string;
+}
+
+/**
+ * Validates and returns the external (non-`marrow/*`) required dependencies
+ * declared on a mod version entry. Fails closed (throws) on malformed `deps`.
+ * SDK-bundled `marrow/*` dependencies are resolved from `--sdk` by `marrow fuse`.
+ */
+export function extractExternalRequiredDeps(versionEntry: any, label = "version"): ModDepSpec[] {
+  const raw = versionEntry?.deps;
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    throw new Error(`${label}: deps must be an array of { id, req } objects`);
+  }
+  if (raw.length > MAX_MOD_DEPS) {
+    throw new Error(`${label}: deps exceeds max length (${raw.length} > ${MAX_MOD_DEPS})`);
+  }
+  const seen = new Set<string>();
+  const out: ModDepSpec[] = [];
+  for (const d of raw) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) {
+      throw new Error(`${label}: each deps entry must be an { id, req } object`);
+    }
+    const extraKeys = Object.keys(d).filter((k) => k !== "id" && k !== "req");
+    if (extraKeys.length > 0) {
+      throw new Error(`${label}: deps entry contains unknown field(s): ${extraKeys.sort().join(", ")}`);
+    }
+    if (typeof d.id !== "string" || !isValidDepId(d.id)) {
+      throw new Error(`${label}: invalid dependency id`);
+    }
+    if (typeof d.req !== "string" || !isValidDepReq(d.req)) {
+      throw new Error(`${label}: invalid dependency req for '${d.id}'`);
+    }
+    if (seen.has(d.id)) {
+      throw new Error(`${label}: duplicate dependency '${d.id}'`);
+    }
+    seen.add(d.id);
+    if (!isSdkDepId(d.id)) {
+      out.push({ id: d.id, req: d.req });
+    }
+  }
+  return out;
+}
+
 export function buildPlan(
   mods: any[],
   rt: { marrow_version: string; sdk_schema_hash: string; blood_version: string; mc: string },
@@ -207,6 +260,7 @@ export function buildPlan(
   const activeTargets = filterTarget ? TARGETS.filter((t) => t.target === filterTarget) : TARGETS;
   const wantHashLower = rt.sdk_schema_hash.toLowerCase();
   const include: any[] = [];
+  const skippedDeps: SkippedDepEntry[] = [];
   for (const mod of mods) {
     if (!mod || typeof mod.id !== "string" || !ID_RE.test(mod.id)) continue;
     if (filterModId && mod.id !== filterModId) continue;
@@ -216,6 +270,10 @@ export function buildPlan(
       if (filterVersion && v.version !== filterVersion) continue;
       const layers: any[] = Array.isArray(v.layers) ? v.layers : [];
       if (!layers.some((l) => l?.kind === "code")) continue;
+      const extDeps = extractExternalRequiredDeps(v, `${mod.id}@${v.version}`);
+      if (extDeps.some((d) => d.id === mod.id)) {
+        throw new Error(`${mod.id}@${v.version}: mod cannot depend on itself`);
+      }
       const vHash = typeof v.sdk_schema_hash === "string" ? v.sdk_schema_hash.toLowerCase() : "";
       const present = new Set<string>();
       for (const l of layers) {
@@ -223,8 +281,27 @@ export function buildPlan(
         const eff = typeof l.sdk_schema_hash === "string" ? l.sdk_schema_hash.toLowerCase() : vHash;
         if (eff === wantHashLower) present.add(l.kind);
       }
-      for (const t of activeTargets) {
-        if (present.has(t.kind)) continue;
+      const missingTargets = activeTargets.filter((t) => !present.has(t.kind));
+      if (missingTargets.length === 0) continue;
+      // Released marrow fuse (through v0.3.9) has no flag to emit a standalone
+      // single-mod .clot with external runtime deps preserved in MCAT. Never
+      // bundle dependencies into the dependent's .clot (double-loads when
+      // mounted alongside the dep's own .clot, breaks single-mod pack_swap and
+      // marrow sync cap checks) or strip deps from marrow.blood.
+      if (extDeps.length > 0) {
+        const depSummary = extDeps.map((d) => `${d.id} ${d.req}`).join(", ");
+        skippedDeps.push({
+          mod_id: mod.id,
+          version: v.version,
+          deps: extDeps,
+          reason: sanitizeLine(
+            `declares required external deps (${depSummary}); standalone single-mod .clot builds are skipped until marrow fuse supports external deps (Marrow v${rt.marrow_version})`,
+            500
+          ),
+        });
+        continue;
+      }
+      for (const t of missingTargets) {
         include.push({
           mod_id: mod.id,
           version: v.version,
@@ -260,6 +337,7 @@ export function buildPlan(
     marrow_version: rt.marrow_version,
     sdk_schema_hash: rt.sdk_schema_hash,
     blood_version: rt.blood_version,
+    skipped_deps: skippedDeps,
     matrix: { include },
     matrix_linux: { include: linuxInclude },
     matrix_windows: { include: windowsInclude },

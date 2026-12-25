@@ -322,6 +322,51 @@ const MAX_VERSIONS = 1023;
 const MAX_LAYERS = 63;
 const MAX_LAYER_URLS = 7;
 const MAX_PACK_MODS = 1023;
+export const MAX_MOD_DEPS = 64;
+export const MAX_DEP_REQ_LEN = 128;
+const MAX_DEP_REQ_SETS = 16;
+const MAX_DEP_REQ_COMPARATORS = 32;
+const MAX_SDK_DEP_ID_LEN = 256;
+// SDK-bundled manifest dependencies (such as marrow/kits/vanilla) resolved from --sdk by marrow fuse.
+const SDK_DEP_ID_RE = /^marrow\/[a-z][a-z0-9_-]*(?:\/[a-z][a-z0-9_-]*)*$/;
+// Mirrors packages/core/semver/req.blood (literal ASCII space only; rejects control and shell chars).
+const DEP_WILDCARD_RE = /^(?:[*xX]|(?:0|[1-9]\d*)\.[*xX](?:\.[*xX])?|(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.[*xX])$/;
+const DEP_COMPARATOR_RE =
+  /^(?:>=|<=|>|<|=|\^|~)? *(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)?)?$/;
+
+export interface ModDepSpec {
+  id: string;
+  req: string;
+}
+
+export function isSdkDepId(id: string): boolean {
+  return id.length <= MAX_SDK_DEP_ID_LEN && SDK_DEP_ID_RE.test(id);
+}
+
+export function isValidDepId(id: string): boolean {
+  return ID_RE.test(id) || isSdkDepId(id);
+}
+
+export function isValidDepReq(req: string): boolean {
+  if (typeof req !== "string" || req.length === 0 || req.length > MAX_DEP_REQ_LEN) return false;
+  if (req.trim() !== req || /[\x00-\x1f\x7f]/.test(req)) return false;
+  const sets = req.split("||");
+  if (sets.length > MAX_DEP_REQ_SETS) return false;
+  let total = 0;
+  for (const rawSet of sets) {
+    if (rawSet.includes("|")) return false;
+    const parts = rawSet.split(",");
+    for (const rawCmp of parts) {
+      const cmp = rawCmp.replace(/^ +| +$/g, "");
+      if (!cmp) return false;
+      total++;
+      if (total > MAX_DEP_REQ_COMPARATORS) return false;
+      if (!DEP_WILDCARD_RE.test(cmp) && !DEP_COMPARATOR_RE.test(cmp)) return false;
+    }
+  }
+  return total > 0;
+}
+
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
@@ -877,6 +922,7 @@ export interface ParsedMarrowManifest {
   mc: string[];
   caps: string[];
   allowCaps: string[];
+  deps: ModDepSpec[];
 }
 
 const VALID_MANIFEST_HEADINGS = new Set<string>(["Mod", "Library", "Kit", "Pack"]);
@@ -1087,17 +1133,19 @@ export function parseMarrowManifest(
     }
   };
 
-  const parseDepsList = (): void => {
+  const parseDepsList = (): ModDepSpec[] => {
     expectChar("[");
+    const out: ModDepSpec[] = [];
     const seen = new Set<string>();
     while (true) {
       skipTrivia();
       if (pos >= n) throw new Error(`unterminated dependency list at line ${line}`);
       if (src[pos] === "]") {
         pos++;
-        return;
+        return out;
       }
       let depId = "";
+      let depReq = "";
       const itemLine = line;
       if (src[pos] === '"') {
         depId = readString();
@@ -1130,7 +1178,7 @@ export function parseMarrowManifest(
             hasId = true;
           } else if (k === "req") {
             if (hasReq) throw new Error(`duplicate Dep field 'req' at line ${kLine}`);
-            readString();
+            depReq = readString();
             hasReq = true;
           } else {
             throw new Error(`unknown Dep field '${k}' at line ${kLine}`);
@@ -1141,6 +1189,8 @@ export function parseMarrowManifest(
       }
       if (seen.has(depId)) throw new Error(`duplicate dependency '${depId}' at line ${itemLine}`);
       seen.add(depId);
+      // Mirrors packages/core/manifest/parser.blood: bare strings and empty req normalize to "*".
+      out.push({ id: depId, req: depReq.length > 0 ? depReq : "*" });
       consumeOptComma();
     }
   };
@@ -1242,6 +1292,7 @@ export function parseMarrowManifest(
     let mc: string[] = [];
     let caps: string[] = [];
     let allowCaps: string[] = [];
+    let deps: ModDepSpec[] = [];
     let clientConfig: string[] = [];
     let clientConfigLine = startLine;
     const seenFields = new Set<string>();
@@ -1293,6 +1344,8 @@ export function parseMarrowManifest(
           parseVariantList(false);
           break;
         case "deps":
+          deps = parseDepsList();
+          break;
         case "optional_deps":
         case "breaks":
           parseDepsList();
@@ -1401,7 +1454,7 @@ export function parseMarrowManifest(
       }
     }
     if (!seenFields.has("name")) name = id;
-    return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps } };
+    return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps, deps } };
   } catch (e: any) {
     return { ok: false, error: e?.message ?? String(e) };
   }
@@ -1554,6 +1607,7 @@ export interface CodeArchiveExpectation {
   side?: string;
   mc?: string;
   caps?: readonly string[];
+  deps?: readonly ModDepSpec[];
   needsPcAccess?: boolean;
 }
 
@@ -1595,7 +1649,10 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
     } else {
       const m = parsed.manifest;
       const effectiveCaps = new Set<string>(m.caps);
+      const rawArchiveDeps: ModDepSpec[] = [...m.deps];
+      const bundledIds = new Set<string>();
       if (m.kind === "Pack") {
+        bundledIds.add(m.id);
         // Multi-mod Pack archives (such as vessel) ship a root Pack marrow.blood
         // with no root package.blood and bundled sub-mods at mods/<dir>/marrow.blood.
         // Mirrors .github/workflows/build-clot-target.yml and fuse_load_initial_mods.
@@ -1677,7 +1734,9 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
                 );
               }
             }
+            bundledIds.add(sub.id);
             for (const c of sub.caps) effectiveCaps.add(c);
+            for (const d of sub.deps) rawArchiveDeps.push(d);
           }
           if (nonPackSubMods === 0) {
             out.push("Pack code archive must bundle at least one non-Pack sub-mod under mods/");
@@ -1718,6 +1777,44 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
           if (missing.length > 0) parts.push(`missing from entry: [${missing.join(", ")}]`);
           if (extra.length > 0) parts.push(`extra in entry: [${extra.join(", ")}]`);
           out.push(`marrow.blood caps mismatch (${parts.join("; ")})`);
+        }
+      }
+      if (expected.deps !== undefined) {
+        const archiveDeps = new Map<string, string>();
+        const conflicts: string[] = [];
+        for (const d of rawArchiveDeps) {
+          if (isSdkDepId(d.id) || bundledIds.has(d.id)) continue;
+          const prevReq = archiveDeps.get(d.id);
+          if (prevReq === undefined) {
+            archiveDeps.set(d.id, d.req);
+          } else if (prevReq !== d.req) {
+            conflicts.push(`${d.id} ('${prevReq}' vs '${d.req}')`);
+          }
+        }
+        const entryDeps = new Map<string, string>();
+        for (const d of expected.deps) {
+          if (isSdkDepId(d.id)) continue;
+          entryDeps.set(d.id, d.req);
+        }
+        const missing = [...archiveDeps.entries()]
+          .filter(([id]) => !entryDeps.has(id))
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([id, req]) => `${id} (${req})`);
+        const extra = [...entryDeps.entries()]
+          .filter(([id]) => !archiveDeps.has(id))
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([id, req]) => `${id} (${req})`);
+        const reqMismatch = [...archiveDeps.entries()]
+          .filter(([id, req]) => entryDeps.has(id) && entryDeps.get(id) !== req)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([id, req]) => `${id} (entry '${entryDeps.get(id)}', archive '${req}')`);
+        if (conflicts.length > 0 || missing.length > 0 || extra.length > 0 || reqMismatch.length > 0) {
+          const parts: string[] = [];
+          if (missing.length > 0) parts.push(`missing from entry: [${missing.join(", ")}]`);
+          if (extra.length > 0) parts.push(`extra in entry: [${extra.join(", ")}]`);
+          if (reqMismatch.length > 0) parts.push(`req mismatch: [${reqMismatch.join(", ")}]`);
+          if (conflicts.length > 0) parts.push(`conflicting bundled reqs: [${conflicts.sort().join(", ")}]`);
+          out.push(`marrow.blood deps mismatch (${parts.join("; ")})`);
         }
       }
       const hostCaps = [...effectiveCaps].filter((c) => HOST_CAPS.has(c)).sort();
@@ -2102,7 +2199,73 @@ function validateOwners(owners: unknown, ctx: string, errs: string[]): void {
   }
 }
 
-export function validateMod(obj: any, fileId: string, errs: string[]): void {
+function extractEntryDepsForVerify(v: any): ModDepSpec[] | undefined {
+  if (v?.deps === undefined) return [];
+  if (!Array.isArray(v.deps)) return undefined;
+  const out: ModDepSpec[] = [];
+  for (const d of v.deps) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return undefined;
+    if (typeof d.id !== "string" || typeof d.req !== "string") return undefined;
+    if (!isValidDepId(d.id) || !isValidDepReq(d.req)) return undefined;
+    out.push({ id: d.id, req: d.req });
+  }
+  return out;
+}
+
+/**
+ * Detects dependency cycles across each mod's latest non-yanked version's
+ * external required `deps` (ignoring `marrow/*` SDK-bundled packages).
+ */
+export function validateModDepsGraph(mods: ReadonlyArray<any>, errs: string[]): void {
+  const adj = new Map<string, string[]>();
+  for (const mod of mods) {
+    if (!mod || typeof mod.id !== "string" || !Array.isArray(mod.versions)) continue;
+    let latest: any = null;
+    for (let i = mod.versions.length - 1; i >= 0; i--) {
+      const v = mod.versions[i];
+      if (v && typeof v === "object" && !v.yanked) {
+        latest = v;
+        break;
+      }
+    }
+    if (!latest || !Array.isArray(latest.deps)) continue;
+    const edges = new Set<string>();
+    for (const d of latest.deps) {
+      if (d && typeof d.id === "string" && ID_RE.test(d.id) && d.id !== mod.id) {
+        edges.add(d.id);
+      }
+    }
+    if (edges.size > 0) adj.set(mod.id, [...edges].sort());
+  }
+
+  const state = new Map<string, 1 | 2>(); // 1 = visiting, 2 = done
+  const stack: string[] = [];
+  const reported = new Set<string>();
+  const visit = (id: string): void => {
+    state.set(id, 1);
+    stack.push(id);
+    for (const next of adj.get(id) ?? []) {
+      const ns = state.get(next);
+      if (ns === 1) {
+        const idx = stack.indexOf(next);
+        const cycle = [...stack.slice(idx), next].join(" -> ");
+        if (!reported.has(cycle)) {
+          reported.add(cycle);
+          errs.push(`mods/${id}.json: dependency cycle detected (${cycle})`);
+        }
+      } else if (ns === undefined) {
+        visit(next);
+      }
+    }
+    stack.pop();
+    state.set(id, 2);
+  };
+  for (const id of [...adj.keys()].sort()) {
+    if (state.get(id) === undefined) visit(id);
+  }
+}
+
+export function validateMod(obj: any, fileId: string, errs: string[], modIds?: ReadonlySet<string>): void {
   const ctx = `mods/${fileId}.json`;
   if (!obj || typeof obj !== "object") { errs.push(`${ctx}: must be a JSON object`); return; }
   if (obj.schema !== 1) errs.push(`${ctx}: schema must be 1`);
@@ -2197,6 +2360,41 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
       }
       if ((hasHostCap || v.needs_pc_access === true) && !v.yanked && !obj.needs_pc_access) {
         errs.push(`${vc}: requests PC access so top-level needs_pc_access must be true`);
+      }
+    }
+    if (v.deps !== undefined) {
+      if (!Array.isArray(v.deps)) {
+        errs.push(`${vc}: deps must be an array of { id, req } objects`);
+      } else {
+        if (v.deps.length > MAX_MOD_DEPS) {
+          errs.push(`${vc}: at most ${MAX_MOD_DEPS} deps`);
+        }
+        const seenDeps = new Set<string>();
+        for (const d of v.deps) {
+          if (!d || typeof d !== "object" || Array.isArray(d)) {
+            errs.push(`${vc}: each deps entry must be an { id, req } object`);
+            continue;
+          }
+          const extraKeys = Object.keys(d).filter((k) => k !== "id" && k !== "req");
+          if (extraKeys.length > 0) {
+            errs.push(`${vc}: deps entry contains unknown field(s): ${extraKeys.sort().join(", ")}`);
+          }
+          if (typeof d.id !== "string" || !isValidDepId(d.id)) {
+            errs.push(`${vc}: invalid dependency id '${String(d.id)}'`);
+          } else {
+            if (d.id === fileId) {
+              errs.push(`${vc}: mod cannot depend on itself ('${d.id}')`);
+            } else if (seenDeps.has(d.id)) {
+              errs.push(`${vc}: duplicate dependency '${d.id}'`);
+            } else if (modIds && !isSdkDepId(d.id) && !modIds.has(d.id)) {
+              errs.push(`${vc}: dependency '${d.id}' references unknown mod`);
+            }
+            seenDeps.add(d.id);
+          }
+          if (typeof d.req !== "string" || !isValidDepReq(d.req)) {
+            errs.push(`${vc}: invalid dependency req for '${String(d.id)}'`);
+          }
+        }
       }
     }
     let versionSdkHash = "";
@@ -2736,6 +2934,7 @@ export interface LayerVerifyOptions extends ClotScanOptions {
   expectedSide?: string;
   expectedMc?: string;
   expectedCaps?: readonly string[];
+  expectedDeps?: readonly ModDepSpec[];
   expectedNeedsPcAccess?: boolean;
   fetchOptions?: FetchRetryOptions;
 }
@@ -2922,6 +3121,7 @@ export async function fetchAndVerifyLayer(
       side: opts.expectedSide,
       mc: opts.expectedMc,
       caps: opts.expectedCaps,
+      deps: opts.expectedDeps,
       needsPcAccess: opts.expectedNeedsPcAccess,
     });
     for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
@@ -3352,6 +3552,7 @@ async function main(): Promise<void> {
   const packFiles = existsSync(packsDir) ? readdirSync(packsDir).filter((f) => f.endsWith(".json")).sort() : [];
   const shaderFiles = existsSync(shadersDir) ? readdirSync(shadersDir).filter((f) => f.endsWith(".json")).sort() : [];
   const modIds = new Set(modFiles.map((f) => basename(f, ".json")));
+  const parsedMods: any[] = [];
   const communityOnlyModLicenses = new Map<string, string>();
   const bloodstreamVersions = new Set<string>();
   const lookShaderIds = new Set<string>();
@@ -3363,7 +3564,8 @@ async function main(): Promise<void> {
     try {
       const parsed = JSON.parse(raw);
       const id = basename(f, ".json");
-      validateMod(parsed, id, errs);
+      validateMod(parsed, id, errs, modIds);
+      parsedMods.push(parsed);
       if (typeof parsed?.license === "string" && COMMUNITY_ONLY_LICENSES.has(parsed.license)) {
         communityOnlyModLicenses.set(id, parsed.license);
       }
@@ -3376,6 +3578,7 @@ async function main(): Promise<void> {
       errs.push(`mods/${f}: invalid JSON (${e.message})`);
     }
   }
+  validateModDepsGraph(parsedMods, errs);
 
   for (const f of shaderFiles) {
     const raw = readFileSync(join(shadersDir, f), "utf8");
@@ -3451,6 +3654,7 @@ async function main(): Promise<void> {
                 expectedSide: typeof cur.side === "string" ? cur.side : undefined,
                 expectedMc: typeof v?.mc === "string" ? v.mc : undefined,
                 expectedCaps: Array.isArray(v?.caps) ? v.caps.filter((c: unknown): c is string => typeof c === "string") : undefined,
+                expectedDeps: extractEntryDepsForVerify(v),
                 expectedNeedsPcAccess: Boolean(v?.needs_pc_access && cur.needs_pc_access),
                 expectedSdkSchemaHash: l?.sdk_schema_hash ?? v?.sdk_schema_hash,
                 expectedBmodAbi: typeof l?.bmod_abi === "number" ? l.bmod_abi : undefined,
@@ -3481,6 +3685,7 @@ async function main(): Promise<void> {
               expectedCaps: Array.isArray(item.version?.caps)
                 ? item.version.caps.filter((c: unknown): c is string => typeof c === "string")
                 : undefined,
+              expectedDeps: extractEntryDepsForVerify(item.version),
               expectedNeedsPcAccess: Boolean(item.version?.needs_pc_access && cur.needs_pc_access),
               expectedSdkSchemaHash: item.layer?.sdk_schema_hash ?? item.version?.sdk_schema_hash,
               expectedBmodAbi: typeof item.layer?.bmod_abi === "number" ? item.layer.bmod_abi : undefined,

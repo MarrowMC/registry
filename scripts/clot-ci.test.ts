@@ -3,13 +3,16 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  buildPlan,
   evaluateFuzzReport,
+  extractExternalRequiredDeps,
   FUZZ_LEGACY_ADVISORY_VERSIONS,
   MIN_FUZZ_MARROW_VERSION,
   resolveFuzzPolicy,
   runSelfTest,
   supportsMarrowFuzz,
 } from "./clot-ci.ts";
+import { MAX_MOD_DEPS } from "./validate.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 
@@ -411,5 +414,218 @@ describe("build-clot-target.yml security invariants", () => {
     expect(steps[fuzzIdx].if).toBe("runner.os == 'Linux' && matrix.target == 'linux-x86_64'");
     expect(steps[fuzzUploadIdx].with.name).not.toMatch(/^clot-/);
     expect(steps[clotUploadIdx].if).toBeUndefined();
+  });
+
+  test("build-clots.yml parses cleanly, avoids raw expressions in run blocks, and logs skipped_deps", () => {
+    const raw = readFileSync(join(REPO_ROOT, ".github", "workflows", "build-clots.yml"), "utf8");
+    const wf = Bun.YAML.parse(raw) as any;
+    expect(wf.permissions).toEqual({});
+    expect(wf.jobs.plan.permissions).toEqual({ contents: "read" });
+    for (const job of Object.values<any>(wf.jobs)) {
+      for (const step of job.steps ?? []) {
+        if (typeof step.run === "string") {
+          expect(step.run).not.toContain("${{");
+        }
+      }
+    }
+    const planStep = wf.jobs.plan.steps.find((s: any) => s.id === "plan");
+    expect(planStep.run).toContain(".skipped_deps");
+    expect(planStep.run).toContain("::notice::");
+    expect(planStep.run).toContain('gsub("%"; "%25")');
+    expect(planStep.run).toContain('gsub("[[:cntrl:]]"; " ")');
+  });
+});
+
+describe("extractExternalRequiredDeps and buildPlan (#106)", () => {
+  const rt = {
+    marrow_version: "0.3.9",
+    sdk_schema_hash: "0x4300B5E946B6B30F",
+    blood_version: "0.0.22",
+    mc: "26.4.1",
+  };
+  const codeLayer = {
+    kind: "code",
+    blake3: "a".repeat(64),
+    size: 100,
+    urls: ["https://github.com/MarrowMC/demo/releases/download/v0.0.1/demo-0.0.1.marrow"],
+  };
+  const clotLayer = (target: string, hash = rt.sdk_schema_hash) => ({
+    kind: `clot-${target}`,
+    blake3: "b".repeat(64),
+    size: 512,
+    sdk_schema_hash: hash,
+    urls: [`https://github.com/MarrowMC/registry/releases/download/clots-demo-0.0.1/demo-0.0.1-${target}.clot`],
+  });
+
+  test("extractExternalRequiredDeps returns external deps and ignores SDK marrow/* deps", () => {
+    expect(extractExternalRequiredDeps({})).toEqual([]);
+    expect(extractExternalRequiredDeps({ deps: [] })).toEqual([]);
+    expect(
+      extractExternalRequiredDeps({
+        deps: [
+          { id: "marrow/kits/vanilla", req: "^0.1.0" },
+          { id: "marrow/kits/studio", req: "*" },
+        ],
+      })
+    ).toEqual([]);
+    expect(
+      extractExternalRequiredDeps({
+        deps: [
+          { id: "marrow/kits/vanilla", req: "^0.1.0" },
+          { id: "accessories", req: "^0.0.1" },
+          { id: "jei", req: ">=0.0.5, <0.1.0" },
+        ],
+      })
+    ).toEqual([
+      { id: "accessories", req: "^0.0.1" },
+      { id: "jei", req: ">=0.0.5, <0.1.0" },
+    ]);
+  });
+
+  test("extractExternalRequiredDeps fails closed on malformed or unsafe deps", () => {
+    const bad: unknown[] = [
+      "accessories",
+      null,
+      {},
+      ["accessories"],
+      [null],
+      [[]],
+      [{ id: "accessories" }],
+      [{ req: "^0.0.1" }],
+      [{ id: "accessories", req: "^0.0.1", url: "https://evil.example/x.clot" }],
+      [{ id: "accessories", req: "^0.0.1", path: "../evil" }],
+      [{ id: "../evil", req: "^0.0.1" }],
+      [{ id: "marrow/../evil", req: "^0.0.1" }],
+      [{ id: "marrow/", req: "^0.0.1" }],
+      [{ id: "con", req: "^0.0.1" }],
+      [{ id: "Accessories", req: "^0.0.1" }],
+      [{ id: "accessories", req: "" }],
+      [{ id: "accessories", req: " ^0.0.1" }],
+      [{ id: "accessories", req: "^0.0.1\n::error::injected" }],
+      [{ id: "accessories", req: "^0.0.1%0A" }],
+      [{ id: "accessories", req: "^0.0.1; id" }],
+      [
+        { id: "accessories", req: "^0.0.1" },
+        { id: "accessories", req: "^0.0.2" },
+      ],
+      Array.from({ length: MAX_MOD_DEPS + 1 }, (_, i) => ({ id: `dep-${i}`, req: "^0.0.1" })),
+    ];
+    for (const deps of bad) {
+      expect(() => extractExternalRequiredDeps({ deps }, "demo@0.0.1")).toThrow();
+    }
+  });
+
+  test("buildPlan skips versions with external required deps and records skipped_deps", () => {
+    const accessories = {
+      id: "accessories",
+      versions: [{ version: "0.0.1", mc: "26.4.1", layers: [codeLayer] }],
+    };
+    const artifacts = {
+      id: "artifacts",
+      versions: [
+        {
+          version: "0.0.2",
+          mc: "26.4.1",
+          deps: [{ id: "accessories", req: "^0.0.1" }],
+          layers: [codeLayer],
+        },
+      ],
+    };
+    const sdkOnly = {
+      id: "kituser",
+      versions: [
+        {
+          version: "0.0.1",
+          mc: "26.4.1",
+          deps: [{ id: "marrow/kits/vanilla", req: "^0.1.0" }],
+          optional_deps: [{ id: "jei", req: "^0.0.5" }],
+          layers: [codeLayer],
+        },
+      ],
+    };
+
+    const plan = buildPlan([accessories, artifacts, sdkOnly], rt, "", "");
+    expect(plan.has_work).toBe(true);
+    expect(plan.matrix.include.map((x: any) => x.mod_id)).not.toContain("artifacts");
+    expect(plan.matrix_linux.include.map((x: any) => x.mod_id)).toEqual(["accessories", "kituser"]);
+    expect(plan.matrix_windows.include.map((x: any) => x.mod_id)).toEqual(["accessories", "kituser"]);
+    expect(plan.matrix_macos.include.map((x: any) => x.mod_id)).toEqual(["accessories", "kituser"]);
+    expect(plan.skipped_deps).toHaveLength(1);
+    expect(plan.skipped_deps[0]).toMatchObject({
+      mod_id: "artifacts",
+      version: "0.0.2",
+      deps: [{ id: "accessories", req: "^0.0.1" }],
+    });
+    expect(plan.skipped_deps[0].reason).toContain("accessories ^0.0.1");
+    expect(plan.skipped_deps[0].reason).toContain("v0.3.9");
+
+    // Explicit mod_id filter still skips cleanly with has_work=false.
+    const filtered = buildPlan([accessories, artifacts], rt, "artifacts", "0.0.2");
+    expect(filtered.has_work).toBe(false);
+    expect(filtered.has_work_linux).toBe(false);
+    expect(filtered.has_work_windows).toBe(false);
+    expect(filtered.has_work_macos).toBe(false);
+    expect(filtered.matrix.include).toEqual([]);
+    expect(filtered.skipped_deps).toHaveLength(1);
+  });
+
+  test("buildPlan omits yanked, codeless, and already-built versions from skipped_deps and rejects self/bad deps", () => {
+    const mod = {
+      id: "dependent",
+      versions: [
+        {
+          version: "0.0.1",
+          yanked: true,
+          deps: [{ id: "accessories", req: "^0.0.1" }],
+          layers: [codeLayer],
+        },
+        {
+          version: "0.0.2",
+          deps: [{ id: "accessories", req: "^0.0.1" }],
+          layers: [],
+        },
+        {
+          version: "0.0.3",
+          deps: [{ id: "accessories", req: "^0.0.1" }],
+          layers: [codeLayer, clotLayer("linux-x86_64")],
+        },
+      ],
+    };
+    const linOnly = buildPlan([mod], rt, "", "", "linux-x86_64");
+    expect(linOnly.has_work).toBe(false);
+    expect(linOnly.skipped_deps).toEqual([]);
+
+    const winOnly = buildPlan([mod], rt, "", "", "windows-x86_64");
+    expect(winOnly.has_work).toBe(false);
+    expect(winOnly.skipped_deps.map((s) => s.version)).toEqual(["0.0.3"]);
+
+    const selfDep = {
+      id: "loopmod",
+      versions: [{ version: "0.0.1", deps: [{ id: "loopmod", req: "^0.0.1" }], layers: [codeLayer] }],
+    };
+    expect(() => buildPlan([selfDep], rt, "", "")).toThrow(/cannot depend on itself/);
+
+    const badDep = {
+      id: "badmod",
+      versions: [{ version: "0.0.1", deps: [{ id: "../etc", req: "^0.0.1" }], layers: [codeLayer] }],
+    };
+    expect(() => buildPlan([badDep], rt, "", "")).toThrow(/invalid dependency id/);
+  });
+
+  test("plan CLI skips real artifacts@0.0.2 on current registry entries", () => {
+    const res = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan"], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, MOD_ID: "artifacts", MOD_VERSION: "0.0.2", MARROW_VERSION: "", TARGET: "" },
+    });
+    expect(res.exitCode).toBe(0);
+    const parsed = JSON.parse(res.stdout.toString());
+    expect(parsed.has_work).toBe(false);
+    expect(parsed.matrix.include).toEqual([]);
+    expect(parsed.skipped_deps).toHaveLength(1);
+    expect(parsed.skipped_deps[0]).toMatchObject({
+      mod_id: "artifacts",
+      version: "0.0.2",
+      deps: [{ id: "accessories", req: "^0.0.1" }],
+    });
   });
 });

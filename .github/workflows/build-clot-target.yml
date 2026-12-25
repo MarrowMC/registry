@@ -186,6 +186,9 @@ jobs:
               $hasAssets = $true
             }
           }
+          # Versions with required external deps are skipped in scripts/clot-ci.ts plan rather than
+          # bundling dependencies into a multi-mod .clot or stripping deps from marrow.blood; if this
+          # workflow is invoked directly for one, marrow fuse intentionally fails closed.
           $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
           if ($hasAssets) {
             $fuseArgs += @('--assets-dir', $assetsDir)

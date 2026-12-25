@@ -90,7 +90,19 @@ jobs:
           N_LINUX="$(printf '%s' "$MATRIX_LINUX" | jq '.include | length')"
           N_WINDOWS="$(printf '%s' "$MATRIX_WINDOWS" | jq '.include | length')"
           N_MACOS="$(printf '%s' "$MATRIX_MACOS" | jq '.include | length')"
-          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} linux=${N_LINUX} windows=${N_WINDOWS} macos=${N_MACOS}"
+          N_SKIPPED_DEPS="$(printf '%s' "$PLAN_JSON" | jq '.skipped_deps | length')"
+          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} linux=${N_LINUX} windows=${N_WINDOWS} macos=${N_MACOS} skipped_deps=${N_SKIPPED_DEPS}"
+          if [ "$N_SKIPPED_DEPS" -gt 0 ]; then
+            printf '%s' "$PLAN_JSON" | jq -r '
+              .skipped_deps[]
+              | "Skipping standalone .clot build for \(.mod_id)@\(.version): \(.reason)"
+              | gsub("%"; "%25")
+              | gsub("\r"; "%0D")
+              | gsub("\n"; "%0A")
+              | gsub("[[:cntrl:]]"; " ")
+              | "::notice::" + .
+            '
+          fi
 
   build-linux:
     name: Build (linux-x86_64)
