@@ -1256,7 +1256,8 @@ export function parseMarrowManifest(
         case "terrain_preview":
         case "has_services":
         case "update_checker":
-        case "has_config_screen": {
+        case "has_config_screen":
+        case "include_c_tags": {
           const w = readIdent();
           if (w !== "true" && w !== "false") {
             throw new Error(`invalid ${key} value at line ${fieldLine} (expected true or false)`);

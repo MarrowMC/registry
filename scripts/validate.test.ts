@@ -158,6 +158,7 @@ Mod {
     contributors: ["Bob", Credit { name: "Carol", role: "Artist" }]
     update_checker: false
     has_config_screen: true
+    include_c_tags: true
     provides_config_for: ["helper"]
     namespaces: ["earshot"]
     commands: [
@@ -259,7 +260,7 @@ describe("parseMarrowManifest (#40)", () => {
       expect(r1.manifest.kind).toBe("Library");
       expect(r1.manifest.side).toBe("client");
     }
-    const r2 = parseMarrowManifest('Mod { id: "srv", version: "0.1.0", side: .Server, caps: [.Files, .Files] }');
+    const r2 = parseMarrowManifest('Mod { id: "srv", version: "0.1.0", side: .Server, caps: [.Files, .Files], include_c_tags: false }');
     expect(r2.ok).toBe(true);
     if (r2.ok) {
       expect(r2.manifest.side).toBe("server");
@@ -284,6 +285,10 @@ describe("parseMarrowManifest (#40)", () => {
       'Mod { id: "a\\q", version: "0.0.1" }', // bad escape
       'Mod { id: "a\nb", version: "0.0.1" }', // raw newline in string
       'Library { id: "a", version: "0.0.1", kind: .Mod }', // mismatched kind
+      'Mod { id: "a", version: "0.0.1", include_c_tags: yes }', // non-bool include_c_tags
+      'Mod { id: "a", version: "0.0.1", include_c_tags: "true" }', // string include_c_tags
+      'Mod { id: "a", version: "0.0.1", include_c_tags: 1 }', // numeric include_c_tags
+      'Mod { id: "a", version: "0.0.1", include_c_tags: true, include_c_tags: false }', // duplicate include_c_tags
     ];
     for (const src of bad) {
       expect(parseMarrowManifest(src).ok).toBe(false);
