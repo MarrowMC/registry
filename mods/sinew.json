@@ -35,5 +35,25 @@
       "title": "The sign says what he is doing and why"
     }
   ],
-  "versions": []
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "First release, for Minecraft 26.4.1. Ladders, crafting and fighting are not there yet.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f74a7dfd1b4c3bc38e0ead8627a08ab5a39ed2331f8535e31084f93feb4e4ad9",
+          "size": 107026,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.1/sinew-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
 }
