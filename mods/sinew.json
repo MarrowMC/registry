@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "sinew",
+  "name": "Sinew",
+  "summary": "A library for scripting your own player in Blood. Your player walks, leaps, cuts trees, builds, and uses chests.",
+  "category": "library",
+  "owners": [
+    "OneNoted"
+  ],
+  "author": "OneNoted",
+  "official": false,
+  "license": "MIT",
+  "side": "client",
+  "repo": "https://github.com/OneNoted/sinew",
+  "cover": "https://raw.githubusercontent.com/OneNoted/sinew/fa8f324aee59f189e1d4c9742a35078c29be3cf1/parkour.jpg",
+  "needs_pc_access": false,
+  "about": [
+    "This library is for mod authors. It does nothing in the game on its own, so you only see it at work when a script mod such as Lumberjack bundles it.",
+    "A script reads like a short errand list: collect sixteen logs, store them, and say it is done. Sinew finds the way, looks ahead before each step, and tells you why when something cannot be done.",
+    "Any keypress or mouse movement hands control back to you. On someone else's server, a script asks before it starts, because many servers forbid mods that play for you."
+  ],
+  "does": [
+    "Finds paths over hills, through forests, water, and doors, and leaps over gaps.",
+    "Digs, collects, builds, eats, chats, and works with chests and barrels.",
+    "Draws the route in the world and shows what your player is doing and why on a sign.",
+    "Lets you edit scripts while they run."
+  ],
+  "shots": [
+    {
+      "art": "https://raw.githubusercontent.com/OneNoted/sinew/fa8f324aee59f189e1d4c9742a35078c29be3cf1/parkour.jpg",
+      "title": "Twenty-five leaps in the empty air, along the route he found"
+    },
+    {
+      "art": "https://raw.githubusercontent.com/OneNoted/sinew/v0.0.1/docs/pictures/signs.jpg",
+      "title": "The sign says what he is doing and why"
+    }
+  ],
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "First release, for Minecraft 26.4.1. Ladders, crafting and fighting are not there yet.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f74a7dfd1b4c3bc38e0ead8627a08ab5a39ed2331f8535e31084f93feb4e4ad9",
+          "size": 107026,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.1/sinew-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
+}
