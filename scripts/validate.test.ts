@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { MAX_FEED_FILE_BYTES, verifyFeedDir } from "./verify-feed";
 import {
   ALLOWED_CATEGORIES,
+  ALLOWED_LICENSES,
   blake3Hex,
   CAP_DISPLAY_ORDER,
   CAP_PERMISSIONS,
@@ -795,6 +796,88 @@ describe("categories (#41)", () => {
     validateEntryPermissions(earshot, "mods/earshot.json", errs);
     expect(errs).toEqual([]);
     expect(earshot.permissions).toEqual(derivePermissions(earshot.versions[0].caps));
+  });
+});
+
+describe("allowed licenses", () => {
+  const expected = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "Unlicense",
+    "ISC",
+    "Zlib",
+    "MPL-2.0",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "MIT / CC0-1.0",
+    "MIT OR Apache-2.0",
+    "MIT AND CC0-1.0",
+  ];
+
+  test("accepts all 16 allowed SPDX license identifiers", () => {
+    expect([...ALLOWED_LICENSES].sort()).toEqual([...expected].sort());
+    for (const license of expected) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { license }), "demo", errs);
+      expect(errs).toEqual([]);
+    }
+  });
+
+  test("rejects bare, legacy, mis-cased, and unknown licenses with clear hints", () => {
+    const hinted: Array<[string, string]> = [
+      ["LGPL-3.0", "use exact SPDX ID 'LGPL-3.0-only' or 'LGPL-3.0-or-later'"],
+      ["LGPL-3.0+", "use exact SPDX ID 'LGPL-3.0-or-later'"],
+      ["GPL-3.0", "use exact SPDX ID 'GPL-3.0-only' or 'GPL-3.0-or-later'"],
+      ["GPL-3.0+", "use exact SPDX ID 'GPL-3.0-or-later'"],
+      ["CC0", "use exact SPDX ID 'CC0-1.0'"],
+      ["BSD", "use exact SPDX ID 'BSD-2-Clause' or 'BSD-3-Clause'"],
+      ["Apache 2.0", "use exact SPDX ID 'Apache-2.0'"],
+      ["mit", "use exact SPDX ID 'MIT'"],
+      [" MIT ", "use exact SPDX ID 'MIT'"],
+    ];
+    for (const [license, hint] of hinted) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { license }), "demo", errs);
+      const joined = errs.join("\n");
+      expect(joined).toContain(`unsupported SPDX license '${license}'`);
+      expect(joined).toContain(hint);
+    }
+
+    for (const bad of ["", "AGPL-3.0-only", "Proprietary", "toString", "constructor", null, 123]) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { license: bad }), "demo", errs);
+      const joined = errs.join("\n");
+      expect(joined).toContain("unsupported SPDX license");
+      expect(joined).toContain("allowed:");
+      expect(joined).toContain("LGPL-3.0-only");
+    }
+
+    const shaderErrs: string[] = [];
+    validateShader(
+      {
+        schema: 1,
+        id: "solstice",
+        name: "Solstice",
+        summary: "Photoreal HDR flagship with physical sky and crisp water.",
+        kind: "signature",
+        owners: ["Hona"],
+        author: "MarrowMC",
+        official: true,
+        license: "LGPL-3.0",
+        requires: "bloodstream",
+        latest: "0.0.2",
+      },
+      "solstice",
+      shaderErrs,
+      new Set(["0.0.2"]),
+    );
+    expect(shaderErrs.join("\n")).toContain("unsupported SPDX license 'LGPL-3.0'");
+    expect(shaderErrs.join("\n")).toContain("use exact SPDX ID 'LGPL-3.0-only' or 'LGPL-3.0-or-later'");
   });
 });
 

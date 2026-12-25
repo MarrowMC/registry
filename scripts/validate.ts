@@ -66,7 +66,7 @@ const CLOT_SECT_WORLDGEN_DIMS = 15;
 const FOURCC_MMET = 0x54454d4d;
 const MMET_FORMAT_VERSION = 1;
 const MMET_HEADER_BYTES = 48;
-const ALLOWED_LICENSES = new Set([
+export const ALLOWED_LICENSES = new Set([
   "MIT",
   "Apache-2.0",
   "BSD-2-Clause",
@@ -84,6 +84,60 @@ const ALLOWED_LICENSES = new Set([
   "MIT OR Apache-2.0",
   "MIT AND CC0-1.0",
 ]);
+const ALLOWED_LICENSES_BY_LOWER = new Map(
+  [...ALLOWED_LICENSES].map((id) => [id.toLowerCase(), id]),
+);
+const LICENSE_HINTS: Readonly<Record<string, readonly string[]>> = {
+  "lgpl-3.0": ["LGPL-3.0-only", "LGPL-3.0-or-later"],
+  "lgpl-3": ["LGPL-3.0-only", "LGPL-3.0-or-later"],
+  lgpl3: ["LGPL-3.0-only", "LGPL-3.0-or-later"],
+  lgplv3: ["LGPL-3.0-only", "LGPL-3.0-or-later"],
+  "lgpl-3.0+": ["LGPL-3.0-or-later"],
+  "lgpl-3+": ["LGPL-3.0-or-later"],
+  "lgpl3+": ["LGPL-3.0-or-later"],
+  "lgplv3+": ["LGPL-3.0-or-later"],
+  "gpl-3.0": ["GPL-3.0-only", "GPL-3.0-or-later"],
+  "gpl-3": ["GPL-3.0-only", "GPL-3.0-or-later"],
+  gpl3: ["GPL-3.0-only", "GPL-3.0-or-later"],
+  gplv3: ["GPL-3.0-only", "GPL-3.0-or-later"],
+  "gpl-3.0+": ["GPL-3.0-or-later"],
+  "gpl-3+": ["GPL-3.0-or-later"],
+  "gpl3+": ["GPL-3.0-or-later"],
+  "gplv3+": ["GPL-3.0-or-later"],
+  cc0: ["CC0-1.0"],
+  "cc-0": ["CC0-1.0"],
+  "cc0-1": ["CC0-1.0"],
+  apache: ["Apache-2.0"],
+  "apache-2": ["Apache-2.0"],
+  apache2: ["Apache-2.0"],
+  "apache 2.0": ["Apache-2.0"],
+  bsd: ["BSD-2-Clause", "BSD-3-Clause"],
+  "bsd-2": ["BSD-2-Clause"],
+  "bsd-3": ["BSD-3-Clause"],
+  mpl: ["MPL-2.0"],
+  "mpl-2": ["MPL-2.0"],
+  mpl2: ["MPL-2.0"],
+  "mit / cc0": ["MIT / CC0-1.0"],
+  "mit/cc0": ["MIT / CC0-1.0"],
+  "mit/cc0-1.0": ["MIT / CC0-1.0"],
+  "mit/apache-2.0": ["MIT OR Apache-2.0"],
+  "mit / apache-2.0": ["MIT OR Apache-2.0"],
+  "apache-2.0 or mit": ["MIT OR Apache-2.0"],
+};
+
+function formatUnsupportedLicenseError(ctx: string, license: unknown): string {
+  const base = `${ctx}: unsupported SPDX license '${String(license)}'`;
+  if (typeof license === "string") {
+    const normalized = license.trim().replace(/\s+/g, " ").toLowerCase();
+    const exact = ALLOWED_LICENSES_BY_LOWER.get(normalized);
+    if (exact) return `${base}; use exact SPDX ID '${exact}'`;
+    const hints = Object.hasOwn(LICENSE_HINTS, normalized) ? LICENSE_HINTS[normalized] : undefined;
+    if (hints && hints.length > 0) {
+      return `${base}; use exact SPDX ID ${hints.map((h) => `'${h}'`).join(" or ")}`;
+    }
+  }
+  return `${base}; allowed: ${[...ALLOWED_LICENSES].join(", ")}`;
+}
 // Canonical player-facing permission labels for all 17 engine capabilities (bits 0..15 and 19)
 // and 3 privileged host capabilities (bits 16..18), mirroring
 // packages/core/manifest/caps.blood in MarrowMC/marrow.
@@ -1808,7 +1862,7 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
   }
   if (!ALLOWED_CATEGORIES.has(obj.category)) errs.push(`${ctx}: invalid category '${obj.category}'`);
   if (!ALLOWED_SIDES.has(obj.side)) errs.push(`${ctx}: invalid side '${obj.side}'`);
-  if (!ALLOWED_LICENSES.has(obj.license)) errs.push(`${ctx}: unsupported SPDX license '${obj.license}'`);
+  if (typeof obj.license !== "string" || !ALLOWED_LICENSES.has(obj.license)) errs.push(formatUnsupportedLicenseError(ctx, obj.license));
   if (typeof obj.author !== "string" || !obj.author.trim()) errs.push(`${ctx}: missing author`);
   if (typeof obj.official !== "boolean") errs.push(`${ctx}: official must be boolean`);
   if (typeof obj.needs_pc_access !== "boolean") errs.push(`${ctx}: needs_pc_access must be boolean`);
@@ -2022,7 +2076,7 @@ export function validateShader(
   }
   if (typeof obj.author !== "string" || !obj.author.trim()) errs.push(`${ctx}: missing author`);
   if (typeof obj.official !== "boolean") errs.push(`${ctx}: official must be boolean`);
-  if (!ALLOWED_LICENSES.has(obj.license)) errs.push(`${ctx}: unsupported SPDX license '${obj.license}'`);
+  if (typeof obj.license !== "string" || !ALLOWED_LICENSES.has(obj.license)) errs.push(formatUnsupportedLicenseError(ctx, obj.license));
   if (obj.requires !== "bloodstream") errs.push(`${ctx}: requires must be 'bloodstream'`);
   if (obj.before !== undefined && obj.before !== null && !isHttpsUrl(obj.before)) {
     errs.push(`${ctx}: before must be an HTTPS URL or null`);

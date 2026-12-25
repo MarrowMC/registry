@@ -29,6 +29,22 @@ Every `mods/<id>.json` entry sets `category` to one of the 8 allowed values (`AL
 | `gameplay` | Mobs, combat, food, mechanics, and minigames |
 | `decoration` | Building blocks, furniture, and cosmetic additions |
 
+### Allowed licenses
+
+Every `mods/<id>.json` and `shaders/<id>.json` entry sets `license` to one of the 16 exact values in `ALLOWED_LICENSES` in `scripts/validate.ts`:
+
+| Group | Allowed `license` values |
+|---|---|
+| Permissive | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `CC0-1.0`, `Unlicense`, `ISC`, `Zlib` |
+| Copyleft | `MPL-2.0`, `LGPL-3.0-only`, `LGPL-3.0-or-later`, `GPL-3.0-only`, `GPL-3.0-or-later` |
+| Combined | `MIT / CC0-1.0`, `MIT OR Apache-2.0`, `MIT AND CC0-1.0` |
+
+- **Use the exact SPDX ID:** Validation matches these strings exactly. Bare or legacy IDs are rejected (for example, use `LGPL-3.0-only` or `LGPL-3.0-or-later` instead of `LGPL-3.0`, `GPL-3.0-only` or `GPL-3.0-or-later` instead of `GPL-3.0`, `CC0-1.0` instead of `CC0`, and `BSD-2-Clause` or `BSD-3-Clause` instead of `BSD`).
+- **Include license files:** Keep `LICENSE` at the root of your mod, plus `NOTICE` or `COPYING` if applicable. `marrow pack` ships root `LICENSE*`, `NOTICE*`, `COPYING*`, `THIRD_PARTY*`, and `ATTRIBUTION*` files in the `.marrow` archive (since Marrow `v0.3.7`, [MarrowMC/marrow#560](https://github.com/MarrowMC/marrow/pull/560)).
+- **Community submissions vs. `MarrowMC` unofficial ports:** The full list above applies when you publish your own mod, or an author-authorized or author-maintained port, from your own repository. Publish copyleft (`MPL-2.0`, `LGPL-3.0-*`, `GPL-3.0-*`) mods from your own repo. By contrast, importing upstream code or assets into `MarrowMC/marrow` or `MarrowMC`-maintained unofficial ports is permissive-only (`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `CC0-1.0`, `Unlicense`), after checking for nested non-permissive assets, preserving `LICENSE` and copyright notices, crediting original authors, and labeling ports as unofficial.
+- **Source-only archives and standalone `.clot` builds:** Mods are submitted as source-only `.marrow` archives and compiled by registry CI into their own standalone `.clot` layer. They are not statically linked into Marrow itself.
+- **Not legal advice:** This section describes repository and registry acceptance rules, not formal legal advice.
+
 ### Capabilities and permission labels
 
 Player-facing permissions come from each version's `caps` list using the canonical `CAP_PERMISSIONS` map (and `derivePermissions`) exported by `scripts/validate.ts`, mirroring `packages/core/manifest/caps.blood` in `MarrowMC/marrow`.
