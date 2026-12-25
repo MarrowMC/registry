@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "lumberjack",
+  "name": "Lumberjack",
+  "summary": "Press K and your player fetches sixteen oak logs and puts them in the nearest chest.",
+  "category": "utility",
+  "owners": [
+    "OneNoted"
+  ],
+  "author": "OneNoted",
+  "official": false,
+  "license": "MIT",
+  "side": "client",
+  "repo": "https://github.com/OneNoted/sinew",
+  "cover": "https://raw.githubusercontent.com/OneNoted/sinew/v0.0.1/docs/pictures/route.jpg",
+  "needs_pc_access": false,
+  "about": [
+    "Stand by some oak trees with a chest nearby and press K. He walks to the trees, cuts each one from the base to the last log, eats when he gets hungry, and puts the logs away.",
+    "Touch any key or move the mouse to take control back. Press K to let him keep going, or Shift + K to stop him.",
+    "On someone else's server, the first press only asks you to confirm. Many servers forbid mods that play for you, so check the server rules before pressing K again.",
+    "He only knows oak, and he leaves alone any logs that look like part of a house. The whole script is three lines long, so it is also a small example of what the Sinew library can do."
+  ],
+  "does": [
+    "Draws his route in the world and shows what he is doing and why on a sign.",
+    "Finishes every tree he starts, so he hardly ever leaves stray logs hanging in the air.",
+    "Only uses the controls you have too, and changes nothing behind the game's back.",
+    "Writes \"the logs are in the chest\" in chat when he is done, where other players can read it too."
+  ],
+  "presses": [
+    {
+      "key": "K",
+      "does": "Start, pause, or resume"
+    },
+    {
+      "key": "Shift + K",
+      "does": "Stop"
+    }
+  ],
+  "shots": [
+    {
+      "art": "https://raw.githubusercontent.com/OneNoted/sinew/v0.0.1/docs/pictures/route.jpg",
+      "title": "On the way to the next oak"
+    },
+    {
+      "art": "https://raw.githubusercontent.com/OneNoted/sinew/v0.0.1/docs/pictures/signs.jpg",
+      "title": "The sign says what he is doing and why"
+    }
+  ],
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "First release, for Minecraft 26.4.1. He cuts oak trees and needs a chest within 48 blocks.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Input",
+        "InputWrite",
+        "MenuWrite",
+        "Render",
+        "WorldRead"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "572777743d47b00db4167bc48495cf975fac3acf50f8ab1e7e935ea21d404eb8",
+          "size": 108288,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.1/lumberjack-0.0.1.marrow"
+          ]
+        }
+      ]
+    }
+  ]
+}
