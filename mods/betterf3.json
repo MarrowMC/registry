@@ -211,6 +211,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds Mod Menu integration with icon, metadata, and a Configure button from the Title Screen and Pause Menu, plus tab-completion for /betterf3.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "202d46edbc351f4fd627169998129616614639ca16f73564f9c8bb94a8963a79",
+          "size": 103062,
+          "urls": [
+            "https://github.com/MarrowMC/betterf3/releases/download/v0.0.2/betterf3-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "39d2408230a512febe33e3de2f87f63834737b0c2a3e3080f44859d3817a20b7",
+          "size": 373295,
+          "urls": [
+            "https://github.com/MarrowMC/betterf3/releases/download/v0.0.2/betterf3-assets-39d24082.zip"
+          ]
+        }
+      ]
     }
   ]
 }
