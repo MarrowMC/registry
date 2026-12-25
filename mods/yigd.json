@@ -282,6 +282,66 @@
           "urls": [
             "https://github.com/MarrowMC/yigd/releases/download/v0.0.2/yigd-assets-1715d965.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8cb31ebd486f7bb08a38d9cc1c31110f55987eb547125dbf78d8b1451d0b3609",
+          "size": 1464704,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-4300b5e946b6/yigd-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e0b08bf9f4caf43c738b7b6cc3707ccce6b657972c8b4f38fd1bb14e9aae4b0d",
+          "size": 1449216,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-4300b5e946b6/yigd-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

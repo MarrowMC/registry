@@ -270,6 +270,66 @@
           "urls": [
             "https://github.com/MarrowMC/controlling/releases/download/v0.0.2/controlling-assets-964b1365.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ba29919334429648373696770a127b5505f4207a58d00bb0e5624eea4a7887c4",
+          "size": 378816,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-4300b5e946b6/controlling-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ae341bbb23e722b4cee0a543a55a2deade21f9d6696f209471ef41c3d60657ee",
+          "size": 370112,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-4300b5e946b6/controlling-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

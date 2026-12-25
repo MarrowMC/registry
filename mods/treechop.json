@@ -282,6 +282,66 @@
           "urls": [
             "https://github.com/MarrowMC/treechop/releases/download/v0.0.2/treechop-assets-c807f7dd.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "2ae2cad25ad9015a58c4a76a1a50873a3483088f4dc60053a332f56d1a2c1c59",
+          "size": 1104704,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.2-4300b5e946b6/treechop-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "49dbbaf3cad6916ef2d53f5394199a4d8b44b32af403e2e6ad65dacc17c95452",
+          "size": 1099520,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.2-4300b5e946b6/treechop-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

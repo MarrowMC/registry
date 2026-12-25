@@ -350,6 +350,45 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds a 64x64 Cooking Pot icon and full Mod Menu details, including homepage, issue tracker, credits, and links to Upstream, Modrinth, and CurseForge.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "193e5534f91ad688c5a920788be7cb9c994249460571cc4ba2b81e1528ac68e6",
+          "size": 146319,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.3/farmersdelight-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3b59ac9efca844fcb5ff7742cb326f3fb2a13380584c25b1ea6d35ae9fcb7ef7",
+          "size": 2413122,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.3/farmersdelight-assets-3b59ac9e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
