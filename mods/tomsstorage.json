@@ -217,6 +217,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Prevents item loss or duplication when moving unstackable or 16-stack items, closing screens with a full inventory, or breaking storage blocks. Bundles common recipe tags automatically.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "81ca85f74ed6b854aca1de6de8af96c4f7b667879ef026544e1fae85d33c0bee",
+          "size": 154961,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.2/tomsstorage-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "421974056bd2ab6c92c9abf2460fd7504639153b5e719f5a43168cdd67cbd1bd",
+          "size": 146055,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.2/tomsstorage-assets-42197405.zip"
+          ]
+        }
+      ]
     }
   ]
 }
