@@ -73,6 +73,36 @@
           "urls": [
             "https://github.com/MarrowMC/artifacts/releases/download/v0.0.2/artifacts-assets-e928ffc3.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "96e24126be382c961f38ccca8a9def7e7cf9a841a7678a0bddc923324808dbfc",
+          "size": 2709760,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.2-ab1cf759741a/artifacts-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -116,6 +146,36 @@
           "size": 458539,
           "urls": [
             "https://github.com/MarrowMC/artifacts/releases/download/v0.0.3/artifacts-assets-e928ffc3.zip"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9dd10f43ada695cacfa12163e14f6fd0dde6829337776c9a482f98a67cbf8878",
+          "size": 2709760,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.3-ab1cf759741a/artifacts-0.0.3-windows-x86_64.clot"
           ]
         }
       ]
