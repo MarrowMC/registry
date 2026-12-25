@@ -239,6 +239,39 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Adds a Mod Menu key icon, credits, and project links, adds /controlling command tab-completion, and keeps Mod Menu open when returning with Done.",
+      "yanked": false,
+      "caps": [
+        "Input",
+        "InputWrite",
+        "Hud",
+        "Assets"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "674131b52665245b1e66798748636a1df64eed34eb99f712ef36fdb3766ba667",
+          "size": 66403,
+          "urls": [
+            "https://github.com/MarrowMC/controlling/releases/download/v0.0.2/controlling-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "964b13659bf88a6828725d7dd65b6024f8c82e19f6d703a1f26a6b8756b91882",
+          "size": 13179,
+          "urls": [
+            "https://github.com/MarrowMC/controlling/releases/download/v0.0.2/controlling-assets-964b1365.zip"
+          ]
+        }
+      ]
     }
   ]
 }
