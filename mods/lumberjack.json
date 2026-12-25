@@ -70,8 +70,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.1/lumberjack-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "49bfa115b181a4951d56c8c08ffe55bd9e22b75742d7140dae466dd43cf91b8a",
+          "size": 887872,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lumberjack-0.0.1-ab1cf759741a/lumberjack-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xAB1CF759741AB108"
     }
   ]
 }
