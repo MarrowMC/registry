@@ -129,6 +129,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Bundles common crafting tags automatically so all six gadget and Template Manager recipes work in standalone installs.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8fb97d18d45a9efa6a6371fb53f46509d4b83d82b028f1a0477247f545481bbd",
+          "size": 145772,
+          "urls": [
+            "https://github.com/MarrowMC/buildinggadgets2/releases/download/v0.0.2/buildinggadgets2-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5f9e6ca7a533d402c59b5cadf2a0e8f5fc836cce8e1a0653b774b30a1119e299",
+          "size": 117615,
+          "urls": [
+            "https://github.com/MarrowMC/buildinggadgets2/releases/download/v0.0.2/buildinggadgets2-assets-5f9e6ca7.zip"
+          ]
+        }
+      ]
     }
   ]
 }
