@@ -4,47 +4,89 @@
  * publishing it to the feed/v1 branch.
  *
  * Usage:
- *   bun scripts/verify-feed.ts <out-dir>
+ *   bun scripts/verify-feed.ts <out-dir> [--require-signature] [--pubkey <[key_id:]64-hex>]...
  */
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { blake3Hex } from "./validate";
+import {
+  ALLOWED_CONTENT_FILE_RE,
+  ALLOWED_FEED_DIRS,
+  MAX_CLOCK_SKEW_SECS,
+  MAX_FEED_FILE_BYTES,
+  MAX_SIG_FILE_BYTES,
+  SNAPSHOT_FILENAME,
+  SNAPSHOT_SIG_FILENAME,
+  parsePubkeySpec,
+  validateSnapshotObject,
+  validateSnapshotSigObject,
+  verifyEd25519Strict,
+  type ParsedPubkey,
+} from "./sign-feed";
 
-export const ALLOWED_FEED_DIRS = new Set(["mods", "packs", "shaders"]);
+export { ALLOWED_CONTENT_FILE_RE, ALLOWED_FEED_DIRS, MAX_FEED_FILE_BYTES, MAX_SIG_FILE_BYTES };
 export const ALLOWED_FEED_FILE_RE =
-  /^(?:(?:index|runtime)\.json|(?:mods|packs|shaders)\/[a-z][a-z0-9-]{1,62}\.json)$/;
-// Matches the 4 MiB metadata cap in the Marrow CLI and launcher.
-export const MAX_FEED_FILE_BYTES = 4 * 1024 * 1024;
+  /^(?:(?:index|runtime|snapshot)\.json|snapshot\.sig|(?:mods|packs|shaders)\/[a-z][a-z0-9-]{1,62}\.json)$/;
 export const MAX_FEED_TOTAL_BYTES = 16 * 1024 * 1024;
 
 const UTF8_FATAL = new TextDecoder("utf-8", { fatal: true });
+
+export interface VerifyFeedOptions {
+  requireSignature?: boolean;
+  pubkeys?: string[];
+  nowMs?: number;
+}
 
 export interface VerifyFeedResult {
   ok: boolean;
   fileCount: number;
   totalBytes: number;
+  signed: boolean;
   errors: string[];
 }
 
-export function verifyFeedDir(rootDir: string): VerifyFeedResult {
+export function verifyFeedDir(rootDir: string, opts: VerifyFeedOptions = {}): VerifyFeedResult {
   const errors: string[] = [];
   const files = new Map<string, any>();
+  const rawFiles = new Map<string, Uint8Array>();
   let totalBytes = 0;
+
+  const parsedKeys = new Map<string, ParsedPubkey>();
+  for (const spec of opts.pubkeys ?? []) {
+    try {
+      const pk = parsePubkeySpec(spec);
+      const prev = parsedKeys.get(pk.keyId);
+      if (prev && Buffer.compare(prev.pubkey, pk.pubkey) !== 0) {
+        errors.push(`conflicting public keys provided for key_id '${pk.keyId}'`);
+      } else {
+        parsedKeys.set(pk.keyId, pk);
+      }
+    } catch (e: any) {
+      errors.push(`invalid --pubkey: ${e?.message ?? e}`);
+    }
+  }
+  const requireSignature = Boolean(opts.requireSignature) || (opts.pubkeys?.length ?? 0) > 0;
 
   let rootStat;
   try {
     rootStat = lstatSync(rootDir);
   } catch (e: any) {
-    return { ok: false, fileCount: 0, totalBytes: 0, errors: [`missing feed directory: ${e?.message ?? e}`] };
+    return { ok: false, fileCount: 0, totalBytes: 0, signed: false, errors: [`missing feed directory: ${e?.message ?? e}`] };
   }
   if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
-    return { ok: false, fileCount: 0, totalBytes: 0, errors: ["feed root must be a real directory (not a symlink)"] };
+    return { ok: false, fileCount: 0, totalBytes: 0, signed: false, errors: ["feed root must be a real directory (not a symlink)"] };
   }
+
+  let sawSnapshot = false;
+  let sawSnapshotSig = false;
 
   const walk = (absDir: string, relPrefix: string) => {
     const names = readdirSync(absDir).sort();
     for (const name of names) {
       const abs = join(absDir, name);
       const rel = relPrefix ? `${relPrefix}/${name}` : name;
+      if (rel === SNAPSHOT_FILENAME) sawSnapshot = true;
+      if (rel === SNAPSHOT_SIG_FILENAME) sawSnapshotSig = true;
       const st = lstatSync(abs);
       if (st.isSymbolicLink()) {
         errors.push(`${rel}: symlink is not allowed`);
@@ -70,8 +112,9 @@ export function verifyFeedDir(rootDir: string): VerifyFeedResult {
         errors.push(`${rel}: file is empty`);
         continue;
       }
-      if (st.size > MAX_FEED_FILE_BYTES) {
-        errors.push(`${rel}: file size ${st.size} exceeds ${MAX_FEED_FILE_BYTES} bytes`);
+      const maxBytes = rel === SNAPSHOT_SIG_FILENAME ? MAX_SIG_FILE_BYTES : MAX_FEED_FILE_BYTES;
+      if (st.size > maxBytes) {
+        errors.push(`${rel}: file size ${st.size} exceeds ${maxBytes} bytes`);
         continue;
       }
       totalBytes += st.size;
@@ -79,9 +122,10 @@ export function verifyFeedDir(rootDir: string): VerifyFeedResult {
         errors.push(`total feed size ${totalBytes} must be strictly less than ${MAX_FEED_TOTAL_BYTES} bytes`);
         return;
       }
+      const bytes = new Uint8Array(readFileSync(abs));
       let text: string;
       try {
-        text = UTF8_FATAL.decode(readFileSync(abs));
+        text = UTF8_FATAL.decode(bytes);
       } catch {
         errors.push(`${rel}: invalid UTF-8`);
         continue;
@@ -102,6 +146,7 @@ export function verifyFeedDir(rootDir: string): VerifyFeedResult {
         continue;
       }
       files.set(rel, parsed);
+      rawFiles.set(rel, bytes);
     }
   };
 
@@ -197,19 +242,112 @@ export function verifyFeedDir(rootDir: string): VerifyFeedResult {
     errors.push("runtime.json: missing mc version");
   }
 
-  return { ok: errors.length === 0, fileCount: files.size, totalBytes, errors };
+  // Optional (or required) Ed25519 snapshot.json + snapshot.sig verification.
+  let signed = false;
+  if (sawSnapshot !== sawSnapshotSig) {
+    errors.push(
+      sawSnapshot
+        ? "snapshot.sig: missing (snapshot.json is present without snapshot.sig)"
+        : "snapshot.json: missing (snapshot.sig is present without snapshot.json)"
+    );
+  } else if (!sawSnapshot) {
+    if (requireSignature) {
+      errors.push("snapshot.json and snapshot.sig are required but missing");
+    }
+  } else {
+    const snapParsed = files.get(SNAPSHOT_FILENAME);
+    const sigParsed = files.get(SNAPSHOT_SIG_FILENAME);
+    const snapRaw = rawFiles.get(SNAPSHOT_FILENAME);
+    if (snapParsed && sigParsed && snapRaw) {
+      const snapChk = validateSnapshotObject(snapParsed);
+      const sigChk = validateSnapshotSigObject(sigParsed);
+      if (!snapChk.ok) errors.push(snapChk.error);
+      if (!sigChk.ok) errors.push(sigChk.error);
+      if (snapChk.ok && sigChk.ok) {
+        const nowMs = opts.nowMs ?? Date.now();
+        if (snapChk.doc.key_id !== sigChk.doc.key_id) {
+          errors.push(`snapshot.sig: key_id '${sigChk.doc.key_id}' does not match snapshot.json key_id '${snapChk.doc.key_id}'`);
+        }
+        if (snapChk.tsMs > nowMs + MAX_CLOCK_SKEW_SECS * 1000) {
+          errors.push(`snapshot.json: timestamp ${snapChk.doc.timestamp} is in the future`);
+        }
+        if (nowMs >= snapChk.expMs) {
+          errors.push(`snapshot.json: snapshot expired at ${snapChk.doc.expires_at}`);
+        }
+        // Verify exact 1:1 coverage and BLAKE3-256 + size of every content file.
+        for (const [rel, bytes] of rawFiles.entries()) {
+          if (rel === SNAPSHOT_FILENAME || rel === SNAPSHOT_SIG_FILENAME) continue;
+          const entry = snapChk.doc.files[rel];
+          if (!entry) {
+            errors.push(`snapshot.json: missing digest entry for '${rel}'`);
+            continue;
+          }
+          if (entry.size !== bytes.byteLength) {
+            errors.push(`snapshot.json: size mismatch for '${rel}' (expected ${entry.size}, got ${bytes.byteLength})`);
+          } else {
+            const got = blake3Hex(bytes);
+            if (got !== entry.blake3) {
+              errors.push(`snapshot.json: blake3 mismatch for '${rel}' (expected ${entry.blake3}, got ${got})`);
+            }
+          }
+        }
+        for (const rel of Object.keys(snapChk.doc.files)) {
+          if (!rawFiles.has(rel)) {
+            errors.push(`snapshot.json: lists missing file '${rel}'`);
+          }
+        }
+        if (parsedKeys.size > 0) {
+          const pk = parsedKeys.get(sigChk.doc.key_id);
+          if (!pk) {
+            errors.push(`snapshot.sig: unknown signing key_id '${sigChk.doc.key_id}'`);
+          } else if (!verifyEd25519Strict(pk.pubkey, snapRaw, sigChk.sigBytes)) {
+            errors.push(`snapshot.sig: invalid Ed25519 signature for key_id '${sigChk.doc.key_id}'`);
+          } else {
+            signed = true;
+          }
+        } else if (opts.requireSignature && (opts.pubkeys?.length ?? 0) === 0) {
+          errors.push("snapshot.sig: --require-signature requires at least one --pubkey to verify the signature");
+        } else {
+          signed = true;
+        }
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, fileCount: files.size, totalBytes, signed: signed && errors.length === 0, errors };
 }
 
 if (import.meta.main) {
-  const target = process.argv[2];
+  const argv = process.argv.slice(2);
+  let target = "";
+  let requireSignature = false;
+  const pubkeys: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === "--require-signature") {
+      requireSignature = true;
+    } else if (a === "--pubkey") {
+      if (i + 1 >= argv.length) {
+        console.error("error: missing value for --pubkey");
+        process.exit(1);
+      }
+      pubkeys.push(argv[++i]!);
+    } else if (!a.startsWith("-") && !target) {
+      target = a;
+    } else {
+      console.error(`error: unexpected argument '${a}'`);
+      process.exit(1);
+    }
+  }
   if (!target) {
-    console.error("usage: bun scripts/verify-feed.ts <out-dir>");
+    console.error("usage: bun scripts/verify-feed.ts <out-dir> [--require-signature] [--pubkey <[key_id:]64-hex>]...");
     process.exit(1);
   }
-  const res = verifyFeedDir(resolve(target));
+  const res = verifyFeedDir(resolve(target), { requireSignature, pubkeys });
   if (!res.ok) {
     for (const err of res.errors) console.error(`error: ${err}`);
     process.exit(1);
   }
-  console.log(`ok: verified ${res.fileCount} feed files (${res.totalBytes} bytes)`);
+  const sigNote = res.signed ? (pubkeys.length > 0 ? ", signature verified" : ", snapshot present") : "";
+  console.log(`ok: verified ${res.fileCount} feed files (${res.totalBytes} bytes${sigNote})`);
 }

@@ -81,10 +81,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          REGISTRY_ED25519_PRIVATE_KEY: ${{ secrets.REGISTRY_ED25519_PRIVATE_KEY }}
+          REGISTRY_ED25519_KEY_ID: ${{ vars.REGISTRY_ED25519_KEY_ID }}
+          REGISTRY_REVOKED_KEY_IDS: ${{ vars.REGISTRY_REVOKED_KEY_IDS }}
         run: |
           set -euo pipefail
           OUT_DIR="$RUNNER_TEMP/feed-v1"
           FEED_REPO="$RUNNER_TEMP/feed-repo"
+          PREV_SNAP_DIR="$RUNNER_TEMP/prev-snapshot"
+          rm -rf "$PREV_SNAP_DIR"
+          mkdir -p "$PREV_SNAP_DIR"
           SOURCE_SHA="$(git rev-parse --short=12 HEAD)"
           MARROW_SHA="$(git -C .marrow rev-parse --short=12 HEAD)"
           REMOTE_URL="https://github.com/${REPO}.git"
@@ -113,6 +119,12 @@ jobs:
             git -C "$FEED_REPO" fetch --quiet --no-tags --depth=1 origin refs/heads/feed/v1
             git -C "$FEED_REPO" checkout --quiet -B feed/v1 FETCH_HEAD
             OLD_TREE="$(git -C "$FEED_REPO" rev-parse 'HEAD^{tree}')"
+            if [ -f "$FEED_REPO/snapshot.json" ] && [ ! -L "$FEED_REPO/snapshot.json" ]; then
+              cp "$FEED_REPO/snapshot.json" "$PREV_SNAP_DIR/snapshot.json"
+            fi
+            if [ -f "$FEED_REPO/snapshot.sig" ] && [ ! -L "$FEED_REPO/snapshot.sig" ]; then
+              cp "$FEED_REPO/snapshot.sig" "$PREV_SNAP_DIR/snapshot.sig"
+            fi
             find "$FEED_REPO" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
             HAS_PARENT=1
           elif [ "$LS_RC" -eq 2 ]; then
@@ -122,6 +134,17 @@ jobs:
             echo "::error::git ls-remote failed with exit code ${LS_RC}."
             exit 1
           fi
+
+          if [ -n "${REGISTRY_ED25519_PRIVATE_KEY:-}" ]; then
+            bun scripts/sign-feed.ts "$OUT_DIR" --prev-dir "$PREV_SNAP_DIR"
+            PUBKEY_SPEC="$(bun scripts/sign-feed.ts --print-pubkey)"
+            unset REGISTRY_ED25519_PRIVATE_KEY
+            bun scripts/verify-feed.ts "$OUT_DIR" --require-signature --pubkey "$PUBKEY_SPEC"
+          else
+            unset REGISTRY_ED25519_PRIVATE_KEY
+            echo "REGISTRY_ED25519_PRIVATE_KEY is not set; publishing unsigned feed/v1."
+          fi
+          rm -rf "$PREV_SNAP_DIR"
 
           cp -R "$OUT_DIR/." "$FEED_REPO/"
           git -C "$FEED_REPO" add -A
