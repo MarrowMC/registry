@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "fwaystones",
+  "name": "Wraith Waystones",
+  "summary": "Place two-block-tall waystones across nine variants and travel between discovered locations and dimensions with scrolls, voids, and Void Totems.",
+  "category": "world",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/fwaystones",
+  "upstream": {
+    "name": "Wraith Waystones",
+    "repo": "LordDeatHunter/FabricWaystones",
+    "url": "https://github.com/LordDeatHunter/FabricWaystones",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/fwaystones/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of LordDeatHunter/FabricWaystones v3.3.6 (8a35a5d8) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 58fc9a0b+, includes MarrowMC/marrow#642, SDK_SCHEMA_HASH 0x75E47FD5CE045EB3).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x75E47FD5CE045EB3",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "29ae7b0c562f76231952f6ad9db9c73613118ebf0b72df223ac48ab28890715a",
+          "size": 108507,
+          "urls": [
+            "https://github.com/MarrowMC/fwaystones/releases/download/v0.0.1/fwaystones-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "1a0ed9ec0ca52c19e32ca63ab66e9af3ade71275059b534bb3d41ef715fb50e4",
+          "size": 178303,
+          "urls": [
+            "https://github.com/MarrowMC/fwaystones/releases/download/v0.0.1/fwaystones-assets-1a0ed9ec.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

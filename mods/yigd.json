@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "yigd",
+  "name": "You're in Grave Danger",
+  "summary": "Store your items and XP in a safe, customizable 3D gravestone on death, with Soulbound, Death Sight, Death Scroll, Grave Key, Grave Compass, and recovery GUIs.",
+  "category": "gameplay",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/yigd",
+  "upstream": {
+    "name": "You're in Grave Danger",
+    "repo": "B1n-ry/Youre-in-grave-danger",
+    "url": "https://github.com/B1n-ry/Youre-in-grave-danger",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/yigd/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of B1n-ry/Youre-in-grave-danger 2.4.18 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x64A2ADAA27C2D0CB",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "229a448fc3dea2aa4f12f5b0b6a8f024763ca439d2f930e3397987b7971935fb",
+          "size": 158177,
+          "urls": [
+            "https://github.com/MarrowMC/yigd/releases/download/v0.0.1/yigd-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "1715d965ae5c473c9e88ccd866ee4205a563425ff7e7d6b7e8475be05b29a5b7",
+          "size": 53971,
+          "urls": [
+            "https://github.com/MarrowMC/yigd/releases/download/v0.0.1/yigd-assets-1715d965.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

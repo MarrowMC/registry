@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "accessories",
+  "name": "Accessories",
+  "summary": "Data-driven accessory slots, cosmetic armor and mount overrides, 3D worn rendering, live gameplay traits, and the accessories.api.v1 cross-mod service.",
+  "category": "library",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/accessories",
+  "upstream": {
+    "name": "Accessories",
+    "repo": "wisp-forest/accessories",
+    "url": "https://github.com/wisp-forest/accessories",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/accessories/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of wisp-forest/accessories 1.4.3-beta for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 94aee11e+, SDK_SCHEMA_HASH 0x64A2ADAA27C2D0CB).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x64A2ADAA27C2D0CB",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "3175e1ab952172c8297146572a0de7a82050f59ee08bd8f2a032746472fa48de",
+          "size": 199897,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.1/accessories-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "976c971b0fdab9b10c3e0a9074682d63ecf0abe947d2720fab1e95cba35e226d",
+          "size": 94463,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.1/accessories-assets-976c971b.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

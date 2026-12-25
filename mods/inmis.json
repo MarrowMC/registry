@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "inmis",
+  "name": "Inmis",
+  "summary": "Tiered backpacks from 3 to 90 slots and an Ender Pouch, with content-preserving upgrades, 3D worn rendering, dyeing, and Accessories support.",
+  "category": "gameplay",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/inmis",
+  "upstream": {
+    "name": "Inmis",
+    "repo": "Draylar/inmis",
+    "url": "https://github.com/Draylar/inmis",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/inmis/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Draylar/inmis 2.8.1 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main aa2a399d+, SDK_SCHEMA_HASH 0xB19BF5A8C4EF8AD2).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xB19BF5A8C4EF8AD2",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d4f1ebb90d0103c6cfaab32264c157d45fd7ca0ac1b61e8aea994de41db2541b",
+          "size": 103908,
+          "urls": [
+            "https://github.com/MarrowMC/inmis/releases/download/v0.0.1/inmis-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "8999869c4a028929f6961459857e9a6431eec0610e6aada8c3d5cb742ae9ac66",
+          "size": 76861,
+          "urls": [
+            "https://github.com/MarrowMC/inmis/releases/download/v0.0.1/inmis-assets-8999869c.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

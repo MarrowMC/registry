@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "tomsstorage",
+  "name": "Tom's Simple Storage",
+  "summary": "Simple vanilla-style storage networks with terminals, crafting, cables, filters, hoppers, painted mimics, and wireless access.",
+  "category": "tech",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/tomsstorage",
+  "upstream": {
+    "name": "Tom's Simple Storage Mod",
+    "repo": "tom5454/Toms-Storage",
+    "url": "https://github.com/tom5454/Toms-Storage",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/tomsstorage/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Machines & automation",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Tom's Simple Storage Mod 2.13.0 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 47465913+, SDK_SCHEMA_HASH 0x820F30BED43AFD52).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x820F30BED43AFD52",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "b9d6a071e22a4b7ca275f5d96c3cd20b5c0600eeb7b51cd51acb1dd7832d4b54",
+          "size": 148449,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.1/tomsstorage-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "421974056bd2ab6c92c9abf2460fd7504639153b5e719f5a43168cdd67cbd1bd",
+          "size": 146055,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.1/tomsstorage-assets-42197405.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

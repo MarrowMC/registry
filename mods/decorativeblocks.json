@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "decorativeblocks",
+  "name": "Decorative Blocks",
+  "summary": "Beams, palisades, sittable seats, and supports for 11 wood sets, plus braziers, bonfires, chandeliers, chains, panels, pillars, and flowing thatch.",
+  "category": "decoration",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/decorativeblocks",
+  "upstream": {
+    "name": "Decorative Blocks",
+    "repo": "lilypuree/Decorative-Blocks",
+    "url": "https://github.com/lilypuree/Decorative-Blocks",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/decorativeblocks/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Save mod data",
+    "On-screen UI",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of lilypuree/Decorative-Blocks 5.0.2 (5775f8bb) for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 58fc9a0b+, SDK_SCHEMA_HASH 0x75E47FD5CE045EB3).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x75E47FD5CE045EB3",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a624431a4cf226e36d40fca0b2d190490bc096f294b914e82f528e9f00ffcc85",
+          "size": 64342,
+          "urls": [
+            "https://github.com/MarrowMC/decorativeblocks/releases/download/v0.0.1/decorativeblocks-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5fe5a35268eb249e23722376fac67ade54bcc6caa5e12d5036bb1c0ad5982121",
+          "size": 357932,
+          "urls": [
+            "https://github.com/MarrowMC/decorativeblocks/releases/download/v0.0.1/decorativeblocks-assets-5fe5a352.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

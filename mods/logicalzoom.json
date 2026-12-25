@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "logicalzoom",
+  "name": "Logical Zoom",
+  "summary": "Hold C (or any rebound key) for crisp optical zoom, smooth camera panning, and a hidden first-person hand.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "client",
+  "repo": "https://github.com/MarrowMC/logicalzoom",
+  "upstream": {
+    "name": "Logical Zoom",
+    "repo": "LogicalGeekBoy/logical_zoom",
+    "url": "https://github.com/LogicalGeekBoy/logical_zoom",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/logicalzoom/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Graphics & effects",
+    "Keyboard & mouse input"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of Logical Zoom v0.0.37 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 42f2c509+, includes MarrowMC/marrow#611, SDK_SCHEMA_HASH 0x0B4908A82CFC5FD9).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Input"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0B4908A82CFC5FD9",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2835b40799bed9188a8ab62658089e4cc34aab03a47dd8a40f3ff53aa4f5fd7b",
+          "size": 18390,
+          "urls": [
+            "https://github.com/MarrowMC/logicalzoom/releases/download/v0.0.1/logicalzoom-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "891c4166a755674053bc0f5cb8fcc50d5d82cb55f43ce0f1c4079c6800c3700c",
+          "size": 114075,
+          "urls": [
+            "https://github.com/MarrowMC/logicalzoom/releases/download/v0.0.1/logicalzoom-assets-891c4166.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

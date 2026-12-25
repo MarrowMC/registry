@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "theoneprobe",
+  "name": "The One Probe",
+  "summary": "On-screen block, container, fluid, machine, and 3D entity inspection tooltips with configurable presets and probe helmets.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/theoneprobe",
+  "upstream": {
+    "name": "The One Probe",
+    "repo": "McJtyMods/TheOneProbe",
+    "url": "https://github.com/McJtyMods/TheOneProbe",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/theoneprobe/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of The One Probe 26.4_neo-17.0.1 for Minecraft 26.4.1. Requires Marrow v0.3.8+ (post-v0.3.7 main 42f2c509+, SDK_SCHEMA_HASH 0x0B4908A82CFC5FD9).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0B4908A82CFC5FD9",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "02103e475552f42362bf1df4be14cde77f0930b5eafc0e0e237da0debb04acf1",
+          "size": 96680,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.1/theoneprobe-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ff2f79138b4bbdcabc68e4591562dfb1e4dee000453c11efddd5f1a866bebd5f",
+          "size": 11882,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.1/theoneprobe-assets-ff2f7913.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
