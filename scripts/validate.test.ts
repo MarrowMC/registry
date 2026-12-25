@@ -161,6 +161,7 @@ Mod {
     include_c_tags: true
     provides_config_for: ["helper"]
     namespaces: ["earshot"]
+    client_config: ["volume", "key.talk", "muted"]
     commands: [
         Command {
             name: "earshot"
@@ -292,6 +293,98 @@ describe("parseMarrowManifest (#40)", () => {
     ];
     for (const src of bad) {
       expect(parseMarrowManifest(src).ok).toBe(false);
+    }
+  });
+
+  test("validates client_config keys, bounds, side, and mod id matching parser.blood", () => {
+    const maxKeys = Array.from({ length: 1024 }, (_, i) => `"k${i}"`).join(", ");
+    const maxDepthKey = Array.from({ length: 64 }, () => "a").join(".");
+    const maxLenKey = "k".repeat(1024);
+    const maxUtf8Key = "\u00e9".repeat(512); // 1024 UTF-8 bytes
+    const maxModId = "a".repeat(64);
+
+    const good = [
+      'Mod { id: "earshot-1_0", version: "0.1.0", side: .Client, client_config: ["volume", "key.talk", "_single", "a/b"] }',
+      'Mod { id: "earshot", version: "0.1.0", side: .Both, client_config: ["search", "open_category"] }',
+      'Mod { id: "jei", version: "0.1.0", side: .Client, client_config: ["theme", "overlay.enabled"] }',
+      'Mod { id: "srv", version: "0.1.0", side: .Server, client_config: [] }',
+      'Mod { id: "BadId", version: "0.1.0", side: .Both, client_config: [] }',
+      `Mod { id: "${maxModId}", version: "0.1.0", client_config: [${maxKeys}] }`,
+      `Mod { id: "ok", version: "0.1.0", client_config: ["${maxDepthKey}", "${maxLenKey}", "${maxUtf8Key}"] }`,
+    ];
+    for (const src of good) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : `${res.error} for ${src.slice(0, 80)}`).toBe(true);
+    }
+
+    const tooManyKeys = Array.from({ length: 1025 }, (_, i) => `"k${i}"`).join(", ");
+    const tooDeepKey = Array.from({ length: 65 }, () => "a").join(".");
+    const tooLongKey = "k".repeat(1025);
+    const tooLongUtf8Key = "\u00e9".repeat(513); // 1026 UTF-8 bytes
+
+    const bad = [
+      // Non-string-list shapes and duplicate field
+      'Mod { id: "a", version: "1.0.0", client_config: "vol" }',
+      'Mod { id: "a", version: "1.0.0", client_config: true }',
+      'Mod { id: "a", version: "1.0.0", client_config: 1 }',
+      'Mod { id: "a", version: "1.0.0", client_config: {} }',
+      'Mod { id: "a", version: "1.0.0", client_config: [1] }',
+      'Mod { id: "a", version: "1.0.0", client_config: [true] }',
+      'Mod { id: "a", version: "1.0.0", client_config: [.Vol] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["ok", 2] }',
+      'Mod { id: "a", version: "1.0.0", client_config: [], client_config: [] }',
+      // Duplicates and bounds
+      'Mod { id: "a", version: "1.0.0", client_config: ["vol", "vol"] }',
+      `Mod { id: "a", version: "1.0.0", client_config: [${tooManyKeys}] }`,
+      `Mod { id: "a", version: "1.0.0", client_config: ["${tooDeepKey}"] }`,
+      `Mod { id: "a", version: "1.0.0", client_config: ["${tooLongKey}"] }`,
+      `Mod { id: "a", version: "1.0.0", client_config: ["${tooLongUtf8Key}"] }`,
+      // Invalid .bcfg keys
+      'Mod { id: "a", version: "1.0.0", client_config: [""] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["__tmp"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: [".lead"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["trail."] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a..b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\\tb"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\\0b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\x7fb"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\uFEFFb"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a=b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a:b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\\"b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a[b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a]b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a\\\\b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a#b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a;b"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["a//b"] }',
+      // Shared ephemeral UI keys (and unprefixed on jei)
+      'Mod { id: "a", version: "1.0.0", client_config: ["jei.open_category"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["jei.show_recipes"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["jei.show_uses"] }',
+      'Mod { id: "a", version: "1.0.0", client_config: ["jei.search"] }',
+      'Mod { id: "jei", version: "1.0.0", client_config: ["open_category"] }',
+      'Mod { id: "jei", version: "1.0.0", client_config: ["show_recipes"] }',
+      'Mod { id: "jei", version: "1.0.0", client_config: ["show_uses"] }',
+      'Mod { id: "jei", version: "1.0.0", client_config: ["search"] }',
+      // Side and mod id restrictions (both field orders)
+      'Mod { id: "s", version: "1.0.0", side: .Server, client_config: ["vol"] }',
+      'Mod { client_config: ["vol"], id: "s", version: "1.0.0", side: .Server }',
+      'Mod { id: "BadId", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "marrow", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "con", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "prn", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "aux", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "nul", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "com1", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "lpt9", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "a/b", version: "1.0.0", client_config: ["vol"] }',
+      'Mod { id: "a.b", version: "1.0.0", client_config: ["vol"] }',
+      `Mod { id: "${"a".repeat(65)}", version: "1.0.0", client_config: ["vol"] }`,
+    ];
+    for (const src of bad) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
     }
   });
 });

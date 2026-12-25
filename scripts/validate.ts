@@ -881,6 +881,78 @@ export interface ParsedMarrowManifest {
 
 const VALID_MANIFEST_HEADINGS = new Set<string>(["Mod", "Library", "Kit", "Pack"]);
 
+// Mirrors packages/core/manifest/client_cfg.blood (MCFG v1).
+const MCFG_MAX_KEYS_PER_MOD = 1024;
+const MCFG_MAX_KEY_BYTES = 1024;
+const MCFG_MAX_KEY_DEPTH = 64;
+const MCFG_MOD_ID_RE = /^[a-z0-9_-]{1,64}$/;
+const MCFG_WINDOWS_RESERVED = new Set<string>([
+  "con", "prn", "aux", "nul",
+  "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+  "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+]);
+const MCFG_SHARED_EPHEMERAL_KEYS = new Set<string>([
+  "jei.open_category",
+  "jei.show_recipes",
+  "jei.show_uses",
+  "jei.search",
+]);
+const MCFG_JEI_EPHEMERAL_KEYS = new Set<string>([
+  "open_category",
+  "show_recipes",
+  "show_uses",
+  "search",
+]);
+const UTF8_ENCODER = new TextEncoder();
+
+function isValidMcfgModId(modId: string): boolean {
+  return modId !== "marrow" && MCFG_MOD_ID_RE.test(modId) && !MCFG_WINDOWS_RESERVED.has(modId);
+}
+
+function isValidClientCfgKey(key: string): boolean {
+  const raw = UTF8_ENCODER.encode(key);
+  const n = raw.length;
+  if (n === 0 || n > MCFG_MAX_KEY_BYTES) return false;
+  if (n >= 2 && raw[0] === 0x5f && raw[1] === 0x5f) return false;
+  if (MCFG_SHARED_EPHEMERAL_KEYS.has(key)) return false;
+  if (raw[0] === 0x2e || raw[n - 1] === 0x2e) return false;
+  let prevDot = false;
+  let depth = 1;
+  for (let i = 0; i < n; i++) {
+    const c = raw[i];
+    if (c <= 0x20 || c === 0x7f) return false;
+    if (c === 0xef && i + 2 < n && raw[i + 1] === 0xbb && raw[i + 2] === 0xbf) return false;
+    if (
+      c === 0x3d || // =
+      c === 0x3a || // :
+      c === 0x22 || // "
+      c === 0x5b || // [
+      c === 0x5d || // ]
+      c === 0x5c || // \
+      c === 0x23 || // #
+      c === 0x3b    // ;
+    ) {
+      return false;
+    }
+    if (c === 0x2f && i + 1 < n && raw[i + 1] === 0x2f) return false;
+    if (c === 0x2e) {
+      if (prevDot) return false;
+      depth++;
+      if (depth > MCFG_MAX_KEY_DEPTH) return false;
+      prevDot = true;
+    } else {
+      prevDot = false;
+    }
+  }
+  return true;
+}
+
+function isValidClientCfgKeyForMod(modId: string, key: string): boolean {
+  if (!isValidClientCfgKey(key)) return false;
+  if (modId === "jei" && MCFG_JEI_EPHEMERAL_KEYS.has(key)) return false;
+  return true;
+}
+
 function isIdentStart(code: number): boolean {
   return (code >= 0x61 && code <= 0x7a) || (code >= 0x41 && code <= 0x5a) || code === 0x5f;
 }
@@ -1170,6 +1242,8 @@ export function parseMarrowManifest(
     let mc: string[] = [];
     let caps: string[] = [];
     let allowCaps: string[] = [];
+    let clientConfig: string[] = [];
+    let clientConfigLine = startLine;
     const seenFields = new Set<string>();
 
     while (true) {
@@ -1242,6 +1316,29 @@ export function parseMarrowManifest(
         case "namespaces":
           parseStrList();
           break;
+        case "client_config": {
+          const rawCc = parseStrList();
+          if (rawCc.length > MCFG_MAX_KEYS_PER_MOD) {
+            throw new Error(
+              `client_config exceeds maximum of ${MCFG_MAX_KEYS_PER_MOD} keys at line ${fieldLine}`
+            );
+          }
+          const seenCc = new Set<string>();
+          for (const k of rawCc) {
+            if (!isValidClientCfgKey(k)) {
+              throw new Error(
+                `invalid client_config key '${k}' at line ${fieldLine} (expected unprefixed non-ephemeral .bcfg key)`
+              );
+            }
+            if (seenCc.has(k)) {
+              throw new Error(`duplicate client_config key '${k}' at line ${fieldLine}`);
+            }
+            seenCc.add(k);
+          }
+          clientConfig = rawCc;
+          clientConfigLine = fieldLine;
+          break;
+        }
         case "license":
         case "repo":
         case "sdk":
@@ -1287,6 +1384,21 @@ export function parseMarrowManifest(
     for (let i = 0; i < version.length; i++) {
       const c = version.charCodeAt(i);
       if (c <= 0x20 || c === 0x7f) throw new Error(`invalid version (contains whitespace or control characters)`);
+    }
+    if (clientConfig.length > 0) {
+      if (side === "server") {
+        throw new Error(`client_config cannot be declared on side: .Server at line ${clientConfigLine}`);
+      }
+      if (!isValidMcfgModId(id)) {
+        throw new Error(
+          `client_config requires a valid lowercase .bcfg mod id ([a-z0-9_-], 1..=64 bytes, not 'marrow' or reserved) at line ${clientConfigLine}`
+        );
+      }
+      for (const k of clientConfig) {
+        if (!isValidClientCfgKeyForMod(id, k)) {
+          throw new Error(`invalid client_config key '${k}' for mod '${id}' at line ${clientConfigLine}`);
+        }
+      }
     }
     if (!seenFields.has("name")) name = id;
     return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps } };
