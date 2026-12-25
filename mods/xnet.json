@@ -99,6 +99,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Item conservation fix closing all 13 marrow fuzz violations from 0.0.1: fail-closed stateful block breaks and facade peels, persisted XNSV v1 pending_drops retry queue, transactional debit-first GUI slot writes and Survival item consumption, META_ID_INVALID rejection, and live max_stack syncing. Targets Marrow v0.3.9 (SDK_SCHEMA_HASH 0x4300B5E946B6B30F).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "9d724d50fcc8de4f25cb22d81dcf0f1f1f54d4044ca5d294843d1e1c8907e5b0",
+          "size": 171340,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.2/xnet-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "851a3bd9e20aff95b8e63ff2d016b3b61a13df946e64ab93d23c2931b617523f",
+          "size": 210710,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.2/xnet-assets-851a3bd9.zip"
+          ]
+        }
+      ]
     }
   ]
 }
