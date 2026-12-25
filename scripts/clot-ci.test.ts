@@ -132,6 +132,9 @@ describe("resolveFuzzPolicy", () => {
 
   test("marks exact legacy pre-fix versions advisory and enforces fixed/next versions", () => {
     const cases: Array<[string, string, "advisory" | "enforce"]> = [
+      ["artifacts", "0.0.2", "advisory"],
+      ["artifacts", "0.0.3", "advisory"],
+      ["artifacts", "0.0.4", "enforce"],
       ["enderio", "0.0.4", "advisory"],
       ["enderio", "0.0.5", "advisory"],
       ["enderio", "0.0.6", "advisory"],
@@ -167,7 +170,7 @@ describe("resolveFuzzPolicy", () => {
   });
 
   test("every FUZZ_LEGACY_ADVISORY_VERSIONS entry matches an existing official mod version", () => {
-    expect(FUZZ_LEGACY_ADVISORY_VERSIONS.size).toBe(15);
+    expect(FUZZ_LEGACY_ADVISORY_VERSIONS.size).toBe(17);
     for (const [key, reason] of FUZZ_LEGACY_ADVISORY_VERSIONS) {
       expect(reason.trim().length).toBeGreaterThan(0);
       const [id, ver] = key.split("@");
@@ -330,6 +333,17 @@ describe("clot-ci fuzz CLI subcommands", () => {
       const res = runCli(["fuzz-policy", id, "0.0.1", "linux-x86_64", "0.3.8"]);
       expect(res.exitCode).toBe(0);
       expect(JSON.parse(res.stdout.toString())).toMatchObject({ run: true, mode: "advisory" });
+    }
+
+    for (const ver of ["0.0.2", "0.0.3"]) {
+      const art = runCli(["fuzz-policy", "artifacts", ver, "linux-x86_64", "0.3.10"]);
+      expect(art.exitCode).toBe(0);
+      expect(JSON.parse(art.stdout.toString())).toMatchObject({ run: true, mode: "advisory" });
+    }
+    for (const ver of ["0.0.1", "0.0.2"]) {
+      const acc = runCli(["fuzz-policy", "accessories", ver, "linux-x86_64", "0.3.10"]);
+      expect(acc.exitCode).toBe(0);
+      expect(JSON.parse(acc.stdout.toString())).toMatchObject({ run: true, mode: "enforce" });
     }
 
     const laserio = runCli(["fuzz-policy", "laserio", "0.0.5", "linux-x86_64", "0.3.8"]);
