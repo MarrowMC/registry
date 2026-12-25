@@ -227,6 +227,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Removes a harmless warning logged when closing a world or quitting Minecraft.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x4300B5E946B6B30F",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "4ab3be8b26ade70bdf94537c75678684008e4d30a077460875c87e0085bdb835",
+          "size": 124922,
+          "urls": [
+            "https://github.com/MarrowMC/extendeddrawers/releases/download/v0.0.3/extendeddrawers-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "47da3d1a4096250b5c5ae08968612ce0baafdf40fe991c49ad3a823fe8ee83f4",
+          "size": 196816,
+          "urls": [
+            "https://github.com/MarrowMC/extendeddrawers/releases/download/v0.0.3/extendeddrawers-assets-47da3d1a.zip"
+          ]
+        }
+      ]
     }
   ]
 }
