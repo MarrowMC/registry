@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "xptome",
+  "name": "XP Tome",
+  "summary": "Adds a craftable book that stores and retrieves configurable XP with fill bars, tooltips, and Mending orbs.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/xptome",
+  "upstream": {
+    "name": "XP Tome",
+    "repo": "bl4ckscor3/XP-Tome",
+    "url": "https://github.com/bl4ckscor3/XP-Tome",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/xptome/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Save mod data",
+    "Multiplayer sync",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of XP Tome 2.5.2 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (HOOK_ITEM_TOOLTIP, MITD, spawn_xp_orb).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "241d183b5caf281a7ea2239d32a904f9617bbb7fafb7afc4facacdf22dd77b67",
+          "size": 54878,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.1/xptome-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "59711d121640f61cecf710eec9c608e80a6da24f1c867466e91f0e530fb2e53b",
+          "size": 9936,
+          "urls": [
+            "https://github.com/MarrowMC/xptome/releases/download/v0.0.1/xptome-assets-59711d12.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

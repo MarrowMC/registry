@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "ukusarmorhud",
+  "name": "uku's Armor HUD",
+  "summary": "Configurable armor, elytra, offhand, and main-hand durability HUD with vanilla slot styles and low-durability warnings.",
+  "category": "utility",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "client",
+  "repo": "https://github.com/MarrowMC/ukusarmorhud",
+  "upstream": {
+    "name": "uku's Armor HUD",
+    "repo": "uku3lig/armor-hud",
+    "url": "https://github.com/uku3lig/armor-hud",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/ukusarmorhud/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Read nearby world",
+    "Save mod data",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-25",
+      "notes": "Initial unofficial Marrow port of uku's Armor HUD 0.15.0+mc26.4 for Minecraft 26.4.1. Requires Marrow v0.3.7+ (post-v0.3.6 main 0bf3194f+, HOOK_HUD_PHASE, SDK_SCHEMA_HASH 0x0FDF12AB58B9DC26).",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0FDF12AB58B9DC26",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d1aac01d602d7459147488097271ce010931d59d1efd4c5954e29f4d415b4ce2",
+          "size": 61055,
+          "urls": [
+            "https://github.com/MarrowMC/ukusarmorhud/releases/download/v0.0.1/ukusarmorhud-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "b1f4807baa7328174aa3485d886cb951e2ab08ca333d6410748f1e4c4f371132",
+          "size": 8559,
+          "urls": [
+            "https://github.com/MarrowMC/ukusarmorhud/releases/download/v0.0.1/ukusarmorhud-assets-b1f4807b.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
