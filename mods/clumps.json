@@ -285,6 +285,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-efd215ae6480/clumps-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "80426554921c65802202039e3a562361421f1771ca1b379651011c6211fef16e",
+          "size": 171392,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-ab1cf759741a/clumps-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "220a16e12e48c095329bcb582ddd6a5d4420ef9c4333ace0aa1232cc6ca5a389",
+          "size": 181696,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-ab1cf759741a/clumps-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -375,6 +435,66 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.2-4300b5e946b6/clumps-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "415f2c643f8d3da593460c3f20c21c5dfda681dce2dd0cb2a84532daac77f6df",
+          "size": 173568,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.2-ab1cf759741a/clumps-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c6a3f0676d5e7d367813811c39f665bcc844b818befb27a0ee3c5fdfe86c8c05",
+          "size": 183872,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.2-ab1cf759741a/clumps-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

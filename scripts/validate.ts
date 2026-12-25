@@ -202,7 +202,7 @@ export const ENGINE_CAP_PERMISSIONS = Object.freeze({
   Save: "Save mod data",
   Audio: "Play sound",
   Mic: "Use your microphone",
-  Files: "Read mod config files",
+  Files: "Read mod config & read/write mod exports",
   Cache: "Store local cache data",
 } as const satisfies Record<string, string>);
 
@@ -2421,7 +2421,10 @@ export function validateMod(
     }
   }
   validateOwners(obj.owners, ctx, errs);
-  if (!Array.isArray(obj.versions)) { errs.push(`${ctx}: versions must be an array`); return; }
+  if (!Array.isArray(obj.versions) || obj.versions.length === 0) {
+    errs.push(`${ctx}: versions must be a non-empty array`);
+    return;
+  }
 
   if (obj.versions.length > MAX_VERSIONS) errs.push(`${ctx}: at most ${MAX_VERSIONS} versions`);
   const seen = new Set<string>();
@@ -2757,7 +2760,10 @@ export function validatePack(
     }
   }
   validateOwners(obj.owners, ctx, errs);
-  if (!Array.isArray(obj.versions)) { errs.push(`${ctx}: versions must be an array`); return; }
+  if (!Array.isArray(obj.versions) || obj.versions.length === 0) {
+    errs.push(`${ctx}: versions must be a non-empty array`);
+    return;
+  }
   const seen = new Set<string>();
   for (const v of obj.versions) {
     const vc = `${ctx}@${v?.version}`;
@@ -2921,8 +2927,14 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     reason = `side changed in ${file} (${String(prev.side)} -> ${String(cur.side)})`;
   }
 
-  const prevVers = new Map<string, any>((prev.versions ?? []).map((v: any) => [v.version, v]));
-  const curVers = new Map<string, any>((cur.versions ?? []).map((v: any) => [v.version, v]));
+  const prevVersList = Array.isArray(prev.versions) ? prev.versions : [];
+  const curVersList = Array.isArray(cur.versions) ? cur.versions : [];
+  if (prevVersList.length === 0) {
+    autoMerge = false;
+    reason = `${file} has no previously published versions (manual review required)`;
+  }
+  const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v.version, v]));
+  const curVers = new Map<string, any>(curVersList.map((v: any) => [v.version, v]));
   for (const [ver, pv] of prevVers) {
     const cv = curVers.get(ver);
     if (!cv) {
@@ -3820,13 +3832,19 @@ async function main(): Promise<void> {
         autoMerge = false;
         reason = `requests PC access in ${file}`;
       }
+      const prevVersList = Array.isArray(prev.versions) ? prev.versions : [];
+      const curVersList = Array.isArray(cur.versions) ? cur.versions : [];
+      if (prevVersList.length === 0) {
+        autoMerge = false;
+        reason = `${file} has no previously published versions (manual review required)`;
+      }
       if (file.startsWith("shaders/") && (prev.kind !== cur.kind || prev.kind === "signature" || cur.kind === "signature")) {
         autoMerge = false;
         reason = `signature shader or kind change requires manual review: ${file}`;
       }
 
-      const prevVers = new Map<string, any>((prev.versions ?? []).map((v: any) => [v.version, v]));
-      const curVers = new Map<string, any>((cur.versions ?? []).map((v: any) => [v.version, v]));
+      const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v.version, v]));
+      const curVers = new Map<string, any>(curVersList.map((v: any) => [v.version, v]));
       for (const [ver, pv] of prevVers) {
         const cv = curVers.get(ver);
         if (!cv) {

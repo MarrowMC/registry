@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "regionsunexplored",
+  "name": "Regions Unexplored",
+  "summary": "Explore 64 new Overworld, cave, and Nether biomes with 25 wood sets, 32 boats, rainbow prismarite, the Ashen mob, and 830 blocks.",
+  "category": "world",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/regionsunexplored",
+  "upstream": {
+    "name": "Regions Unexplored",
+    "repo": "Apollounknowndev/RegionsUnexplored",
+    "url": "https://github.com/Apollounknowndev/RegionsUnexplored",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/regionsunexplored/v0.0.1/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Initial unofficial Marrow port of Regions Unexplored 0.7.0+beta3 for Minecraft 26.4.1. Adds 64 naturally generating Overworld, cave, and Nether biomes, 830 blocks, 726 items, 25 wood sets with signs and hanging signs, 87 potted plants, 16 boats and 16 chest boats, the Ashen mob, rainbow prismarite and beacon beams, and an in-game config screen (/ru config). Requires Marrow v0.3.10+.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xAA5B8362BF05B0E1",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "28664b53c1e186f95c655c10aceb9f264cf0341501b4a899e8d2cb8cbab70a31",
+          "size": 80203,
+          "urls": [
+            "https://github.com/MarrowMC/regionsunexplored/releases/download/v0.0.1/regionsunexplored-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "b3da2aaf3ab455e34a546621665ae62d0be385b5a49bd59cd13d5563e7088ec6",
+          "size": 4225817,
+          "urls": [
+            "https://github.com/MarrowMC/regionsunexplored/releases/download/v0.0.1/regionsunexplored-assets-b3da2aaf.zip"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "54a96555e82fb5f4a85bd95476bf03ca7c7368f6d35eec8c8e225b58130051cd",
+          "size": 10269248,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-ab1cf759741a/regionsunexplored-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a263999db00ad2ee1b24e3b2ed44651308a59be44c2e3f6118444ac73120d922",
+          "size": 10262976,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-ab1cf759741a/regionsunexplored-0.0.1-linux-x86_64.clot"
+          ]
+        }
+      ]
+    }
+  ]
+}
