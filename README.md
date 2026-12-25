@@ -29,6 +29,9 @@ Every `mods/<id>.json` entry sets `category` to one of the 8 allowed values (`AL
 | `gameplay` | Mobs, combat, food, mechanics, and minigames |
 | `decoration` | Building blocks, furniture, and cosmetic additions |
 
+- **Multiple categories (optional, schema 1):** Keep `category` set to your primary category for backwards compatibility with older clients. To tag a mod under extra categories, add `"categories"` with 1 to 4 unique values from `ALLOWED_CATEGORIES` (`MAX_CATEGORIES` in `scripts/validate.ts`), including `category` (for example `"category": "tech", "categories": ["tech", "utility"]`). In the published `/registry/v1/` feed, `categories` is always populated and normalized with `category` first (defaulting to `[category]` when omitted).
+- **Minecraft versions (`mc_versions`):** Each `versions[]` entry keeps its required single `mc` string (for example `"26.4.1"`), matching `marrow.blood`, `marrow add`, and registry `.clot` builds. To support multiple Minecraft versions, publish a `versions[]` entry for each target version. Do not set top-level `mc_versions` in `mods/<id>.json`; the `/registry/v1/` feed generator derives `mc_versions` automatically as a deduplicated, newest-first list across all non-yanked `versions[].mc` entries (falling back to `[mc]` when set).
+
 ### Allowed licenses
 
 Every `mods/<id>.json` and `shaders/<id>.json` entry sets `license` to one of the 17 exact values in `ALLOWED_LICENSES` in `scripts/validate.ts`:

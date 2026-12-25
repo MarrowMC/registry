@@ -21,6 +21,7 @@ import {
   FRESH_RELEASE_404_HINT,
   HOST_CAP_PERMISSIONS,
   HOST_CAPS,
+  MAX_CATEGORIES,
   MAX_MANIFEST_BYTES,
   missingCanonicalPermissions,
   parseMarrowManifest,
@@ -814,6 +815,55 @@ describe("categories (#41)", () => {
     }
   });
 
+  test("accepts optional categories (1..4 unique, including primary category)", () => {
+    expect(MAX_CATEGORIES).toBe(4);
+    const validCases: string[][] = [
+      ["utility"],
+      ["utility", "tech"],
+      ["tech", "utility"],
+      ["utility", "tech", "gameplay", "world"],
+    ];
+    for (const categories of validCases) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { category: "utility", categories }), "demo", errs);
+      expect(errs).toEqual([]);
+    }
+  });
+
+  test("rejects invalid optional categories and manual top-level mc_versions", () => {
+    const badCases: Array<[unknown, string]> = [
+      ["utility", "1..4 unique category strings"],
+      [null, "1..4 unique category strings"],
+      [[], "1..4 unique category strings"],
+      [["utility", "tech", "visuals", "world", "gameplay"], "1..4 unique category strings"],
+      [["utility", "magic"], "invalid category 'magic' in categories"],
+      [["utility", 123], "invalid category '123' in categories"],
+      [["utility", "utility"], "duplicate category 'utility' in categories"],
+      [["tech", "visuals"], "categories must include primary category 'utility'"],
+    ];
+    for (const [categories, needle] of badCases) {
+      const errs: string[] = [];
+      validateMod(makeMod([makeVer()], { category: "utility", categories }), "demo", errs);
+      expect(errs.join("\n")).toContain(needle);
+    }
+
+    const mcErrs: string[] = [];
+    validateMod(makeMod([makeVer()], { mc_versions: ["26.4.1"] }), "demo", mcErrs);
+    expect(mcErrs.join("\n")).toContain("mc_versions is derived automatically");
+  });
+
+  test("allows owner updates to add or change categories while blocking non-owners", () => {
+    const prev = makeMod([makeVer()]);
+    const cur = makeMod([makeVer()], { categories: ["utility", "tech"] });
+    const ownerDiff = evaluateModDiff(prev, cur, "mods/demo.json", "alice");
+    expect(ownerDiff.errors).toEqual([]);
+    expect(ownerDiff.autoMerge).toBe(true);
+
+    const otherDiff = evaluateModDiff(prev, cur, "mods/demo.json", "bob");
+    expect(otherDiff.errors).toEqual([]);
+    expect(otherDiff.autoMerge).toBe(false);
+  });
+
   test("earshot uses the social category and canonical permissions", () => {
     const earshot = JSON.parse(readFileSync("mods/earshot.json", "utf8"));
     expect(earshot.category).toBe("social");
@@ -1329,6 +1379,60 @@ describe("verifyFeedDir", () => {
       (d) => writeFileSync(join(d, "mods", "demo.json"), " ".repeat(MAX_FEED_FILE_BYTES + 1)),
       "exceeds"
     );
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "mods", "demo.json"),
+          JSON.stringify({ schema: 1, id: "demo", category: "utility", categories: [] })
+        ),
+      "categories must be a non-empty array"
+    );
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "mods", "demo.json"),
+          JSON.stringify({ schema: 1, id: "demo", category: "utility", categories: ["utility", "utility"] })
+        ),
+      "categories must not contain duplicates"
+    );
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "mods", "demo.json"),
+          JSON.stringify({ schema: 1, id: "demo", category: "utility", categories: ["tech", "utility"] })
+        ),
+      "must list primary category 'utility' first"
+    );
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "mods", "demo.json"),
+          JSON.stringify({ schema: 1, id: "demo", mc_versions: ["26.4.1", "26.4.1"] })
+        ),
+      "mc_versions must not contain duplicates"
+    );
+    mutateAndCheck(
+      (d) =>
+        writeFileSync(
+          join(d, "mods", "demo.json"),
+          JSON.stringify({ schema: 1, id: "demo", mc_versions: [""] })
+        ),
+      "mc_versions must be an array of non-empty strings"
+    );
+
+    const taggedDir = makeValidFeed();
+    try {
+      const idx = JSON.parse(readFileSync(join(taggedDir, "index.json"), "utf8"));
+      idx.mods[0] = { id: "demo", category: "utility", categories: ["utility", "tech"], mc_versions: ["27.1", "26.4.1"] };
+      writeFileSync(join(taggedDir, "index.json"), JSON.stringify(idx));
+      writeFileSync(
+        join(taggedDir, "mods", "demo.json"),
+        JSON.stringify({ schema: 1, id: "demo", category: "utility", categories: ["utility", "tech"], mc_versions: ["27.1", "26.4.1"] })
+      );
+      expect(verifyFeedDir(taggedDir).ok).toBe(true);
+    } finally {
+      rmSync(taggedDir, { recursive: true, force: true });
+    }
 
     // Symlink rejection (skip cleanly on Windows if EPERM without Developer Mode).
     const dir = makeValidFeed();

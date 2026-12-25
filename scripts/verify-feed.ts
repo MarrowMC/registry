@@ -142,6 +142,37 @@ export function verifyFeedDir(rootDir: string): VerifyFeedResult {
         } else if (doc.id !== id) {
           errors.push(`${rel}: id '${String(doc.id)}' does not match filename '${id}'`);
         }
+        if (kind === "mods") {
+          for (const [label, target] of [
+            [`index.json: mods entry '${id}'`, item],
+            [rel, doc],
+          ] as const) {
+            if (!target) continue;
+            if (target.categories !== undefined) {
+              if (
+                !Array.isArray(target.categories) ||
+                target.categories.length === 0 ||
+                target.categories.some((c: unknown) => typeof c !== "string" || c.trim().length === 0)
+              ) {
+                errors.push(`${label}: categories must be a non-empty array of non-empty strings`);
+              } else if (new Set(target.categories).size !== target.categories.length) {
+                errors.push(`${label}: categories must not contain duplicates`);
+              } else if (typeof target.category === "string" && target.categories[0] !== target.category) {
+                errors.push(`${label}: categories must list primary category '${target.category}' first`);
+              }
+            }
+            if (target.mc_versions !== undefined) {
+              if (
+                !Array.isArray(target.mc_versions) ||
+                target.mc_versions.some((v: unknown) => typeof v !== "string" || v.trim().length === 0)
+              ) {
+                errors.push(`${label}: mc_versions must be an array of non-empty strings`);
+              } else if (new Set(target.mc_versions).size !== target.mc_versions.length) {
+                errors.push(`${label}: mc_versions must not contain duplicates`);
+              }
+            }
+          }
+        }
         if (kind === "shaders" && (item?.kind === "signature" || doc?.kind === "signature")) {
           if (item?.versions !== undefined || item?.params !== undefined || doc?.versions !== undefined || doc?.params !== undefined) {
             errors.push(`${rel}: signature shader must not include versions or params`);

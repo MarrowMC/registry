@@ -26,6 +26,7 @@ export const ALLOWED_CATEGORIES = new Set([
   "gameplay",
   "decoration",
 ]);
+export const MAX_CATEGORIES = 4;
 const ALLOWED_SIDES = new Set(["both", "client", "server"]);
 export const SOURCE_LAYER_KINDS = new Set(["code", "assets", "lang", "audio", "overrides"]);
 export const CLOT_LAYER_KINDS = new Set(["clot-windows-x86_64", "clot-linux-x86_64", "clot-macos-arm64"]);
@@ -1999,7 +2000,30 @@ export function validateMod(obj: any, fileId: string, errs: string[]): void {
   if (typeof obj.summary !== "string" || obj.summary.trim().length < 8 || obj.summary.length > 160) {
     errs.push(`${ctx}: summary must be 8..160 chars`);
   }
-  if (!ALLOWED_CATEGORIES.has(obj.category)) errs.push(`${ctx}: invalid category '${obj.category}'`);
+  const hasValidCategory = typeof obj.category === "string" && ALLOWED_CATEGORIES.has(obj.category);
+  if (!hasValidCategory) errs.push(`${ctx}: invalid category '${obj.category}'`);
+  if (obj.categories !== undefined) {
+    if (!Array.isArray(obj.categories) || obj.categories.length < 1 || obj.categories.length > MAX_CATEGORIES) {
+      errs.push(`${ctx}: categories must be an array of 1..${MAX_CATEGORIES} unique category strings`);
+    } else {
+      const seenCats = new Set<string>();
+      for (const c of obj.categories) {
+        if (typeof c !== "string" || !ALLOWED_CATEGORIES.has(c)) {
+          errs.push(`${ctx}: invalid category '${String(c)}' in categories`);
+        } else if (seenCats.has(c)) {
+          errs.push(`${ctx}: duplicate category '${c}' in categories`);
+        } else {
+          seenCats.add(c);
+        }
+      }
+      if (hasValidCategory && !seenCats.has(obj.category)) {
+        errs.push(`${ctx}: categories must include primary category '${obj.category}'`);
+      }
+    }
+  }
+  if (obj.mc_versions !== undefined) {
+    errs.push(`${ctx}: mc_versions is derived automatically from non-yanked versions[].mc in the published feed; omit it from ${ctx}`);
+  }
   if (!ALLOWED_SIDES.has(obj.side)) errs.push(`${ctx}: invalid side '${obj.side}'`);
   validateEntryLicense(obj, ctx, errs);
   if (typeof obj.author !== "string" || !obj.author.trim()) errs.push(`${ctx}: missing author`);
