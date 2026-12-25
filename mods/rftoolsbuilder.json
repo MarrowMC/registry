@@ -67,6 +67,66 @@
           "urls": [
             "https://github.com/MarrowMC/rftoolsbuilder/releases/download/v0.0.1/rftoolsbuilder-assets-efe7d57e.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8b31535049d3b1df0e21f5667d0886c48d1cc9a4f32898b4901234ec64c61cdf",
+          "size": 1928960,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-4300b5e946b6/rftoolsbuilder-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d69a07dfb12b53c0bf7df981b8c701580d148cbe69cc5793b052f145e8421ab6",
+          "size": 1877824,
+          "sdk_schema_hash": "0x4300B5E946B6B30F",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            129,
+            83,
+            146,
+            139,
+            5,
+            15,
+            15,
+            9,
+            7,
+            5,
+            3,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.9",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-4300b5e946b6/rftoolsbuilder-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }
