@@ -6,6 +6,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -28,34 +29,55 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          PR_JSON="$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" --jq '.[0] // empty')"
+          PR_JSON="$(gh api -X GET "repos/${REPO}/pulls" -f state=open -f base=main -f head="${HEAD_OWNER}:${HEAD_BRANCH}" \
+            | jq -c --arg sha "$HEAD_SHA" 'map(select(.head.sha == $sha)) | .[0] // empty')"
           if [ -z "$PR_JSON" ]; then
             echo "No open PR found for ${HEAD_SHA}"
             exit 0
           fi
           PR_NUM="$(echo "$PR_JSON" | jq -r '.number')"
-          PR_STATE="$(echo "$PR_JSON" | jq -r '.state')"
           PR_DRAFT="$(echo "$PR_JSON" | jq -r '.draft')"
           PR_AUTHOR="$(echo "$PR_JSON" | jq -r '.user.login')"
-          BASE_SHA="$(echo "$PR_JSON" | jq -r '.base.sha')"
-          if [ "$PR_STATE" != "open" ] || [ "$PR_DRAFT" = "true" ]; then
-            echo "PR #${PR_NUM} is not an open non-draft PR."
+          BASE_SHA="$(git rev-parse HEAD)"
+          if [ "$PR_DRAFT" = "true" ]; then
+            echo "PR #${PR_NUM} is a draft."
             exit 0
           fi
 
           # Copy trusted validator outside the repo before inspecting the PR commit.
           cp scripts/validate.ts "$RUNNER_TEMP/trusted_validate.ts"
-          git fetch --no-tags origin "pull/${PR_NUM}/head:pr-head"
-          git checkout --detach pr-head
+          git fetch --no-tags origin "pull/${PR_NUM}/head"
+
+          # Bun runs preload scripts from a bunfig.toml in the checkout, so only entry files may differ from main:
+          # https://bun.com/docs/runtime/bunfig#preload
+          CHANGED="$(git diff --no-renames --name-only "${BASE_SHA}...${HEAD_SHA}")"
+          STRAY=0
+          grep -qEv '^(mods|packs|shaders)/[a-z][a-z0-9-]{1,62}\.json$' <<< "$CHANGED" || STRAY=$?
+          if [ "$STRAY" -ne 1 ]; then
+            echo "Manual review required: PR #${PR_NUM} changes more than registry entries."
+            exit 0
+          fi
+          git checkout --detach "$HEAD_SHA"
 
           RESULT="$(bun "$RUNNER_TEMP/trusted_validate.ts" --base "$BASE_SHA" --author "$PR_AUTHOR" --fetch-new --json)"
           echo "$RESULT"
           ELIGIBLE="$(echo "$RESULT" | jq -r '.auto_merge_eligible')"
           if [ "$ELIGIBLE" = "true" ]; then
             gh pr merge "$PR_NUM" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+            # Merges made with GITHUB_TOKEN do not start push workflows, but workflow_dispatch still works:
+            # https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs
+            for FILE in $CHANGED; do
+              if [[ "$FILE" == mods/* ]]; then
+                MOD_ID="${FILE#mods/}"
+                gh workflow run build-clots.yml --repo "$REPO" --ref main -f mod_id="${MOD_ID%.json}" \
+                  || echo "::warning::Could not start the .clot build for ${FILE}"
+              fi
+            done
           else
             echo "Manual review required: $(echo "$RESULT" | jq -r '.reason')"
           fi

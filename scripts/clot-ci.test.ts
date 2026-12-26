@@ -422,6 +422,41 @@ describe("clot-ci fuzz CLI subcommands", () => {
   });
 });
 
+describe("automerge.yml security invariants", () => {
+  test("finds fork PRs, rejects non-entry changes before running Bun in the checkout, and starts .clot builds", () => {
+    const raw = readFileSync(join(REPO_ROOT, ".github", "workflows", "automerge.yml"), "utf8");
+    const wf = Bun.YAML.parse(raw) as any;
+    const step = wf.jobs.automerge.steps.find((s: any) => typeof s.run === "string");
+    const run: string = step.run;
+    expect(run).not.toContain("${{");
+    expect(step.env.HEAD_OWNER).toBe("${{ github.event.workflow_run.head_repository.owner.login }}");
+    expect(step.env.HEAD_BRANCH).toBe("${{ github.event.workflow_run.head_branch }}");
+
+    const order = [
+      '-f head="${HEAD_OWNER}:${HEAD_BRANCH}"',
+      "select(.head.sha == $sha)",
+      'BASE_SHA="$(git rev-parse HEAD)"',
+      'CHANGED="$(git diff --no-renames --name-only "${BASE_SHA}...${HEAD_SHA}")"',
+      "grep -qEv",
+      'if [ "$STRAY" -ne 1 ]',
+      'git checkout --detach "$HEAD_SHA"',
+      'bun "$RUNNER_TEMP/trusted_validate.ts"',
+      '--match-head-commit "$HEAD_SHA"',
+      "gh workflow run build-clots.yml",
+    ].map((part) => run.indexOf(part));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+
+    const entry = new RegExp(run.match(/grep -qEv '([^']+)'/)![1]!);
+    for (const file of ["mods/sinew.json", "packs/marrow-tech.json", "shaders/sumi-e.json"]) {
+      expect(entry.test(file)).toBe(true);
+    }
+    for (const file of ["bunfig.toml", ".env", "mods/bunfig.toml", "mods/a/b.json", "scripts/validate.ts", "runtime.json"]) {
+      expect(entry.test(file)).toBe(false);
+    }
+  });
+});
+
 describe("build-clot-target.yml security invariants", () => {
   test("keeps zero permissions, no secrets, no raw expressions in run blocks, and isolated fuzz artifact", () => {
     const raw = readFileSync(join(REPO_ROOT, ".github", "workflows", "build-clot-target.yml"), "utf8");
