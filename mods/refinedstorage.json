@@ -683,6 +683,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-ab1cf759741a/refinedstorage-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d71f255f4150b03696c1e747eb65c969839f37b3c75dfff8c4825196b56d753d",
+          "size": 9880128,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-4318e46e5d79/refinedstorage-0.0.3-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -1137,6 +1167,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.4-ab1cf759741a/refinedstorage-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "241ad9768fc5079fe9f6bf07eea98fcaf7f98907358f1368db4a17e3e11e9235",
+          "size": 10002880,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.4-4318e46e5d79/refinedstorage-0.0.4-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -1503,6 +1563,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-ab1cf759741a/refinedstorage-0.0.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "bc6ab486160b89cbaa6af3876853f8a92a688b3e1cd53bdaa8e9178f2886c01e",
+          "size": 10119744,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-4318e46e5d79/refinedstorage-0.0.5-linux-x86_64.clot"
           ]
         }
       ],

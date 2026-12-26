@@ -129,6 +129,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-emi-0.0.2-ab1cf759741a/emi-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "99a8f53b9c923351d000d22bbe4c15757b37811b28473eb71a6a5bbf9dd1b239",
+          "size": 2998720,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-emi-0.0.2-4318e46e5d79/emi-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }
