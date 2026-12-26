@@ -217,6 +217,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.1-ab1cf759741a/modularrouters-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7dfa323bc6c1a25e32ec3d568e9cf6d5e54f39da8bf90e4340e2899106d3f4da",
+          "size": 3061440,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.1-7f4f8c1ab3a1/modularrouters-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }
