@@ -504,6 +504,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.35",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Requires Marrow 0.3.14. Adds plain shelf inventories on Show Details, shulker boxes, single copper chests and inventory narration. Matching private v11 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "7bfae6a5a8bf979f54554df08af3c24e6a6e2d883090d917adffa92e3f258cde",
+          "size": 109310,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.35/jade-marrow-0.0.35.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.35/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
