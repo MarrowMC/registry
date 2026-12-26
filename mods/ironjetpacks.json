@@ -187,6 +187,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-ab1cf759741a/ironjetpacks-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7774a9f89c2a345a112dd18f9917afc4e95acdab2bc3e0b7f8a9798a0bb3ac09",
+          "size": 974400,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-47c895948f10/ironjetpacks-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

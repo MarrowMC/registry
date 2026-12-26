@@ -217,6 +217,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-ab1cf759741a/buildinggadgets2-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ad8689f3b6cc5577e8211dddf14940765632187d247cc108fe63d1e62627ea6b",
+          "size": 1476352,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-47c895948f10/buildinggadgets2-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -374,6 +404,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-ab1cf759741a/buildinggadgets2-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "55f0963bf551151ee8af54616fd64af2a64b785db4b39aa69072cff8b7f829bf",
+          "size": 1476352,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-47c895948f10/buildinggadgets2-0.0.2-linux-x86_64.clot"
           ]
         }
       ]
