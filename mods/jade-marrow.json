@@ -62,6 +62,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.22",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Show vanilla jukebox tracks, lectern book names and player head owners with matching protocol v5 servers.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "4dcecad4fe935576e9bc046f1fb3c3c0591d00703e284b116ee5c50b10889a7a",
+          "size": 72301,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.22/jade-marrow-0.0.22.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "1a116bf21b4cfbade431fbc9b01ab070c01dfffa21293991ef24dbfaa3667de3",
+          "size": 134163,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.22/jade-marrow-assets-1a116bf2.zip"
+          ]
+        }
+      ]
     }
   ]
 }
