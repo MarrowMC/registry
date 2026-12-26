@@ -402,6 +402,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.32",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Requires Marrow 0.3.14. Adds boss filtering, vanilla boss bar overlap handling, localized search keywords and creaking heart titles. Matching private v9 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2a35dfe32579502cccaaa54b3c05a33d3efadd07c375e4af66ec3b1dfeb87ce1",
+          "size": 100590,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.32/jade-marrow-0.0.32.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.32/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
