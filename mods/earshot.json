@@ -438,6 +438,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.1-ab1cf759741a/earshot-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6a928219d41d7119969312ee5b76031169bac950926e9115399cb979dafb2194",
+          "size": 370624,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.1-4318e46e5d79/earshot-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -797,6 +827,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-ab1cf759741a/earshot-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "9c6d8e8d0d5c717b792af5bc0a1688aaa075a6498c1c07d363d7703ecb685670",
+          "size": 434368,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-4318e46e5d79/earshot-0.0.2-linux-x86_64.clot"
           ]
         }
       ],

@@ -269,6 +269,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-ab1cf759741a/decorativeblocks-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7b64ef7da6a4ee4104ec9969e730c5dbe16750c3bd7fc528863d0e47d40a9b5b",
+          "size": 1445824,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-4318e46e5d79/decorativeblocks-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }
