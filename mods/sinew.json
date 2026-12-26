@@ -73,6 +73,25 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Your player can now craft, smelt, fight, climb ladders and vines, dive, and catch a fall with a water bucket.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "8769f6cba4980d89b081589cdf32b0d0535e7a6efd8fd25de64d622aa0cecd3c",
+          "size": 137410,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.3/sinew-0.0.3.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
