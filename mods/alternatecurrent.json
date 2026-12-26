@@ -205,6 +205,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-ab1cf759741a/alternatecurrent-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2592bbede5f95432eaa2d677b309a2eae34e839d38987542823afa48b2e813ac",
+          "size": 326720,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-ab1cf759741a/alternatecurrent-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

@@ -549,6 +549,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-ab1cf759741a/rightclickharvest-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c22e27713da18bea066a3b301ff1a5f14a7bfc6a1a10a81ddc9425a18484da25",
+          "size": 566400,
+          "sdk_schema_hash": "0xAB1CF759741AB108",
+          "sdk_op_counts": [
+            41,
+            26,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            5,
+            16,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.10",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-ab1cf759741a/rightclickharvest-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     }
