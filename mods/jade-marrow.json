@@ -232,6 +232,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.27",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Marrow 0.3.13. Timers use the level tick rate. Matching v7 servers support limited pet owner names and accessible container titles.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "cb3447589c89c4af486c5d2815f611a57ca09ffef31d2fe13f71cbdfe2185a8a",
+          "size": 82905,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.27/jade-marrow-0.0.27.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.27/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
