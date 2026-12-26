@@ -297,6 +297,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.1-ab1cf759741a/controlling-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f8fa6c0801a2c42e662968e0ef2df85147f234309b541d4f10cc62db872aa6ab",
+          "size": 482048,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.1-c887837b601b/controlling-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -449,6 +479,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-ab1cf759741a/controlling-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a7f2dca8bc3bef3d8ecca9175152b09882cbbc1426473140b80d9bbd7bf2ae1f",
+          "size": 486848,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-c887837b601b/controlling-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
