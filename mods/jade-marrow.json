@@ -538,6 +538,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.36",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Requires Marrow 0.3.14. Adds plain inventory previews to hoppers, brewing stands, crafters and decorated pots. Fixes trapped chest previews and narration camouflage. Matching private v12 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "95007c3be9d6090c44976509bbe83e6b56658e05f0d2c5b6a578d660fdc9e081",
+          "size": 110988,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.36/jade-marrow-0.0.36.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.36/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
