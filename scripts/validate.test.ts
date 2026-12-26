@@ -7,6 +7,7 @@ import { MAX_FEED_FILE_BYTES, verifyFeedDir } from "./verify-feed";
 import {
   ALLOWED_CATEGORIES,
   ALLOWED_LICENSES,
+  allowedPrefixesForLayer,
   ASSET_LAYER_PREFIXES,
   blake3Hex,
   CAP_DISPLAY_ORDER,
@@ -2957,8 +2958,24 @@ describe("fork auto-merge hardening (diffs, URLs, redirects, ZIPs)", () => {
     expect(bounded.ok).toBe(false);
     expect(pulled).toBeLessThanOrEqual(4);
 
-    // Non-code layers reject .blood files and assets/lang/audio reject paths outside assets/ and data/.
-    for (const badName of ["marrow.blood", "package.blood", "src/lib.blood", "assets/demo/sneaky.blood", "import.bcfg", "Assets/demo/a.png"]) {
+    // Non-code layers reject .blood/.mcnt/binaries and enforce per-kind allowed prefixes.
+    for (const badName of [
+      "marrow.blood",
+      "package.blood",
+      "src/lib.blood",
+      "mods/sub/marrow.blood",
+      "mods/sub/readme.txt",
+      "assets/demo/sneaky.blood",
+      "import.bcfg",
+      "Assets/demo/a.png",
+      "Resourcepacks/hard/pack.mcmeta",
+      "resourcepacks/hard/x.blood",
+      "resourcepacks/hard/package.blood",
+      "resourcepacks/hard/content.mcnt",
+      "resourcepacks/hard/evil.dll",
+      "resourcepacks/../marrow.blood",
+      "resourcepacks/../import.bcfg",
+    ]) {
       const az = makeZip([{ name: badName, data: "x" }]);
       const errs: string[] = [];
       await fetchAndVerifyLayer(
@@ -2984,8 +3001,56 @@ describe("fork auto-merge hardening (diffs, URLs, redirects, ZIPs)", () => {
     const goodAssets = makeZip([
       { name: "assets/demo/icon.png", data: "png" },
       { name: "data/demo/tags/items.json", data: "{}" },
+      { name: "resourcepacks/hard/pack.mcmeta", data: '{"pack":{"pack_format":1}}' },
+      { name: "resourcepacks/hard/data/demo/recipe/x.json", data: "{}" },
+      { name: "resourcepacks/dark/assets/demo/textures/ui.png", data: "png" },
     ]);
     expect(scanZipSafety(goodAssets, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toEqual([]);
+    const goodAssetsErrs: string[] = [];
+    await fetchAndVerifyLayer(
+      {
+        kind: "assets",
+        blake3: blake3Hex(goodAssets),
+        size: goodAssets.length,
+        urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-assets.zip"],
+      },
+      "mods/demo.json@0.0.1",
+      goodAssetsErrs,
+      {
+        fetchOptions: {
+          retryDelaysMs: [],
+          fetchFn: (async () => new Response(goodAssets, { status: 200 })) as unknown as typeof fetch,
+        },
+      }
+    );
+    expect(goodAssetsErrs).toEqual([]);
+
+    // lang and audio layers stay scoped to assets/ and data/ (no resourcepacks/).
+    const rpOnly = makeZip([{ name: "resourcepacks/hard/pack.mcmeta", data: "{}" }]);
+    for (const kind of ["lang", "audio"]) {
+      expect(allowedPrefixesForLayer(kind)).toEqual(["assets/", "data/"]);
+      const errs: string[] = [];
+      await fetchAndVerifyLayer(
+        {
+          kind,
+          blake3: blake3Hex(rpOnly),
+          size: rpOnly.length,
+          urls: [`https://github.com/alice/demo/releases/download/v0.0.1/demo-${kind}.zip`],
+        },
+        "mods/demo.json@0.0.1",
+        errs,
+        {
+          fetchOptions: {
+            retryDelaysMs: [],
+            fetchFn: (async () => new Response(rpOnly, { status: 200 })) as unknown as typeof fetch,
+          },
+        }
+      );
+      expect(errs.join("\n"), kind).toContain("disallowed path 'resourcepacks/hard/pack.mcmeta'");
+    }
+    expect(allowedPrefixesForLayer("assets")).toEqual(["assets/", "data/", "resourcepacks/"]);
+    expect(allowedPrefixesForLayer("overrides")).toBeUndefined();
+    expect(allowedPrefixesForLayer("code")).toBeUndefined();
   });
 
   test("findZipEocd rejects ambiguous dual EOCD and validateMod/validateShader guard duplicate code, mc, and prototype keys", () => {

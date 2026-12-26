@@ -35,7 +35,8 @@ import {
 import { dirname, join, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  ASSET_LAYER_PREFIXES,
+  allowedPrefixesForLayer,
+  LANG_AUDIO_LAYER_PREFIXES,
   blake3Hex,
   CLOT_LAYER_KINDS,
   crc32,
@@ -1417,9 +1418,10 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
       break;
     }
     if (!bytes) throw new Error(`failed to fetch ${layer.kind} layer: ${lastErr}`);
-    // Restrict non-code layers to assets/ and data/ so they can never overwrite
-    // marrow.blood, package.blood, or .blood sources extracted from the code layer.
-    const allowedPrefixes = isCode ? undefined : ASSET_LAYER_PREFIXES;
+    // Restrict non-code layers to their allowed asset prefixes (assets/, data/, and
+    // resourcepacks/ for assets layers) so they can never overwrite marrow.blood,
+    // package.blood, mods/, src/, import.bcfg, or .blood sources from the code layer.
+    const allowedPrefixes = isCode ? undefined : (allowedPrefixesForLayer(layer.kind) ?? LANG_AUDIO_LAYER_PREFIXES);
     const n = extractZipSafe(bytes, outDir, isCode, maxZipEntriesForLayer(layer.kind), allowedPrefixes);
     console.log(`extracted ${layer.kind} (${n} files, ${bytes.length} B, blake3=${layer.blake3})`);
   }

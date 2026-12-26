@@ -1699,7 +1699,19 @@ describe("extractZipSafe anti-smuggling and non-code layer isolation", () => {
       ]);
       expect(extractZipSafe(codeZip, dir, true, MAX_CODE_ZIP_ENTRIES)).toBe(2);
 
-      for (const bad of ["marrow.blood", "package.blood", "src/evil.blood", "import.bcfg", "assets/demo/x.blood"]) {
+      for (const bad of [
+        "marrow.blood",
+        "package.blood",
+        "src/evil.blood",
+        "mods/sub/marrow.blood",
+        "import.bcfg",
+        "assets/demo/x.blood",
+        "resourcepacks/hard/x.blood",
+        "resourcepacks/hard/content.mcnt",
+        "resourcepacks/hard/evil.so",
+        "Resourcepacks/hard/pack.mcmeta",
+        "resourcepacks/../marrow.blood",
+      ]) {
         const evilAssets = buildStoredZipWithComment([{ name: bad, data: enc.encode("pwned") }]);
         expect(() => extractZipSafe(evilAssets, dir, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES), bad).toThrow();
       }
@@ -1709,9 +1721,13 @@ describe("extractZipSafe anti-smuggling and non-code layer isolation", () => {
       const okAssets = buildStoredZipWithComment([
         { name: "assets/demo/a.png", data: enc.encode("png") },
         { name: "data/demo/b.json", data: enc.encode("{}") },
+        { name: "resourcepacks/hard/pack.mcmeta", data: enc.encode('{"pack":{}}') },
+        { name: "resourcepacks/hard/data/demo/recipe/x.json", data: enc.encode("{}") },
       ]);
-      expect(extractZipSafe(okAssets, dir, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toBe(2);
+      expect(extractZipSafe(okAssets, dir, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toBe(4);
       expect(readFileSync(join(dir, "assets", "demo", "a.png"), "utf8")).toBe("png");
+      expect(readFileSync(join(dir, "resourcepacks", "hard", "pack.mcmeta"), "utf8")).toBe('{"pack":{}}');
+      expect(readFileSync(join(dir, "resourcepacks", "hard", "data", "demo", "recipe", "x.json"), "utf8")).toBe("{}");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

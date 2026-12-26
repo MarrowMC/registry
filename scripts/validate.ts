@@ -46,7 +46,15 @@ const ALLOWED_SOURCE_REDIRECT_HOSTS = new Set([
 ]);
 const MAX_REDIRECT_HOPS = 5;
 export const ASSET_LAYER_KINDS = new Set(["assets", "lang", "audio"]);
-export const ASSET_LAYER_PREFIXES = ["assets/", "data/"] as const;
+// Matches is_pack_asset_file in MarrowMC/marrow cli/cmd_registry.blood (built-in resource packs and optional data_packs).
+export const ASSET_LAYER_PREFIXES = ["assets/", "data/", "resourcepacks/"] as const;
+export const LANG_AUDIO_LAYER_PREFIXES = ["assets/", "data/"] as const;
+
+export function allowedPrefixesForLayer(kind: string): readonly string[] | undefined {
+  if (kind === "assets") return ASSET_LAYER_PREFIXES;
+  if (kind === "lang" || kind === "audio") return LANG_AUDIO_LAYER_PREFIXES;
+  return undefined;
+}
 export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
 export const MAX_SDK_SERVICES = 64;
 export const MAX_SDK_OP_COUNT = 255;
@@ -4420,7 +4428,7 @@ export async function fetchAndVerifyLayer(
     for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
     return;
   }
-  const allowedPrefixes = ASSET_LAYER_KINDS.has(layer.kind) ? ASSET_LAYER_PREFIXES : undefined;
+  const allowedPrefixes = allowedPrefixesForLayer(layer.kind);
   const zipErrs = scanZipSafety(bytes, false, maxZipEntriesForLayer(layer.kind), allowedPrefixes);
   for (const ze of zipErrs) errs.push(`${ctx}: ${ze}`);
 }
