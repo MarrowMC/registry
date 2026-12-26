@@ -1116,6 +1116,41 @@ function keybindMappingName(id: string): string {
   return `key.${id.slice(0, colon)}.${id.slice(colon + 1).replaceAll("/", ".")}`;
 }
 
+// Mirrors packages/core/manifest/archive.blood and parser.blood (data_packs).
+const MAX_BUILTIN_PACK_ID_BYTES = 128;
+const MAX_DATA_PACKS_PER_MOD = 32;
+const MAX_DATA_PACK_NAME_BYTES = 64;
+const DATA_PACK_RESERVED_MOD_IDS = new Set<string>(["file", "marrow", "minecraft"]);
+
+function isSafeBuiltinPackId(id: string): boolean {
+  const n = id.length;
+  if (n === 0 || n > MAX_BUILTIN_PACK_ID_BYTES) return false;
+  if (id.charCodeAt(0) === 0x2e || id.charCodeAt(n - 1) === 0x2e) return false;
+  for (let i = 0; i < n; i++) {
+    const c = id.charCodeAt(i);
+    const ok =
+      (c >= 0x61 && c <= 0x7a) ||
+      (c >= 0x30 && c <= 0x39) ||
+      c === 0x5f ||
+      c === 0x2d ||
+      c === 0x2e;
+    if (!ok) return false;
+    if (i > 0 && c === 0x2e && id.charCodeAt(i - 1) === 0x2e) return false;
+  }
+  return true;
+}
+
+function isValidDataPackName(name: string): boolean {
+  if (name.length > MAX_DATA_PACK_NAME_BYTES || !isSafeBuiltinPackId(name)) return false;
+  const dot = name.indexOf(".");
+  const stem = dot >= 0 ? name.slice(0, dot) : name;
+  return !MCFG_WINDOWS_RESERVED.has(stem);
+}
+
+function isValidDataPackModId(modId: string): boolean {
+  return isSafeBuiltinPackId(modId) && !DATA_PACK_RESERVED_MOD_IDS.has(modId);
+}
+
 function isIdentStart(code: number): boolean {
   return (code >= 0x61 && code <= 0x7a) || (code >= 0x41 && code <= 0x5a) || code === 0x5f;
 }
@@ -1608,6 +1643,8 @@ export function parseMarrowManifest(
     let clientConfigLine = startLine;
     let keybindCount = 0;
     let keybindsLine = startLine;
+    let dataPacks: string[] = [];
+    let dataPacksLine = startLine;
     const seenFields = new Set<string>();
 
     while (true) {
@@ -1741,6 +1778,29 @@ export function parseMarrowManifest(
           keybindCount = parseKeybindsList();
           keybindsLine = fieldLine;
           break;
+        case "data_packs": {
+          const rawDp = parseStrList();
+          if (rawDp.length > MAX_DATA_PACKS_PER_MOD) {
+            throw new Error(
+              `data_packs exceeds maximum of ${MAX_DATA_PACKS_PER_MOD} entries at line ${fieldLine}`
+            );
+          }
+          const seenDp = new Set<string>();
+          for (const dp of rawDp) {
+            if (!isValidDataPackName(dp)) {
+              throw new Error(
+                `invalid data_packs entry '${dp}' at line ${fieldLine} (expected lowercase [a-z0-9_.-]+, 1..=${MAX_DATA_PACK_NAME_BYTES} bytes, no leading/trailing '.', '..', or Windows reserved name)`
+              );
+            }
+            if (seenDp.has(dp)) {
+              throw new Error(`duplicate data_packs entry '${dp}' at line ${fieldLine}`);
+            }
+            seenDp.add(dp);
+          }
+          dataPacks = rawDp;
+          dataPacksLine = fieldLine;
+          break;
+        }
         default:
           throw new Error(`unknown ${head} field '${key}' at line ${fieldLine}`);
       }
@@ -1772,6 +1832,16 @@ export function parseMarrowManifest(
     }
     if (keybindCount > 0 && side === "server") {
       throw new Error(`keybinds cannot be declared on side: .Server at line ${keybindsLine}`);
+    }
+    if (dataPacks.length > 0) {
+      if (side === "client") {
+        throw new Error(`data_packs cannot be declared on side: .Client at line ${dataPacksLine}`);
+      }
+      if (!isValidDataPackModId(id)) {
+        throw new Error(
+          `data_packs requires a lowercase mod id ([a-z0-9_.-]+, 1..=${MAX_BUILTIN_PACK_ID_BYTES} bytes, no leading/trailing '.' or '..', not 'file', 'marrow', or 'minecraft') at line ${dataPacksLine}`
+        );
+      }
     }
     if (!seenFields.has("name")) name = id;
     return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps, deps } };

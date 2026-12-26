@@ -178,6 +178,7 @@ Mod {
     keybinds: [
         Keybind { id: "earshot:talk", category: "key.category.earshot.main", default_key: 86 }
     ]
+    data_packs: ["hard", "alt_1.0-beta"]
     commands: [
         Command {
             name: "earshot"
@@ -480,6 +481,60 @@ describe("parseMarrowManifest (#40)", () => {
       }
     }
     expect(accepted).toBe(118);
+  });
+
+  test("validates optional data_packs matching parser.blood and archive.blood", () => {
+    const n64 = "a".repeat(64);
+    const n65 = "a".repeat(65);
+    const max32 = Array.from({ length: 32 }, (_, i) => `"p${i}"`).join(", ");
+    const over33 = `${max32}, "p32"`;
+
+    const good = [
+      'Mod { id: "cli", version: "0.1.0", side: .Client, data_packs: [] }',
+      'Mod { id: "srv", version: "0.1.0", side: .Server, data_packs: ["hard"] }',
+      'Mod { id: "xpstorage", version: "0.1.0", side: .Both, data_packs: ["hard", "alt_recipes-2.0", "console", "com0", "lpt10"] }',
+      `Mod { id: "ok", version: "0.1.0", data_packs: ["${n64}"] }`,
+      `Mod { id: "ok", version: "0.1.0", data_packs: [${max32}] }`,
+    ];
+    for (const src of good) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : `${res.error} for ${src.slice(0, 80)}`).toBe(true);
+    }
+
+    const bad = [
+      'Mod { id: "x", version: "1.0.0", data_packs: "hard" }',
+      'Mod { id: "x", version: "1.0.0", data_packs: [1] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: [], data_packs: [] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: [""] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["."] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: [".."] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: [".hidden"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["trail."] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["a..b"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["a/b"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["../hard"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["a\\\\b"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["Hard"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["hard mode"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["a:b"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["con"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["nul.pack"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["com9"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["lpt1"] }',
+      'Mod { id: "x", version: "1.0.0", data_packs: ["hard", "hard"] }',
+      `Mod { id: "x", version: "1.0.0", data_packs: ["${n65}"] }`,
+      `Mod { id: "x", version: "1.0.0", data_packs: [${over33}] }`,
+      'Mod { id: "c", version: "1.0.0", side: .Client, data_packs: ["hard"] }',
+      'Mod { data_packs: ["hard"], id: "c", version: "1.0.0", side: .Client }',
+      'Mod { id: "BadId", version: "1.0.0", data_packs: ["hard"] }',
+      'Mod { id: "ns/mod", version: "1.0.0", data_packs: ["hard"] }',
+      'Mod { id: "file", version: "1.0.0", data_packs: ["hard"] }',
+      'Mod { id: "marrow", version: "1.0.0", data_packs: ["hard"] }',
+      'Mod { id: "minecraft", version: "1.0.0", data_packs: ["hard"] }',
+    ];
+    for (const src of bad) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
+    }
   });
 });
 
