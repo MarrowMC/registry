@@ -359,6 +359,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-ab1cf759741a/ukusarmorhud-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6fadbc65fe2d5b82bfc05d355b8ae25a46896d90817d410af71beb05a19973be",
+          "size": 1470336,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-7f4f8c1ab3a1/ukusarmorhud-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -512,6 +542,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-ab1cf759741a/ukusarmorhud-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a4830e1a67371ba05589da566d5ee3d5c4a0cda8750cc95d34d17b51fe230dc2",
+          "size": 1476224,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-7f4f8c1ab3a1/ukusarmorhud-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

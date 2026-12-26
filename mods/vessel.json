@@ -559,6 +559,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.1-ab1cf759741a/vessel-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6e3d24b5432d79cf1368a736dca4a1d4b6aeb5c3fd4401a8f713ea40acda040f",
+          "size": 542464,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.1-7f4f8c1ab3a1/vessel-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -1001,6 +1031,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.2-ab1cf759741a/vessel-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "39e5149b4b217faef31a5f8a3d499428972f844178f6bf2da57abdf5b2ab4a17",
+          "size": 427712,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vessel-0.0.2-7f4f8c1ab3a1/vessel-0.0.2-linux-x86_64.clot"
           ]
         }
       ],
