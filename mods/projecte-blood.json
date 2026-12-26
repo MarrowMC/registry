@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "projecte-blood",
+  "name": "ProjectE (Unofficial Marrow Port)",
+  "summary": "Give items an EMC value, learn them, and turn them into other items. Unofficial port of ProjectE.",
+  "category": "tech",
+  "categories": [
+    "tech",
+    "gameplay"
+  ],
+  "owners": [
+    "ComplexOW"
+  ],
+  "author": "ComplexOW",
+  "official": false,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/ComplexOW/projecte-blood",
+  "upstream": {
+    "name": "ProjectE",
+    "repo": "sinkillerj/projecte",
+    "url": "https://github.com/sinkillerj/projecte",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/ComplexOW/projecte-blood/v0.0.1/docs/cover-sunset.png",
+  "needs_pc_access": false,
+  "about": [
+    "Every item has an EMC value. Put an item in the transmutation table to learn it and turn it into EMC, then spend EMC on any item you know.",
+    "An unofficial port of ProjectE 1.1.0. It is not made by, endorsed by or affiliated with the ProjectE authors. Please report problems with this port to its own repository.",
+    "Tested in single player on Windows only. Servers, Linux and macOS are untested."
+  ],
+  "does": [
+    "Transmutation table and tablet, Klein Stars, condensers, collectors, relays and matter furnaces.",
+    "Philosopher's stone, catalysts, rings, amulets, alchemical bags and the dark matter pedestal.",
+    "Dark and red matter tools and armor, and gem armor.",
+    "Works out EMC values for the recipes of other Marrow mods."
+  ],
+  "presses": [
+    {
+      "key": "V",
+      "does": "Charge the held item, or lower the charge while sneaking"
+    },
+    {
+      "key": "G",
+      "does": "Change the mode"
+    },
+    {
+      "key": "C",
+      "does": "Extra function"
+    },
+    {
+      "key": "R",
+      "does": "Fire a projectile"
+    },
+    {
+      "key": "K",
+      "does": "Open the transmutation tablet"
+    }
+  ],
+  "shots": [
+    {
+      "art": "https://raw.githubusercontent.com/ComplexOW/projecte-blood/v0.0.1/docs/cover-sunset.png",
+      "title": "Machines, pedestals and matter armor at sunset"
+    },
+    {
+      "art": "https://raw.githubusercontent.com/ComplexOW/projecte-blood/v0.0.1/docs/transmutation.png",
+      "title": "The transmutation table"
+    }
+  ],
+  "versions": [
+    {
+      "version": "0.0.1",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Initial unofficial Marrow port of ProjectE 1.1.0 for Minecraft 26.4.1. Needs Marrow 0.3.13 or a later 0.3 version.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "InputWrite",
+        "Assets",
+        "Net",
+        "Save",
+        "Files"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ffd9e8282136a63074bf1a67cd5b74f6d0f9d683edb51ff116dad95df5a3434d",
+          "size": 399442,
+          "urls": [
+            "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.1/projecte-blood-0.0.1.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3523ca9c6f62a23c73475866074827598a3e27026fca1211fd337f39c722420b",
+          "size": 841186,
+          "urls": [
+            "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.1/projecte-blood-assets-3523ca9c.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}
