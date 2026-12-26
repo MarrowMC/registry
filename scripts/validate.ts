@@ -400,6 +400,248 @@ export const FRESH_RELEASE_404_HINT =
   "(if this release was just published, GitHub can take a few minutes to serve it; re-run the check shortly)";
 const NO_CACHE_HEADERS = { "Cache-Control": "no-cache", Pragma: "no-cache" } as const;
 const FORBIDDEN_EXTS = [".dll", ".so", ".dylib", ".exe", ".class", ".jar", ".wasm"];
+
+export const MAX_CONTENT_MCNT_BYTES = 16 * 1024 * 1024;
+export const MAX_TOTAL_CONTENT_MCNT_BYTES = 32 * 1024 * 1024;
+const MAX_CONTENT_MCNT_STR_POOL_BYTES = 8 * 1024 * 1024;
+const MCNT_MAGIC = 0x4d434e54;
+const MCNT_VERSION = 1;
+const MCNT_FLAG_BLAKE3 = 1;
+const MCNT_FLAG_EXT_DIR = 1 << 16;
+const MCNT_FLAGS_KNOWN_MASK = 0x0001ffff;
+const MCNT_HEADER_BYTES = 64;
+const MCNT_DIR_ENTRY_BYTES = 16;
+const MCNT_TABLE_COUNT = 16;
+export const MCNT_HEADER_AND_DIR_BYTES = 320;
+const MCNT_MAX_TOTAL_RECORDS = 65536;
+const MEXT_MAGIC = 0x5458454d;
+const MEXT_VERSION = 1;
+const MEXT_MAX_ENTRIES = 256;
+const MCNT_TABLE_NAMES = [
+  "block", "item", "fluid", "chemical", "entity", "enchantment", "effect", "damage_type",
+  "sound", "particle", "biome", "dimension", "creative_tab", "keybind", "advancement", "state_prop",
+] as const;
+const MCNT_TABLE_STRIDES = [48, 88, 56, 48, 56, 40, 32, 32, 40, 40, 64, 48, 32, 32, 56, 32] as const;
+const MCNT_TABLE_MAX_RECORDS = [
+  16384, 16384, 4096, 16384, 4096, 16384, 16384, 16384,
+  16384, 16384, 4096, 256, 256, 256, 16384, 16384,
+] as const;
+const MCNT_DIR_SLOT_FLAGS = [
+  1 << 1, 1 << 2, 1 << 4, 1 << 6, 1 << 5, 1 << 8, 1 << 10, 1 << 13,
+  1 << 15, 1 << 14, 1 << 12, 1 << 11, 1 << 9, 1 << 16, 1 << 7, 1 << 3,
+] as const;
+const MCNT_KNOWN_MEXT_TAGS = new Set<number>([
+  0x5645474d, 0x4745534d, 0x4a52504d, 0x3254494d, 0x4d41494d, 0x4c4b534d,
+  0x544d534d, 0x4e54424d, 0x5041424d, 0x5054424d, 0x544f504d, 0x584e454d,
+  0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d,
+]);
+const CONTENT_MCNT_SUBMOD_RE = /^mods\/([^/\\.][^/\\]*)\/content\.mcnt$/;
+const RESERVED_CONTENT_NAMESPACES = new Set<string>(["minecraft", "marrow", "c"]);
+const STRICT_CONTENT_NS_RE = /^[a-z0-9_.-]{1,64}$/;
+
+export interface ContentMcntSummary {
+  entry: string;
+  ownerId: string;
+  extraNamespaces: string[];
+  bytes: number;
+  blake3: string;
+  flags: number;
+  coreRecords: number;
+  hasExtensions: boolean;
+  tableCounts: Record<string, number>;
+}
+
+export function hasMcntExt(name: string): boolean {
+  return name.replace(/[. ]+$/, "").toLowerCase().endsWith(".mcnt");
+}
+
+export function isAllowedContentMcntPath(name: string): boolean {
+  return name === "content.mcnt" || CONTENT_MCNT_SUBMOD_RE.test(name);
+}
+
+export function isValidContentNamespace(ns: string): boolean {
+  return (
+    STRICT_CONTENT_NS_RE.test(ns) &&
+    !ns.startsWith(".") &&
+    !ns.endsWith(".") &&
+    !ns.includes("..") &&
+    !RESERVED_CONTENT_NAMESPACES.has(ns)
+  );
+}
+
+export function formatContentMcntNotice(ctx: string, s: ContentMcntSummary): string {
+  const parts = Object.entries(s.tableCounts).map(([k, v]) => `${k}=${v}`);
+  const counts = parts.length > 0 ? parts.join(", ") : "0 core tables";
+  const extNote = s.hasExtensions ? ", has extension chunks" : "";
+  const nsNote = s.extraNamespaces.length > 0 ? `; extra namespaces: [${s.extraNamespaces.join(", ")}]` : "";
+  return `${ctx}: code archive includes ${s.entry} (${s.bytes} B, ${s.coreRecords} core records: ${counts}${extNote}${nsNote}; blake3=${s.blake3.slice(0, 16)}..; inspect with 'marrow inspect')`;
+}
+
+/**
+ * Statically validates an `MCNT` v1 data-only `content.mcnt` envelope, directory,
+ * `MEXT` tag allowlist, and embedded BLAKE3-256 digest without executing code.
+ * Full per-record, namespace, and canonical round-trip validation runs in `marrow fuse`.
+ */
+export function scanMcntBinary(
+  buf: Uint8Array,
+  entry = "content.mcnt",
+  ownerId = "",
+  extraNamespaces: string[] = []
+): { errs: string[]; summary?: ContentMcntSummary } {
+  if (buf.length > MAX_CONTENT_MCNT_BYTES) {
+    return { errs: [`${entry} exceeds maximum size (${buf.length} > ${MAX_CONTENT_MCNT_BYTES} bytes)`] };
+  }
+  if (buf.length < MCNT_HEADER_AND_DIR_BYTES) {
+    return { errs: [`${entry} truncated: ${buf.length} bytes (need at least ${MCNT_HEADER_AND_DIR_BYTES})`] };
+  }
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (dv.getUint32(0, true) !== MCNT_MAGIC) {
+    return { errs: [`${entry} bad magic (expected MCNT / 0x4D434E54)`] };
+  }
+  const ver = dv.getUint32(4, true);
+  if (ver !== MCNT_VERSION) {
+    return { errs: [`${entry} unsupported MCNT version ${ver} (expected ${MCNT_VERSION})`] };
+  }
+  const flags = dv.getUint32(8, true);
+  if ((flags & MCNT_FLAG_BLAKE3) === 0) {
+    return { errs: [`${entry} missing required BLAKE3 digest flag`] };
+  }
+  if ((flags & ~MCNT_FLAGS_KNOWN_MASK) !== 0) {
+    const unk = (flags & ~MCNT_FLAGS_KNOWN_MASK) >>> 0;
+    return { errs: [`${entry} contains unknown header flag bits 0x${unk.toString(16).padStart(8, "0")}`] };
+  }
+  const tableCount = dv.getUint32(12, true);
+  if (tableCount !== MCNT_TABLE_COUNT) {
+    return { errs: [`${entry} invalid table_count ${tableCount} (expected ${MCNT_TABLE_COUNT})`] };
+  }
+  const totalBig = dv.getBigUint64(16, true);
+  if (totalBig < BigInt(MCNT_HEADER_AND_DIR_BYTES)) {
+    return { errs: [`${entry} invalid total_bytes ${totalBig.toString()}`] };
+  }
+  if (totalBig > BigInt(buf.length)) {
+    return { errs: [`${entry} truncated: header declares ${totalBig.toString()} bytes, got ${buf.length}`] };
+  }
+  if (totalBig !== BigInt(buf.length)) {
+    return { errs: [`${entry} trailing bytes: header declares ${totalBig.toString()} bytes, got ${buf.length}`] };
+  }
+  const total = Number(totalBig);
+  const poolOff = dv.getUint32(24, true);
+  const poolLen = dv.getUint32(28, true);
+  if (poolLen > MAX_CONTENT_MCNT_STR_POOL_BYTES) {
+    return { errs: [`${entry} string pool exceeds ${MAX_CONTENT_MCNT_STR_POOL_BYTES} bytes (${poolLen})`] };
+  }
+  const ranges: Array<[number, number]> = [];
+  if (poolLen === 0) {
+    if (poolOff !== 0) return { errs: [`${entry} empty string pool must have offset 0`] };
+  } else {
+    if (poolOff < MCNT_HEADER_AND_DIR_BYTES || (poolOff & 7) !== 0 || poolOff > total || poolLen > total - poolOff) {
+      return { errs: [`${entry} string pool offset/length is unaligned or out of bounds`] };
+    }
+    ranges.push([poolOff, poolOff + poolLen]);
+  }
+
+  let coreRecords = 0;
+  const tableCounts: Record<string, number> = {};
+  for (let t = 0; t < MCNT_TABLE_COUNT; t++) {
+    const base = MCNT_HEADER_BYTES + t * MCNT_DIR_ENTRY_BYTES;
+    const off = dv.getUint32(base, true);
+    const cnt = dv.getUint32(base + 4, true);
+    const stride = dv.getUint32(base + 8, true);
+    const extOff = dv.getUint32(base + 12, true);
+    const tname = MCNT_TABLE_NAMES[t];
+    if (stride !== MCNT_TABLE_STRIDES[t]) {
+      return { errs: [`${entry} table '${tname}' has invalid stride ${stride} (expected ${MCNT_TABLE_STRIDES[t]})`] };
+    }
+    if (cnt > MCNT_TABLE_MAX_RECORDS[t]) {
+      return { errs: [`${entry} table '${tname}' count ${cnt} exceeds limit ${MCNT_TABLE_MAX_RECORDS[t]}`] };
+    }
+    if (cnt === 0) {
+      if (off !== 0) return { errs: [`${entry} empty table '${tname}' must have offset 0`] };
+    } else {
+      if (off < MCNT_HEADER_AND_DIR_BYTES || (off & 7) !== 0 || off > total || cnt > Math.floor((total - off) / stride)) {
+        return { errs: [`${entry} table '${tname}' offset/count is unaligned or out of bounds`] };
+      }
+      const end = off + cnt * stride;
+      for (const [rs, re] of ranges) {
+        if (off < re && rs < end) return { errs: [`${entry} table '${tname}' overlaps another section`] };
+      }
+      ranges.push([off, end]);
+      tableCounts[tname] = cnt;
+    }
+    const bit = MCNT_DIR_SLOT_FLAGS[t];
+    if ((flags & bit) === 0) {
+      if (extOff !== 0) return { errs: [`${entry} directory slot ${t} has non-zero ext_off while flag is clear`] };
+    } else if (extOff < MCNT_HEADER_AND_DIR_BYTES || (extOff & 7) !== 0 || extOff >= total) {
+      return { errs: [`${entry} directory slot ${t} has invalid or unaligned ext_off`] };
+    }
+    coreRecords += cnt;
+  }
+  if (coreRecords > MCNT_MAX_TOTAL_RECORDS) {
+    return { errs: [`${entry} core record count ${coreRecords} exceeds limit ${MCNT_MAX_TOTAL_RECORDS}`] };
+  }
+
+  if ((flags & MCNT_FLAG_EXT_DIR) !== 0) {
+    const moff = dv.getUint32(MCNT_HEADER_BYTES + 13 * MCNT_DIR_ENTRY_BYTES + 12, true);
+    if (16 > total - moff || dv.getUint32(moff, true) !== MEXT_MAGIC) {
+      return { errs: [`${entry} has invalid or truncated MEXT directory header`] };
+    }
+    const mver = dv.getUint16(moff + 4, true);
+    const mcnt = dv.getUint16(moff + 6, true);
+    const nextOff = dv.getUint32(moff + 8, true);
+    const mrsv = dv.getUint32(moff + 12, true);
+    if (mver !== MEXT_VERSION || mrsv !== 0 || nextOff !== 0) {
+      return { errs: [`${entry} has unsupported, chained, or malformed MEXT directory header`] };
+    }
+    if (mcnt === 0 || mcnt > MEXT_MAX_ENTRIES || mcnt > Math.floor((total - moff - 16) / 16)) {
+      return { errs: [`${entry} MEXT entry count ${mcnt} is empty or out of bounds`] };
+    }
+    for (let i = 0; i < mcnt; i++) {
+      const at = moff + 16 + i * 16;
+      const tag = dv.getUint32(at, true);
+      const eOff = dv.getUint32(at + 4, true);
+      const eLen = dv.getUint32(at + 8, true);
+      const eFlags = dv.getUint16(at + 14, true);
+      if (!MCNT_KNOWN_MEXT_TAGS.has(tag)) {
+        return { errs: [`${entry} contains unknown MEXT extension chunk 0x${tag.toString(16).padStart(8, "0")}`] };
+      }
+      if (eFlags !== 0) {
+        return { errs: [`${entry} MEXT chunk 0x${tag.toString(16).padStart(8, "0")} has unsupported flags ${eFlags}`] };
+      }
+      if (eLen < 16 || eOff < MCNT_HEADER_AND_DIR_BYTES || (eOff & 7) !== 0 || eOff > total || eLen > total - eOff) {
+        return { errs: [`${entry} MEXT chunk 0x${tag.toString(16).padStart(8, "0")} is out of bounds or unaligned`] };
+      }
+    }
+  }
+
+  let wantDigest = "";
+  for (let i = 32; i < 64; i++) wantDigest += buf[i].toString(16).padStart(2, "0");
+  const digestInput = new Uint8Array(total - 32);
+  digestInput.set(buf.subarray(0, 32), 0);
+  digestInput.set(buf.subarray(64, total), 32);
+  const gotDigest = blake3Hex(digestInput);
+  if (gotDigest !== wantDigest) {
+    return { errs: [`${entry} BLAKE3-256 digest mismatch (expected ${wantDigest}, got ${gotDigest})`] };
+  }
+
+  return {
+    errs: [],
+    summary: {
+      entry,
+      ownerId,
+      extraNamespaces,
+      bytes: total,
+      blake3: blake3Hex(buf),
+      flags,
+      coreRecords,
+      hasExtensions: (flags & ~MCNT_FLAG_BLAKE3) !== 0,
+      tableCounts,
+    },
+  };
+}
+
+export function shouldBlockAutoMergeForContentMcnt(official: boolean, mcntCount: number): boolean {
+  return !official && mcntCount > 0;
+}
 const ALLOWED_TONEMAPS = new Set([
   "aces",
   "agx",
@@ -769,6 +1011,17 @@ function inspectZipCentralDirectory(
     if (hasForbiddenBinaryExt(name)) {
       errs.push(`forbidden binary in archive (source-only policy): ${name}`);
     }
+    if (hasMcntExt(isDir ? name.slice(0, -1) : name)) {
+      if (!requireManifest) {
+        errs.push(`.mcnt files are only allowed in code layers: ${name}`);
+      } else if (isDir) {
+        errs.push(`${name} must be a regular file, not a directory`);
+      } else if (!isAllowedContentMcntPath(name)) {
+        errs.push(`disallowed .mcnt path '${name}' (expected exact lowercase content.mcnt or mods/<dir>/content.mcnt)`);
+      } else if (uncompSize > MAX_CONTENT_MCNT_BYTES) {
+        errs.push(`${name} exceeds maximum size (${uncompSize} > ${MAX_CONTENT_MCNT_BYTES} bytes)`);
+      }
+    }
     if (method === 0 && compSize !== uncompSize) {
       errs.push(`stored ZIP size mismatch: ${name}`);
     }
@@ -823,12 +1076,12 @@ export function scanZipSafety(
   return inspectZipCentralDirectory(buf, requireManifest, maxEntries).errs;
 }
 
-function readZipEntryTextSafe(
+function readZipEntryBytesSafe(
   buf: Uint8Array,
   cdOff: number,
   entry: ZipCdEntry,
   maxBytes: number
-): { ok: true; text: string; byteLen: number } | { ok: false; error: string } {
+): { ok: true; data: Uint8Array } | { ok: false; error: string } {
   if (entry.isDir) return { ok: false, error: `${entry.name} must be a regular file` };
   if (entry.uncompSize > maxBytes) {
     return { ok: false, error: `${entry.name} exceeds maximum size (${entry.uncompSize} > ${maxBytes} bytes)` };
@@ -911,6 +1164,18 @@ function readZipEntryTextSafe(
   if (gotCrc !== entry.crc) {
     return { ok: false, error: `ZIP CRC-32 mismatch for ${entry.name}` };
   }
+  return { ok: true, data };
+}
+
+function readZipEntryTextSafe(
+  buf: Uint8Array,
+  cdOff: number,
+  entry: ZipCdEntry,
+  maxBytes: number
+): { ok: true; text: string; byteLen: number } | { ok: false; error: string } {
+  const res = readZipEntryBytesSafe(buf, cdOff, entry, maxBytes);
+  if (!res.ok) return res;
+  const data = res.data;
   let text = "";
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(data);
@@ -940,6 +1205,7 @@ export interface ParsedMarrowManifest {
   caps: string[];
   allowCaps: string[];
   deps: ModDepSpec[];
+  namespaces: string[];
 }
 
 const VALID_MANIFEST_HEADINGS = new Set<string>(["Mod", "Library", "Kit", "Pack"]);
@@ -1639,6 +1905,7 @@ export function parseMarrowManifest(
     let caps: string[] = [];
     let allowCaps: string[] = [];
     let deps: ModDepSpec[] = [];
+    let namespaces: string[] = [];
     let clientConfig: string[] = [];
     let clientConfigLine = startLine;
     let keybindCount = 0;
@@ -1716,9 +1983,18 @@ export function parseMarrowManifest(
         case "exports":
         case "badges":
         case "provides_config_for":
-        case "namespaces":
           parseStrList();
           break;
+        case "namespaces": {
+          const rawNs = parseStrList();
+          for (const ns of rawNs) {
+            if (!ns || /[\x00-\x20\x7f]/.test(ns)) {
+              throw new Error(`invalid namespace '${ns}' at line ${fieldLine}`);
+            }
+          }
+          namespaces = rawNs;
+          break;
+        }
         case "client_config": {
           const rawCc = parseStrList();
           if (rawCc.length > MCFG_MAX_KEYS_PER_MOD) {
@@ -1844,7 +2120,7 @@ export function parseMarrowManifest(
       }
     }
     if (!seenFields.has("name")) name = id;
-    return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps, deps } };
+    return { ok: true, manifest: { kind, id, name, version, side, mc, caps, allowCaps, deps, namespaces } };
   } catch (e: any) {
     return { ok: false, error: e?.message ?? String(e) };
   }
@@ -1999,6 +2275,7 @@ export interface CodeArchiveExpectation {
   caps?: readonly string[];
   deps?: readonly ModDepSpec[];
   needsPcAccess?: boolean;
+  onContentMcnt?: (summary: ContentMcntSummary) => void;
 }
 
 /**
@@ -2041,6 +2318,7 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
       const effectiveCaps = new Set<string>(m.caps);
       const rawArchiveDeps: ModDepSpec[] = [...m.deps];
       const bundledIds = new Set<string>();
+      const subModManifests = new Map<string, ParsedMarrowManifest>();
       if (m.kind === "Pack") {
         bundledIds.add(m.id);
         // Multi-mod Pack archives (such as vessel) ship a root Pack marrow.blood
@@ -2090,6 +2368,7 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
               continue;
             }
             const sub = subParsed.manifest;
+            subModManifests.set(subDir, sub);
             if (seenSubIds.has(sub.id)) {
               out.push(`duplicate bundled sub-mod id '${sub.id}' in ${se.name}`);
             } else {
@@ -2210,6 +2489,58 @@ export function verifyCodeArchive(buf: Uint8Array, expected: CodeArchiveExpectat
       const hostCaps = [...effectiveCaps].filter((c) => HOST_CAPS.has(c)).sort();
       if (hostCaps.length > 0 && expected.needsPcAccess === false) {
         out.push(`marrow.blood declares host capability (${hostCaps.join(", ")}) so needs_pc_access must be true`);
+      }
+
+      const mcntEntries = entries.filter((e) => !e.isDir && isAllowedContentMcntPath(e.name));
+      let totalMcntRead = 0;
+      for (const me of mcntEntries) {
+        let owner: ParsedMarrowManifest | undefined;
+        if (m.kind === "Pack") {
+          if (me.name === "content.mcnt") {
+            out.push("Pack code archive must place content.mcnt under mods/<dir>/content.mcnt, not at the archive root");
+            continue;
+          }
+          const mm = CONTENT_MCNT_SUBMOD_RE.exec(me.name);
+          const sub = mm ? subModManifests.get(mm[1]) : undefined;
+          if (!sub) {
+            out.push(`${me.name} has no matching valid mods/<dir>/marrow.blood`);
+            continue;
+          }
+          if (sub.kind === "Pack") {
+            out.push(`${me.name} cannot belong to a Pack sub-manifest`);
+            continue;
+          }
+          owner = sub;
+        } else {
+          if (me.name !== "content.mcnt") {
+            out.push(`non-Pack code archive cannot contain '${me.name}' (place content.mcnt at the archive root)`);
+            continue;
+          }
+          owner = m;
+        }
+        const extraNs: string[] = [];
+        for (const ns of owner.namespaces) {
+          if (!isValidContentNamespace(ns)) {
+            out.push(`${me.name}: owning manifest '${owner.id}' declares invalid or reserved namespace '${ns}'`);
+          } else if (ns !== owner.id && !extraNs.includes(ns)) {
+            extraNs.push(ns);
+          }
+        }
+        if (totalMcntRead + me.uncompSize > MAX_TOTAL_CONTENT_MCNT_BYTES) {
+          out.push(`total content.mcnt size exceeds ${MAX_TOTAL_CONTENT_MCNT_BYTES} bytes`);
+          break;
+        }
+        const mRead = readZipEntryBytesSafe(buf, cdOff, me, MAX_CONTENT_MCNT_BYTES);
+        if (!mRead.ok) {
+          out.push(mRead.error);
+          continue;
+        }
+        totalMcntRead += mRead.data.length;
+        const scanned = scanMcntBinary(mRead.data, me.name, owner.id, extraNs);
+        for (const se of scanned.errs) out.push(se);
+        if (scanned.summary && expected.onContentMcnt) {
+          expected.onContentMcnt(scanned.summary);
+        }
       }
     }
   }
@@ -3436,6 +3767,7 @@ export interface LayerVerifyOptions extends ClotScanOptions {
   expectedCaps?: readonly string[];
   expectedDeps?: readonly ModDepSpec[];
   expectedNeedsPcAccess?: boolean;
+  onContentMcnt?: (summary: ContentMcntSummary) => void;
   fetchOptions?: FetchRetryOptions;
 }
 
@@ -3623,6 +3955,7 @@ export async function fetchAndVerifyLayer(
       caps: opts.expectedCaps,
       deps: opts.expectedDeps,
       needsPcAccess: opts.expectedNeedsPcAccess,
+      onContentMcnt: opts.onContentMcnt,
     });
     for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
     return;
@@ -4166,6 +4499,7 @@ async function main(): Promise<void> {
                 expectedNeedsPcAccess: Boolean(v?.needs_pc_access && cur.needs_pc_access),
                 expectedSdkSchemaHash: l?.sdk_schema_hash ?? v?.sdk_schema_hash,
                 expectedBmodAbi: typeof l?.bmod_abi === "number" ? l.bmod_abi : undefined,
+                onContentMcnt: (s) => warnings.push(formatContentMcntNotice(`${file}@${v.version}`, s)),
               });
             }
           }
@@ -4197,6 +4531,13 @@ async function main(): Promise<void> {
               expectedNeedsPcAccess: Boolean(item.version?.needs_pc_access && cur.needs_pc_access),
               expectedSdkSchemaHash: item.layer?.sdk_schema_hash ?? item.version?.sdk_schema_hash,
               expectedBmodAbi: typeof item.layer?.bmod_abi === "number" ? item.layer.bmod_abi : undefined,
+              onContentMcnt: (s) => {
+                warnings.push(formatContentMcntNotice(item.ctx, s));
+                if (shouldBlockAutoMergeForContentMcnt(cur.official === true, 1)) {
+                  autoMerge = false;
+                  reason = `new version ${item.ctx} includes pre-exported ${s.entry} (manual review required; inspect with 'marrow inspect')`;
+                }
+              },
             });
           }
         }

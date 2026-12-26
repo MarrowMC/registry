@@ -12,6 +12,7 @@ import {
   CAP_PERMISSIONS,
   checkPackageBloodPolicy,
   COMMUNITY_ONLY_LICENSES,
+  type ContentMcntSummary,
   DEFAULT_FETCH_RETRY_DELAYS_MS,
   derivePermissions,
   diffPublishedModVersion,
@@ -20,24 +21,30 @@ import {
   evaluateModDiff,
   fetchAndVerifyLayer,
   findReleaseNotesBuildDetails,
+  formatContentMcntNotice,
   FRESH_RELEASE_404_HINT,
   HOST_CAP_PERMISSIONS,
   HOST_CAPS,
+  isAllowedContentMcntPath,
   isSdkDepId,
   isValidDepId,
   isValidDepReq,
   MAX_ASSETS_ZIP_ENTRIES,
   MAX_CATEGORIES,
   MAX_CODE_ZIP_ENTRIES,
+  MAX_CONTENT_MCNT_BYTES,
   MAX_DEP_REQ_LEN,
   MAX_MANIFEST_BYTES,
   MAX_MOD_DEPS,
   MAX_ZIP_ENTRIES,
+  MCNT_HEADER_AND_DIR_BYTES,
   maxZipEntriesForLayer,
   missingCanonicalPermissions,
   parseMarrowManifest,
   parseRetryAfterMs,
+  scanMcntBinary,
   scanZipSafety,
+  shouldBlockAutoMergeForContentMcnt,
   validateEntryPermissions,
   validateMod,
   validateModDepsGraph,
@@ -272,6 +279,7 @@ describe("parseMarrowManifest (#40)", () => {
         { id: "echo", req: "*" },
         { id: "helper", req: "^0.1.0" },
       ],
+      namespaces: ["earshot"],
     });
   });
 
@@ -828,6 +836,155 @@ describe("verifyCodeArchive (#40)", () => {
     // LFH filename mismatch (CD/LFH shadowing)
     const shadowed = makeZip([{ name: "marrow.blood", lfhName: "other0.blood", data: VALID_MANIFEST }]);
     expect(verifyCodeArchive(shadowed, VALID_EXPECTED).join("\n")).toContain("filename mismatch");
+  });
+  test("validates data-only content.mcnt in code archives and blocks .mcnt in non-code layers", () => {
+    const strides = [48, 88, 56, 48, 56, 40, 32, 32, 40, 40, 64, 48, 32, 32, 56, 32];
+    const signMcnt = (buf: Uint8Array): Uint8Array => {
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      dv.setBigUint64(16, BigInt(buf.length), true);
+      const inp = new Uint8Array(buf.length - 32);
+      inp.set(buf.subarray(0, 32), 0);
+      inp.set(buf.subarray(64), 32);
+      const hex = blake3Hex(inp);
+      for (let i = 0; i < 32; i++) buf[32 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return buf;
+    };
+    const makeMcnt = (extra = 0): Uint8Array => {
+      const buf = new Uint8Array(MCNT_HEADER_AND_DIR_BYTES + extra);
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(0, 0x4d434e54, true);
+      dv.setUint32(4, 1, true);
+      dv.setUint32(8, 1, true);
+      dv.setUint32(12, 16, true);
+      for (let t = 0; t < 16; t++) dv.setUint32(64 + t * 16 + 8, strides[t], true);
+      return signMcnt(buf);
+    };
+
+    const valid = makeMcnt();
+    const seen: ContentMcntSummary[] = [];
+    const okZip = makeZip([
+      { name: "marrow.blood", data: 'Mod { id: "demo-mod", version: "0.1.0", mc: ["26.4.1"], namespaces: ["demo"] }' },
+      { name: "package.blood", data: VALID_PKG },
+      { name: "content.mcnt", data: valid },
+    ]);
+    expect(verifyCodeArchive(okZip, { id: "demo-mod", version: "0.1.0", mc: "26.4.1", caps: [], onContentMcnt: (s) => seen.push(s) })).toEqual([]);
+    expect(seen.length).toBe(1);
+    expect(seen[0].entry).toBe("content.mcnt");
+    expect(seen[0].extraNamespaces).toEqual(["demo"]);
+    expect(formatContentMcntNotice("mods/demo-mod.json@0.1.0", seen[0])).toContain("extra namespaces: [demo]");
+
+    // Deflated content.mcnt also validates cleanly.
+    const defZip = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "content.mcnt", data: valid, deflate: true },
+    ]);
+    expect(verifyCodeArchive(defZip, VALID_EXPECTED)).toEqual([]);
+
+    // Reserved or invalid declared namespaces are rejected when content.mcnt is present.
+    for (const badNs of ["minecraft", "marrow", "c", "BadUpper", "../evil", "a..b", ".lead"]) {
+      const z = makeZip([
+        { name: "marrow.blood", data: `Mod { id: "demo", version: "0.1.0", mc: ["26.4.1"], namespaces: ["${badNs}"] }` },
+        { name: "content.mcnt", data: valid },
+      ]);
+      expect(verifyCodeArchive(z, { id: "demo", version: "0.1.0", mc: "26.4.1", caps: [] }).length, badNs).toBeGreaterThan(0);
+    }
+
+    // Non-code layers (assets/lang/audio/overrides) MUST reject any .mcnt (prevents extractZipSafe overwrite).
+    for (const nm of ["content.mcnt", "CONTENT.MCNT", "mods/alpha/content.mcnt", "assets/demo/x.mcnt"]) {
+      const az = makeZip([{ name: nm, data: valid }]);
+      expect(scanZipSafety(az, false).join("\n"), nm).toContain("only allowed in code layers");
+    }
+
+    // Code layers reject wrong-case, stray, directory, and symlink .mcnt entries.
+    for (const nm of ["CONTENT.MCNT", "sub/content.mcnt", "extra.mcnt", "mods/a/b/content.mcnt", "mods/.h/content.mcnt", "content.mcnt/"]) {
+      const z = makeZip([
+        { name: "marrow.blood", data: VALID_MANIFEST },
+        { name: nm, data: nm.endsWith("/") ? "" : valid },
+      ]);
+      expect(verifyCodeArchive(z, VALID_EXPECTED).length, nm).toBeGreaterThan(0);
+    }
+    const sym = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "content.mcnt", data: "/etc/passwd", unixMode: 0o120777 },
+    ]);
+    expect(verifyCodeArchive(sym, VALID_EXPECTED).join("\n")).toContain("symlink");
+
+    // Non-Pack rejects mods/<dir>/content.mcnt.
+    const nonPackSub = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST },
+      { name: "package.blood", data: VALID_PKG },
+      { name: "mods/alpha/content.mcnt", data: valid },
+    ]);
+    expect(verifyCodeArchive(nonPackSub, VALID_EXPECTED).join("\n")).toContain("non-Pack");
+
+    // Pack accepts mods/<dir>/content.mcnt beside a non-Pack sub-mod, rejects root and orphan and Pack-submod.
+    const rootPack = 'Pack { id: "suite", version: "0.0.2", side: .Both, mc: ["26.4.1"] }';
+    const subAlpha = 'Mod { id: "alpha", version: "0.0.2", side: .Both, mc: ["26.4.1"], caps: [] }';
+    const packOk = makeZip([
+      { name: "marrow.blood", data: rootPack },
+      { name: "mods/alpha/marrow.blood", data: subAlpha },
+      { name: "mods/alpha/package.blood", data: VALID_PKG },
+      { name: "mods/alpha/content.mcnt", data: valid },
+    ]);
+    expect(verifyCodeArchive(packOk, { id: "suite", version: "0.0.2", side: "both", mc: "26.4.1", caps: [] })).toEqual([]);
+
+    const packRoot = makeZip([
+      { name: "marrow.blood", data: rootPack },
+      { name: "mods/alpha/marrow.blood", data: subAlpha },
+      { name: "mods/alpha/package.blood", data: VALID_PKG },
+      { name: "content.mcnt", data: valid },
+    ]);
+    expect(verifyCodeArchive(packRoot, { id: "suite", version: "0.0.2", side: "both", mc: "26.4.1", caps: [] }).join("\n")).toContain("Pack");
+
+    const packOrphan = makeZip([
+      { name: "marrow.blood", data: rootPack },
+      { name: "mods/alpha/marrow.blood", data: subAlpha },
+      { name: "mods/alpha/package.blood", data: VALID_PKG },
+      { name: "mods/ghost/content.mcnt", data: valid },
+    ]);
+    expect(verifyCodeArchive(packOrphan, { id: "suite", version: "0.0.2", side: "both", mc: "26.4.1", caps: [] }).join("\n")).toContain("no matching");
+
+    // Envelope & digest checks.
+    const badMagic = valid.slice();
+    badMagic[0] ^= 1;
+    expect(scanMcntBinary(badMagic).errs[0]).toContain("bad magic");
+
+    const badVer = valid.slice();
+    new DataView(badVer.buffer).setUint32(4, 9, true);
+    expect(scanMcntBinary(signMcnt(badVer)).errs[0]).toContain("version");
+
+    const badFlags = valid.slice();
+    new DataView(badFlags.buffer).setUint32(8, 1 | (1 << 20), true);
+    expect(scanMcntBinary(signMcnt(badFlags)).errs[0]).toContain("unknown header flag");
+
+    const trailing = new Uint8Array(valid.length + 1);
+    trailing.set(valid);
+    expect(scanMcntBinary(trailing).errs[0]).toContain("trailing bytes");
+
+    const tampered = valid.slice();
+    tampered[40] ^= 0x80;
+    expect(scanMcntBinary(tampered).errs[0]).toContain("digest mismatch");
+
+    const unkMext = makeMcnt(48);
+    const mdv = new DataView(unkMext.buffer);
+    mdv.setUint32(8, 1 | (1 << 16), true);
+    mdv.setUint32(64 + 13 * 16 + 12, 336, true);
+    mdv.setUint32(336, 0x5458454d, true);
+    mdv.setUint16(340, 1, true);
+    mdv.setUint16(342, 1, true);
+    mdv.setUint32(352, 0x4c495645, true);
+    mdv.setUint32(356, 320, true);
+    mdv.setUint32(360, 16, true);
+    mdv.setUint16(364, 1, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs[0]).toContain("unknown MEXT");
+
+    expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
+    expect(isAllowedContentMcntPath("content.mcnt")).toBe(true);
+    expect(isAllowedContentMcntPath("mods/x/content.mcnt")).toBe(true);
+    expect(isAllowedContentMcntPath("mods/content.mcnt")).toBe(false);
+    expect(shouldBlockAutoMergeForContentMcnt(false, 1)).toBe(true);
+    expect(shouldBlockAutoMergeForContentMcnt(false, 0)).toBe(false);
+    expect(shouldBlockAutoMergeForContentMcnt(true, 1)).toBe(false);
   });
 });
 
