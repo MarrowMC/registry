@@ -305,6 +305,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.1-ab1cf759741a/yigd-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2a7c8a607ab7c9dda3285463c50348ac38d819ffcf1119ae7c446e5569d65b0d",
+          "size": 2343680,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.1-c887837b601b/yigd-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -461,6 +491,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-ab1cf759741a/yigd-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "54407614fe21843226a429c6fd6b60045d8d9457f097fcd0bde2110bf5e08aab",
+          "size": 2343680,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-c887837b601b/yigd-0.0.2-linux-x86_64.clot"
           ]
         }
       ]
