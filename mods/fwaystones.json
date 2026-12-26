@@ -305,6 +305,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-ab1cf759741a/fwaystones-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e17b39200637a0df2c7a4ef26c001ee03f6a0e1291bfeb9c34f026d4d0d5b17f",
+          "size": 1514240,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.1-4318e46e5d79/fwaystones-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -461,6 +491,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.2-ab1cf759741a/fwaystones-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "89a0d02059ea8d29aee9f64b167f86711eb47b1767e8142a5bd82359073cac4b",
+          "size": 1523968,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fwaystones-0.0.2-4318e46e5d79/fwaystones-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

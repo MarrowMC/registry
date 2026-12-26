@@ -183,6 +183,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-freecam-0.0.1-ab1cf759741a/freecam-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "133746ea753ddad432480ff1b754b8d613cbcf8dfc2157f9c059750b1c99d4c1",
+          "size": 762816,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-freecam-0.0.1-4318e46e5d79/freecam-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }
