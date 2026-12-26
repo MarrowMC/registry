@@ -599,6 +599,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.3-ab1cf759741a/jei-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d5a9ed514559c4312261a8b9b97bd286d6aa443c045d963bd7971a81066d43b8",
+          "size": 4195200,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.3-c887837b601b/jei-0.0.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -1052,6 +1082,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.4-ab1cf759741a/jei-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4f083724c1fd3826d2cc69102eca54385e13a3b4776ac96a6e44426f8825925f",
+          "size": 4195200,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.4-c887837b601b/jei-0.0.4-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -1387,6 +1447,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-ab1cf759741a/jei-0.0.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3cc4b3e9f85321b10c2e96886cef8980fc7dacad2d5f663012a6579a8da230be",
+          "size": 4192640,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-c887837b601b/jei-0.0.5-windows-x86_64.clot"
           ]
         }
       ],

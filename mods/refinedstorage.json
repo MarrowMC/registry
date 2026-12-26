@@ -683,6 +683,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-ab1cf759741a/refinedstorage-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "77bd0c1140ad29c4896360ff6327f0084d2d1188364bb48d0f8b4a03d820bbb6",
+          "size": 11002688,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.3-c887837b601b/refinedstorage-0.0.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -1137,6 +1167,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.4-ab1cf759741a/refinedstorage-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8c5fe9e859380b13dbcf4600389a74650566db0f4ec99bdb870a705b70b584fe",
+          "size": 11088384,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.4-c887837b601b/refinedstorage-0.0.4-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -1503,6 +1563,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-ab1cf759741a/refinedstorage-0.0.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "03d1a7cc2817026447f215bb0acbda646f1a3d698f98fb2d611dfa7d290ed4dd",
+          "size": 11219456,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-refinedstorage-0.0.5-c887837b601b/refinedstorage-0.0.5-windows-x86_64.clot"
           ]
         }
       ],
