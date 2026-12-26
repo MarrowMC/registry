@@ -287,6 +287,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-eatinganimation-0.0.1-ab1cf759741a/eatinganimation-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "99d66a5103bf5f08cc44933c53d9f5399b1bea0b2643b28c0940dbf66ed016ab",
+          "size": 1089536,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-eatinganimation-0.0.1-c887837b601b/eatinganimation-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

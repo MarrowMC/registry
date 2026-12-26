@@ -129,6 +129,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.1-ab1cf759741a/integrateddynamics-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "665a3cfd25288a87fc08ecef37cb3a520fabc69a9bcb16e46490c8a258a0ff05",
+          "size": 6912128,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.1-c887837b601b/integrateddynamics-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

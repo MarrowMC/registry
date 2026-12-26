@@ -52,8 +52,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.1/sinew-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "314eccdec768a0d1d2085408101eacaa545faf477663899b05107d798e48f8ab",
+          "size": 103488,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.1-c887837b601b/sinew-0.0.1-macos-arm64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     },
     {
       "version": "0.0.2",

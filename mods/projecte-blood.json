@@ -104,8 +104,39 @@
           "urls": [
             "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.1/projecte-blood-assets-3523ca9c.zip"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d69e5608173dc360b286c8368a0996b7d4b8212ddc7ab5d24abfb32831cf85ae",
+          "size": 3751424,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-projecte-blood-0.0.1-c887837b601b/projecte-blood-0.0.1-macos-arm64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     }
   ]
 }
