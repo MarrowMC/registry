@@ -393,11 +393,11 @@ export const MAX_LAYER_BYTES = 128 * 1024 * 1024;
 export const MAX_CODE_BYTES = 64 * 1024 * 1024;
 // Mirrors packages/core/manifest/archive.blood in MarrowMC/marrow:
 // MAX_ARCHIVE_ENTRIES (4096) for .marrow code archives and
-// MAX_ASSETS_ARCHIVE_ENTRIES (32768) for companion assets .zip layers.
+// MAX_ASSETS_ARCHIVE_ENTRIES (65534) for companion assets .zip layers.
 // Other non-code ZIP layers (lang, audio, overrides) stay capped at 16384.
 export const MAX_CODE_ZIP_ENTRIES = 4096;
 export const MAX_ZIP_ENTRIES = 16384;
-export const MAX_ASSETS_ZIP_ENTRIES = 32768;
+export const MAX_ASSETS_ZIP_ENTRIES = 65534;
 
 export function maxZipEntriesForLayer(kind: string): number {
   if (kind === "code") return MAX_CODE_ZIP_ENTRIES;

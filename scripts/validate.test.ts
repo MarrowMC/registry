@@ -2450,9 +2450,9 @@ describe("ZIP entry-count limits by layer kind (#130)", () => {
   test("maps layer kinds to Marrow archive.blood entry caps", () => {
     expect(MAX_CODE_ZIP_ENTRIES).toBe(4096);
     expect(MAX_ZIP_ENTRIES).toBe(16384);
-    expect(MAX_ASSETS_ZIP_ENTRIES).toBe(32768);
+    expect(MAX_ASSETS_ZIP_ENTRIES).toBe(65534);
     expect(maxZipEntriesForLayer("code")).toBe(4096);
-    expect(maxZipEntriesForLayer("assets")).toBe(32768);
+    expect(maxZipEntriesForLayer("assets")).toBe(65534);
     for (const kind of ["lang", "audio", "overrides", "shader", "unknown"]) {
       expect(maxZipEntriesForLayer(kind)).toBe(16384);
     }
@@ -2475,7 +2475,7 @@ describe("ZIP entry-count limits by layer kind (#130)", () => {
     expect(verifyCodeArchive(overCode, VALID_EXPECTED)).toEqual(["too many ZIP entries (4097 > 4096)"]);
   });
 
-  test("allows assets archives up to 32768 entries while keeping default non-code ZIPs at 16384", () => {
+  test("allows assets archives up to 65534 entries while keeping default non-code ZIPs at 16384", () => {
     const otherAtCap = makeEmptyEntriesZip(MAX_ZIP_ENTRIES);
     expect(scanZipSafety(otherAtCap, false)).toEqual([]);
 
@@ -2489,12 +2489,9 @@ describe("ZIP entry-count limits by layer kind (#130)", () => {
     expect(scanZipSafety(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), false)).toEqual([
       "too many ZIP entries (16385 > 16384)",
     ]);
-    expect(scanZipSafety(makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES + 1), false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([
-      "too many ZIP entries (32769 > 32768)",
-    ]);
-    // ZIP64 0xffff sentinel count stays rejected.
+    // 65535 is the ZIP64 0xffff sentinel count.
     expect(scanZipSafety(makeEocdWithCount(0xffff), false, MAX_ASSETS_ZIP_ENTRIES)).toEqual([
-      "too many ZIP entries (65535 > 32768)",
+      "too many ZIP entries (65535 > 65534)",
     ]);
   });
 
@@ -2530,7 +2527,7 @@ describe("ZIP entry-count limits by layer kind (#130)", () => {
       overAssetsErrs,
       { fetchOptions: { fetchFn: makeFetch(overAssets), retryDelaysMs: [] } }
     );
-    expect(overAssetsErrs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (32769 > 32768)"]);
+    expect(overAssetsErrs).toEqual(["mods/demo.json@0.0.1: too many ZIP entries (65535 > 65534)"]);
 
     for (const kind of ["lang", "audio", "overrides"]) {
       const errs: string[] = [];

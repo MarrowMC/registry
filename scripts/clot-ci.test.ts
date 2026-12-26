@@ -1611,7 +1611,7 @@ describe("extractZipSafe entry-count limits (#130)", () => {
         extractZipSafe(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), join(dir, "def"), false)
       ).toThrow(/too many ZIP entries \(16385 > 16384\)/);
 
-      // Assets layers pass the entry-count check at 16385 and 32768 (advancing to CD parsing) and fail at 32769.
+      // Assets layers pass the entry-count check at 16385 and 65534 (advancing to CD parsing) and fail at 65535.
       expect(() =>
         extractZipSafe(makeEocdWithCount(MAX_ZIP_ENTRIES + 1), join(dir, "a1"), false, maxZipEntriesForLayer("assets"))
       ).toThrow(/corrupt ZIP central directory header at entry 0/);
@@ -1620,7 +1620,7 @@ describe("extractZipSafe entry-count limits (#130)", () => {
       ).toThrow(/corrupt ZIP central directory header at entry 0/);
       expect(() =>
         extractZipSafe(makeEocdWithCount(MAX_ASSETS_ZIP_ENTRIES + 1), join(dir, "a3"), false, maxZipEntriesForLayer("assets"))
-      ).toThrow(/too many ZIP entries \(32769 > 32768\)/);
+      ).toThrow(/too many ZIP entries \(65535 > 65534\)/);
 
       const three = makeTinyEmptyZip(["assets/demo/a.png", "assets/demo/b.png", "assets/demo/c.png"]);
       expect(() => extractZipSafe(three, join(dir, "over"), false, 2)).toThrow(/too many ZIP entries \(3 > 2\)/);
