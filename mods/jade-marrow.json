@@ -572,6 +572,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.37",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Requires Marrow 0.3.14. Adds the native item tooltip mod name setting and runtime mod display names. Matching private v12 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f070fff77ac7a5e64ca02696aa895a2d7bd181add865c6c97c6e1503eaa8b778",
+          "size": 112682,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.37/jade-marrow-0.0.37.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.37/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
