@@ -37,6 +37,16 @@ const TRUSTED_CLOT_REDIRECT_HOSTS = new Set([
   "release-assets.githubusercontent.com",
   "github-releases.githubusercontent.com",
 ]);
+const ALLOWED_SOURCE_REDIRECT_HOSTS = new Set([
+  ...ALLOWED_HOSTS,
+  ...TRUSTED_CLOT_REDIRECT_HOSTS,
+  "raw.githubusercontent.com",
+  "codeload.github.com",
+  "cdn.gitlab-static.net",
+]);
+const MAX_REDIRECT_HOPS = 5;
+export const ASSET_LAYER_KINDS = new Set(["assets", "lang", "audio"]);
+export const ASSET_LAYER_PREFIXES = ["assets/", "data/"] as const;
 export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
 export const MAX_SDK_SERVICES = 64;
 export const MAX_SDK_OP_COUNT = 255;
@@ -370,8 +380,9 @@ export function isValidDepReq(req: string): boolean {
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
-const MAX_LAYER_BYTES = 128 * 1024 * 1024;
-const MAX_CODE_BYTES = 64 * 1024 * 1024;
+const MC_VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/;
+export const MAX_LAYER_BYTES = 128 * 1024 * 1024;
+export const MAX_CODE_BYTES = 64 * 1024 * 1024;
 // Mirrors packages/core/manifest/archive.blood in MarrowMC/marrow:
 // MAX_ARCHIVE_ENTRIES (4096) for .marrow code archives and
 // MAX_ASSETS_ARCHIVE_ENTRIES (32768) for companion assets .zip layers.
@@ -449,6 +460,10 @@ export interface ContentMcntSummary {
   coreRecords: number;
   hasExtensions: boolean;
   tableCounts: Record<string, number>;
+}
+
+export function hasBloodExt(name: string): boolean {
+  return name.replace(/[. ]+$/, "").toLowerCase().endsWith(".blood");
 }
 
 export function hasMcntExt(name: string): boolean {
@@ -883,7 +898,7 @@ const CRC32_TABLE = (() => {
   return t;
 })();
 
-function crc32(buf: Uint8Array): number {
+export function crc32(buf: Uint8Array): number {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
     c = CRC32_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
@@ -891,7 +906,7 @@ function crc32(buf: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-interface ZipCdEntry {
+export interface ZipCdEntry {
   name: string;
   nameBytes: Uint8Array;
   isDir: boolean;
@@ -920,24 +935,40 @@ function isUnsafeZipPath(name: string): boolean {
   return false;
 }
 
-function inspectZipCentralDirectory(
+/**
+ * Locates the unique ZIP end-of-central-directory record whose comment length
+ * reaches the exact end of the buffer. Rejects ambiguous archives with more
+ * than one matching EOCD (mirrors packages/core/zip/reader.blood find_eocd).
+ */
+export function findZipEocd(buf: Uint8Array): { ok: true; offset: number } | { ok: false; error: string } {
+  if (buf.length < 22) return { ok: false, error: "archive too small to be a ZIP" };
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const minOff = Math.max(0, buf.length - 65557);
+  let found = -1;
+  for (let i = buf.length - 22; i >= minOff; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50 && i + 22 + dv.getUint16(i + 20, true) === buf.length) {
+      if (found >= 0) {
+        return { ok: false, error: "ambiguous ZIP archive: multiple end-of-central-directory records" };
+      }
+      found = i;
+    }
+  }
+  if (found < 0) return { ok: false, error: "missing ZIP end-of-central-directory record" };
+  return { ok: true, offset: found };
+}
+
+export function inspectZipCentralDirectory(
   buf: Uint8Array,
   requireManifest: boolean,
-  maxEntries: number
+  maxEntries: number,
+  allowedPrefixes?: readonly string[]
 ): { errs: string[]; cdOff: number; entries: ZipCdEntry[] } {
   const errs: string[] = [];
   const entries: ZipCdEntry[] = [];
-  if (buf.length < 22) return { errs: ["archive too small to be a ZIP"], cdOff: 0, entries };
+  const eocdRes = findZipEocd(buf);
+  if (!eocdRes.ok) return { errs: [eocdRes.error], cdOff: 0, entries };
+  const eocd = eocdRes.offset;
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  let eocd = -1;
-  const minOff = Math.max(0, buf.length - 65557);
-  for (let i = buf.length - 22; i >= minOff; i--) {
-    if (dv.getUint32(i, true) === 0x06054b50 && i + 22 + dv.getUint16(i + 20, true) === buf.length) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) return { errs: ["missing ZIP end-of-central-directory record"], cdOff: 0, entries };
   const diskNo = dv.getUint16(eocd + 4, true);
   const cdDisk = dv.getUint16(eocd + 6, true);
   const countDisk = dv.getUint16(eocd + 8, true);
@@ -1011,7 +1042,14 @@ function inspectZipCentralDirectory(
     if (hasForbiddenBinaryExt(name)) {
       errs.push(`forbidden binary in archive (source-only policy): ${name}`);
     }
-    if (hasMcntExt(isDir ? name.slice(0, -1) : name)) {
+    const baseName = isDir ? name.slice(0, -1) : name;
+    if (!requireManifest && hasBloodExt(baseName)) {
+      errs.push(`.blood files are only allowed in code layers: ${name}`);
+    }
+    if (allowedPrefixes && allowedPrefixes.length > 0 && !allowedPrefixes.some((p) => name.startsWith(p))) {
+      errs.push(`disallowed path '${name}' (expected prefix ${allowedPrefixes.join(" or ")})`);
+    }
+    if (hasMcntExt(baseName)) {
       if (!requireManifest) {
         errs.push(`.mcnt files are only allowed in code layers: ${name}`);
       } else if (isDir) {
@@ -1071,12 +1109,13 @@ function inspectZipCentralDirectory(
 export function scanZipSafety(
   buf: Uint8Array,
   requireManifest: boolean,
-  maxEntries: number = requireManifest ? MAX_CODE_ZIP_ENTRIES : MAX_ZIP_ENTRIES
+  maxEntries: number = requireManifest ? MAX_CODE_ZIP_ENTRIES : MAX_ZIP_ENTRIES,
+  allowedPrefixes?: readonly string[]
 ): string[] {
-  return inspectZipCentralDirectory(buf, requireManifest, maxEntries).errs;
+  return inspectZipCentralDirectory(buf, requireManifest, maxEntries, allowedPrefixes).errs;
 }
 
-function readZipEntryBytesSafe(
+export function readZipEntryBytesSafe(
   buf: Uint8Array,
   cdOff: number,
   entry: ZipCdEntry,
@@ -1147,7 +1186,7 @@ function readZipEntryBytesSafe(
     data = comp;
   } else if (entry.method === 8) {
     try {
-      data = inflateRawSync(comp, { maxOutputLength: Math.min(entry.uncompSize, maxBytes) });
+      data = inflateRawSync(comp, { maxOutputLength: Math.max(1, Math.min(entry.uncompSize, maxBytes)) });
     } catch {
       return { ok: false, error: `failed to inflate ${entry.name} (corrupt or exceeds declared size)` };
     }
@@ -2847,11 +2886,43 @@ export function isValidCompatSchemaHashes(raw: unknown): raw is string[] {
 }
 
 export function isAllowedDownloadUrl(raw: unknown): boolean {
-  if (typeof raw !== "string") return false;
-  if (/^https:\/\/[^/?#]*:/.test(raw)) return false; // no port, not even :443
+  if (typeof raw !== "string" || raw.length === 0) return false;
+  if (raw.includes("\\")) return false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c <= 0x20 || c === 0x7f) return false;
+  }
+  if (!/^https:\/\//i.test(raw)) return false;
+  if (/^https:\/\/[^/?#]*:/i.test(raw)) return false; // no port, not even :443
   try {
     const u = new URL(raw);
-    return u.protocol === "https:" && !u.username && !u.password && ALLOWED_HOSTS.has(u.hostname.toLowerCase());
+    return (
+      u.protocol === "https:" &&
+      !u.port &&
+      !u.username &&
+      !u.password &&
+      ALLOWED_HOSTS.has(u.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isAllowedSourceRedirectUrl(raw: string): boolean {
+  if (typeof raw !== "string" || raw.length === 0 || raw.includes("\\")) return false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c <= 0x20 || c === 0x7f) return false;
+  }
+  if (/^https:\/\/[^/?#]*:/i.test(raw)) return false;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.port || u.username || u.password) return false;
+    const host = u.hostname.toLowerCase();
+    if (ALLOWED_SOURCE_REDIRECT_HOSTS.has(host)) return true;
+    // GitLab.com release/package object storage uses gitlab-gprd-* GCS buckets.
+    if (host === "storage.googleapis.com" && u.pathname.startsWith("/gitlab-gprd-")) return true;
+    return false;
   } catch {
     return false;
   }
@@ -3138,7 +3209,11 @@ export function validateMod(
     if (typeof v.version !== "string" || !SEMVER_RE.test(v.version)) errs.push(`${vc}: invalid semver`);
     if (seen.has(v.version)) errs.push(`${vc}: duplicate version`);
     seen.add(v.version);
-    if (typeof v.mc !== "string" || !v.mc.trim()) errs.push(`${vc}: missing mc version`);
+    if (typeof v.mc !== "string" || !v.mc.trim()) {
+      errs.push(`${vc}: missing mc version`);
+    } else if (!MC_VERSION_RE.test(v.mc)) {
+      errs.push(`${vc}: invalid mc version '${v.mc}'`);
+    }
     if (typeof v.released !== "string" || !DATE_RE.test(v.released)) errs.push(`${vc}: released must be YYYY-MM-DD`);
     if (v.yanked !== undefined && typeof v.yanked !== "boolean") errs.push(`${vc}: yanked must be boolean`);
     validateReleaseNotes(v.notes, vc, errs, warnings);
@@ -3213,13 +3288,13 @@ export function validateMod(
       continue;
     }
     if (v.layers.length > MAX_LAYERS) errs.push(`${vc}: at most ${MAX_LAYERS} layers`);
-    let hasCode = false;
+    let codeCount = 0;
     const seenClot = new Set<string>();
     for (const l of v.layers) {
       if (l?.urls?.length > MAX_LAYER_URLS) errs.push(`${vc}: at most ${MAX_LAYER_URLS} urls per layer`);
       const isClot = typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind);
       if (!ALLOWED_LAYER_KINDS.has(l?.kind)) errs.push(`${vc}: invalid layer kind '${l?.kind}'`);
-      if (l?.kind === "code") hasCode = true;
+      if (l?.kind === "code") codeCount++;
       if (typeof l?.blake3 !== "string" || !HEX64_RE.test(l.blake3)) {
         errs.push(`${vc}: layer blake3 must be 64 lowercase hex chars`);
       }
@@ -3278,7 +3353,8 @@ export function validateMod(
         }
       }
     }
-    if (!hasCode) errs.push(`${vc}: must include a 'code' layer`);
+    if (codeCount === 0) errs.push(`${vc}: must include a 'code' layer`);
+    if (codeCount > 1) errs.push(`${vc}: must include at most one 'code' layer (got ${codeCount})`);
   }
 }
 
@@ -3288,14 +3364,14 @@ function validateLookParams(params: any, ctx: string, errs: string[]): void {
     return;
   }
   for (const [k, val] of Object.entries(params)) {
-    const enumSet = LOOK_ENUM_PARAMS[k];
+    const enumSet = Object.hasOwn(LOOK_ENUM_PARAMS, k) ? LOOK_ENUM_PARAMS[k] : undefined;
     if (enumSet) {
       if (typeof val !== "string" || !enumSet.has(val)) {
         errs.push(`${ctx}: invalid ${k} '${String(val)}'`);
       }
       continue;
     }
-    const bounds = LOOK_PARAM_BOUNDS[k];
+    const bounds = Object.hasOwn(LOOK_PARAM_BOUNDS, k) ? LOOK_PARAM_BOUNDS[k] : undefined;
     if (!bounds) {
       errs.push(`${ctx}: unknown look param '${k}'`);
       continue;
@@ -3531,8 +3607,66 @@ function versionHasClotOrSchema(v: any): boolean {
       (typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind)) ||
       l?.sdk_schema_hash !== undefined ||
       l?.sdk_op_counts !== undefined ||
-      l?.bmod_abi !== undefined
+      l?.bmod_abi !== undefined ||
+      l?.marrow_version !== undefined
   );
+}
+
+function normalizeOwners(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((o): o is string => typeof o === "string").map((o) => o.toLowerCase());
+}
+
+function normalizeRepoPrefix(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return null;
+    if (u.pathname.includes("..") || /%2e|%2f|%5c/i.test(u.pathname)) return null;
+    const host = u.hostname.toLowerCase();
+    const segs = u.pathname.split("/").filter(Boolean);
+    if (segs.length < 2) return null;
+    const clean = segs.map((s, i) => (i === segs.length - 1 ? s.replace(/\.git$/i, "") : s).toLowerCase());
+    if (clean.some((s) => !s || s === "." || s === "..")) return null;
+    return `${host}/${clean.join("/")}`;
+  } catch {
+    return null;
+  }
+}
+
+function extractLayerRepoPrefix(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return null;
+    if (u.pathname.includes("..") || /%2e|%2f|%5c/i.test(u.pathname)) return null;
+    const host = u.hostname.toLowerCase();
+    const segs = u.pathname.split("/").filter(Boolean).map((s) => s.toLowerCase());
+    if (segs.length < 2) return null;
+    // GitLab separates the project path (including subgroups) from release routes with "/-/".
+    const dashIdx = host === "gitlab.com" ? segs.indexOf("-") : -1;
+    const repoSegs = dashIdx >= 2 ? segs.slice(0, dashIdx) : segs.slice(0, 2);
+    if (repoSegs.some((s) => !s || s === "." || s === "..")) return null;
+    return `${host}/${repoSegs.join("/")}`;
+  } catch {
+    return null;
+  }
+}
+
+function urlBelongsToRepoPrefix(rawUrl: unknown, repoPrefix: string): boolean {
+  if (typeof rawUrl !== "string") return false;
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== "https:") return false;
+    if (u.pathname.includes("..") || /%2e|%2f|%5c/i.test(u.pathname)) return false;
+    const host = u.hostname.toLowerCase();
+    const segs = u.pathname.split("/").filter(Boolean).map((s) => s.toLowerCase());
+    if (segs.length < 2) return false;
+    const full = `${host}/${segs.join("/")}`;
+    return full.startsWith(`${repoPrefix}/`);
+  } catch {
+    return false;
+  }
 }
 
 export interface PublishedModVersionDiff {
@@ -3540,6 +3674,7 @@ export interface PublishedModVersionDiff {
   addedClotLayers: any[];
   touchedClotOrSchema: boolean;
   touchedNotes: boolean;
+  unyanked: boolean;
 }
 
 /**
@@ -3554,6 +3689,7 @@ export function diffPublishedModVersion(pv: any, cv: any, file: string, ver: str
   const addedClotLayers: any[] = [];
   let touchedClotOrSchema = false;
   const touchedNotes = stableStringify(pv?.notes) !== stableStringify(cv?.notes);
+  const unyanked = pv?.yanked === true && cv?.yanked !== true;
 
   if (stripModVersionMutable(pv) !== stripModVersionMutable(cv)) {
     errors.push(`${file}: published version ${ver} is immutable (only 'yanked', 'notes', unset 'sdk_schema_hash', and appended clot-* layers may change)`);
@@ -3596,7 +3732,7 @@ export function diffPublishedModVersion(pv: any, cv: any, file: string, ver: str
     }
   }
 
-  return { errors, addedClotLayers, touchedClotOrSchema, touchedNotes };
+  return { errors, addedClotLayers, touchedClotOrSchema, touchedNotes, unyanked };
 }
 
 export interface ModDiffResult {
@@ -3612,15 +3748,37 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
   const errors: string[] = [];
   const layersToFetch: Array<{ layer: any; version: any; ctx: string }> = [];
 
-  const prevOwners = (prev.owners ?? []).map((o: string) => o.toLowerCase());
-  const curOwners = (cur.owners ?? []).map((o: string) => o.toLowerCase());
-  if (prAuthor && !prevOwners.includes(prAuthor.toLowerCase())) {
+  const prevOwners = normalizeOwners(prev?.owners);
+  const curOwners = normalizeOwners(cur?.owners);
+  const authorLower = prAuthor.toLowerCase();
+  if (authorLower && !prevOwners.includes(authorLower)) {
     autoMerge = false;
     reason = `author '${prAuthor}' is not a listed owner of ${file}`;
   }
-  if (JSON.stringify(prevOwners) !== JSON.stringify(curOwners) || prev.official !== cur.official) {
+  if (
+    !Array.isArray(cur?.owners) ||
+    cur.owners.length !== curOwners.length ||
+    JSON.stringify(prevOwners) !== JSON.stringify(curOwners) ||
+    prev.official !== cur.official
+  ) {
     autoMerge = false;
     reason = `owners or official flag changed in ${file}`;
+  }
+  if (prev.id !== cur.id) {
+    autoMerge = false;
+    reason = `id changed in ${file} (manual review required)`;
+  }
+  if (prev.repo !== cur.repo) {
+    autoMerge = false;
+    reason = `repo changed in ${file} (manual review required)`;
+  }
+  if (prev.license !== cur.license) {
+    autoMerge = false;
+    reason = `license changed in ${file} (manual review required)`;
+  }
+  if (stableStringify(prev.upstream) !== stableStringify(cur.upstream)) {
+    autoMerge = false;
+    reason = `upstream attribution changed in ${file} (manual review required)`;
   }
   if (cur.needs_pc_access && !prev.needs_pc_access) {
     autoMerge = false;
@@ -3637,8 +3795,8 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     autoMerge = false;
     reason = `${file} has no previously published versions (manual review required)`;
   }
-  const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v.version, v]));
-  const curVers = new Map<string, any>(curVersList.map((v: any) => [v.version, v]));
+  const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v?.version, v]));
+  const curVers = new Map<string, any>(curVersList.map((v: any) => [v?.version, v]));
   for (const [ver, pv] of prevVers) {
     const cv = curVers.get(ver);
     if (!cv) {
@@ -3651,6 +3809,10 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     }
     const d = diffPublishedModVersion(pv, cv, file, ver);
     for (const e of d.errors) errors.push(e);
+    if (d.unyanked) {
+      autoMerge = false;
+      reason = `${file}@${ver} un-yanks a previously yanked version (manual review required)`;
+    }
     if (d.touchedNotes) {
       autoMerge = false;
       reason = `${file}@${ver} edits published release notes (manual review required)`;
@@ -3665,27 +3827,75 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
   }
 
   const prevCaps = new Set<string>();
-  for (const pv of prev.versions ?? []) {
-    for (const c of pv.caps ?? []) prevCaps.add(c);
+  const prevExtDeps = new Set<string>();
+  const allowedRepoPrefixes = new Set<string>();
+  const prevRepoPrefix = normalizeRepoPrefix(prev.repo);
+  if (prevRepoPrefix) allowedRepoPrefixes.add(prevRepoPrefix);
+  for (const pv of prevVersList) {
+    if (Array.isArray(pv?.caps)) {
+      for (const c of pv.caps) {
+        if (typeof c === "string") prevCaps.add(c);
+      }
+    }
+    if (Array.isArray(pv?.deps)) {
+      for (const d of pv.deps) {
+        if (typeof d?.id === "string" && !isSdkDepId(d.id)) prevExtDeps.add(d.id);
+      }
+    }
+    if (Array.isArray(pv?.layers)) {
+      for (const l of pv.layers) {
+        if (typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind)) continue;
+        if (!Array.isArray(l?.urls)) continue;
+        for (const u of l.urls) {
+          const p = extractLayerRepoPrefix(u);
+          if (p) allowedRepoPrefixes.add(p);
+        }
+      }
+    }
   }
   let addedNewVersion = false;
   for (const [ver, cv] of curVers) {
     if (prevVers.has(ver)) continue;
     addedNewVersion = true;
-    if (cv.needs_pc_access) {
+    if (cv?.needs_pc_access) {
       autoMerge = false;
       reason = `new version ${file}@${ver} requests PC access`;
     }
-    const addedCaps = [...new Set<string>((cv.caps ?? []).filter((c: string) => !prevCaps.has(c)))];
+    const cvCaps = Array.isArray(cv?.caps) ? cv.caps.filter((c: unknown): c is string => typeof c === "string") : [];
+    const addedCaps = [...new Set<string>(cvCaps.filter((c: string) => !prevCaps.has(c)))];
     if (addedCaps.length > 0) {
       autoMerge = false;
       reason = `new version ${file}@${ver} adds new capabilities (${addedCaps.join(", ")})`;
+    }
+    if (prevVersList.length > 0 && Array.isArray(cv?.deps)) {
+      const addedDeps = [
+        ...new Set<string>(
+          cv.deps
+            .map((d: any) => d?.id)
+            .filter((id: unknown): id is string => typeof id === "string" && !isSdkDepId(id) && !prevExtDeps.has(id))
+        ),
+      ];
+      if (addedDeps.length > 0) {
+        autoMerge = false;
+        reason = `new version ${file}@${ver} adds new external dependencies (${addedDeps.join(", ")})`;
+      }
     }
     if (versionHasClotOrSchema(cv)) {
       autoMerge = false;
       reason = `new version ${file}@${ver} includes clot-* layers or sdk_schema_hash (manual review required)`;
     }
-    for (const l of cv.layers ?? []) {
+    const cvLayers = Array.isArray(cv?.layers) ? cv.layers : [];
+    for (const l of cvLayers) {
+      if (prevVersList.length > 0 && !(typeof l?.kind === "string" && CLOT_LAYER_KINDS.has(l.kind))) {
+        const urls = Array.isArray(l?.urls) ? l.urls : [];
+        for (const u of urls) {
+          const matchesAllowed = [...allowedRepoPrefixes].some((prefix) => urlBelongsToRepoPrefix(u, prefix));
+          if (!matchesAllowed) {
+            autoMerge = false;
+            reason = `new version ${file}@${ver} uses a download URL outside the listed repository (manual review required)`;
+          }
+        }
+      }
       layersToFetch.push({ layer: l, version: cv, ctx: `${file}@${ver}` });
     }
   }
@@ -3699,6 +3909,134 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     autoMerge = false;
   }
   return { autoMerge, reason, errors, layersToFetch };
+}
+
+export interface EntryDiffResult {
+  autoMerge: boolean;
+  reason: string;
+  errors: string[];
+}
+
+/**
+ * Evaluates immutability and auto-merge eligibility for a modified pack or
+ * shader registry entry (packs/*.json or shaders/*.json).
+ */
+export function evaluateEntryDiff(prev: any, cur: any, file: string, prAuthor: string): EntryDiffResult {
+  let autoMerge = Boolean(prAuthor);
+  let reason = "owner update with no widened permissions";
+  const errors: string[] = [];
+
+  const prevOwners = normalizeOwners(prev?.owners);
+  const curOwners = normalizeOwners(cur?.owners);
+  const authorLower = prAuthor.toLowerCase();
+  if (authorLower && !prevOwners.includes(authorLower)) {
+    autoMerge = false;
+    reason = `author '${prAuthor}' is not a listed owner of ${file}`;
+  }
+  if (
+    !Array.isArray(cur?.owners) ||
+    cur.owners.length !== curOwners.length ||
+    JSON.stringify(prevOwners) !== JSON.stringify(curOwners) ||
+    prev.official !== cur.official
+  ) {
+    autoMerge = false;
+    reason = `owners or official flag changed in ${file}`;
+  }
+  if (prev.id !== cur.id) {
+    autoMerge = false;
+    reason = `id changed in ${file} (manual review required)`;
+  }
+  if (prev.repo !== cur.repo) {
+    autoMerge = false;
+    reason = `repo changed in ${file} (manual review required)`;
+  }
+  if (prev.license !== cur.license) {
+    autoMerge = false;
+    reason = `license changed in ${file} (manual review required)`;
+  }
+  if (stableStringify(prev.upstream) !== stableStringify(cur.upstream)) {
+    autoMerge = false;
+    reason = `upstream attribution changed in ${file} (manual review required)`;
+  }
+  if (cur.needs_pc_access && !prev.needs_pc_access) {
+    autoMerge = false;
+    reason = `requests PC access in ${file}`;
+  }
+
+  const prevVersList = Array.isArray(prev?.versions) ? prev.versions : [];
+  const curVersList = Array.isArray(cur?.versions) ? cur.versions : [];
+  if (prevVersList.length === 0) {
+    autoMerge = false;
+    reason = `${file} has no previously published versions (manual review required)`;
+  }
+  if (file.startsWith("shaders/") && (prev.kind !== cur.kind || prev.kind !== "look" || cur.kind !== "look")) {
+    autoMerge = false;
+    reason = `signature shader or kind change requires manual review: ${file}`;
+  }
+
+  const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v?.version, v]));
+  const curVers = new Map<string, any>(curVersList.map((v: any) => [v?.version, v]));
+  for (const [ver, pv] of prevVers) {
+    const cv = curVers.get(ver);
+    if (!cv) {
+      errors.push(`${file}: cannot delete published version ${ver} (set yanked: true instead)`);
+    } else if (stripPublishedVersionMutable(pv) !== stripPublishedVersionMutable(cv)) {
+      errors.push(`${file}: published version ${ver} is immutable (only 'yanked' and 'notes' may change)`);
+    } else {
+      if (pv?.yanked === true && cv?.yanked !== true) {
+        autoMerge = false;
+        reason = `${file}@${ver} un-yanks a previously yanked version (manual review required)`;
+      }
+      if (stableStringify(pv?.notes) !== stableStringify(cv?.notes)) {
+        autoMerge = false;
+        reason = `${file}@${ver} edits published release notes (manual review required)`;
+      }
+    }
+  }
+
+  const prevPackMods = new Set<string>();
+  if (file.startsWith("packs/")) {
+    for (const pv of prevVersList) {
+      if (!Array.isArray(pv?.mods)) continue;
+      for (const m of pv.mods) {
+        if (typeof m?.id === "string") prevPackMods.add(m.id);
+      }
+    }
+  }
+
+  for (const [ver, cv] of curVers) {
+    if (prevVers.has(ver)) continue;
+    if (cv?.needs_pc_access) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} requests PC access`;
+    }
+    if (cv?.layers !== undefined) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} includes external layers (manual review required)`;
+    }
+    if (cv?.allow_caps !== undefined && (!Array.isArray(cv.allow_caps) || cv.allow_caps.length > 0)) {
+      autoMerge = false;
+      reason = `new version ${file}@${ver} declares non-empty allow_caps (manual review required)`;
+    }
+    if (file.startsWith("packs/") && prevVersList.length > 0 && Array.isArray(cv?.mods)) {
+      const addedMods = [
+        ...new Set<string>(
+          cv.mods
+            .map((m: any) => m?.id)
+            .filter((id: unknown): id is string => typeof id === "string" && !prevPackMods.has(id))
+        ),
+      ];
+      if (addedMods.length > 0) {
+        autoMerge = false;
+        reason = `new version ${file}@${ver} adds new pack mods (${addedMods.join(", ")})`;
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    autoMerge = false;
+  }
+  return { autoMerge, reason, errors };
 }
 
 function validateRuntimeCompat(entry: any, label: string, errs: string[]): void {
@@ -3860,6 +4198,107 @@ async function fetchTrustedClot(
   return null;
 }
 
+/**
+ * Fetches a source/asset layer URL using manual redirects so every hop is
+ * checked against the HTTPS host allowlist before any request is sent.
+ */
+export async function fetchAllowedSource(
+  startUrl: string,
+  ctx: string,
+  errs: string[],
+  fetchFn: typeof fetch = fetch,
+  timeoutMs = 60_000
+): Promise<Response | null> {
+  if (!isAllowedDownloadUrl(startUrl)) {
+    errs.push(`${ctx}: refusing disallowed download URL ${startUrl}`);
+    return null;
+  }
+  let current = startUrl;
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    const res = await fetchFn(current, {
+      redirect: "manual",
+      headers: NO_CACHE_HEADERS,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("location");
+      try {
+        await res.body?.cancel();
+      } catch {
+        // Ignore cancellation failures on redirect responses.
+      }
+      if (!loc) {
+        errs.push(`${ctx}: redirect from ${current} missing Location header`);
+        return null;
+      }
+      let next: string;
+      try {
+        next = new URL(loc, current).toString();
+      } catch {
+        errs.push(`${ctx}: invalid redirect Location from ${current}`);
+        return null;
+      }
+      if (!isAllowedSourceRedirectUrl(next)) {
+        errs.push(`${ctx}: refusing redirect to disallowed URL ${next}`);
+        return null;
+      }
+      current = next;
+      continue;
+    }
+    return res;
+  }
+  errs.push(`${ctx}: too many redirects fetching ${startUrl}`);
+  return null;
+}
+
+/**
+ * Streams a fetch Response body while strictly capping memory at maxBytes,
+ * cancelling the stream immediately if a chunked or misreported body overflows.
+ */
+export async function readResponseBytesBounded(
+  res: Response,
+  maxBytes: number
+): Promise<{ ok: true; bytes: Uint8Array } | { ok: false; observedBytes: number }> {
+  if (!res.body) {
+    const raw = new Uint8Array(await res.arrayBuffer());
+    return raw.length > maxBytes ? { ok: false, observedBytes: raw.length } : { ok: true, bytes: raw };
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // Ignore stream cancellation failures on oversized responses.
+        }
+        return { ok: false, observedBytes: total };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // Ignore release failures after cancel.
+    }
+  }
+  if (chunks.length === 1) return { ok: true, bytes: chunks[0] };
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.byteLength;
+  }
+  return { ok: true, bytes: out };
+}
+
 export async function fetchAndVerifyLayer(
   layer: any,
   ctx: string,
@@ -3880,6 +4319,9 @@ export async function fetchAndVerifyLayer(
       errs.push(`${ctx}: clot layer exceeds MAX_CLOT_BYTES (${layer.size} > ${MAX_CLOT_BYTES})`);
       return;
     }
+    if (!Number.isSafeInteger(layer.size) || layer.size <= 0) {
+      return;
+    }
   } else {
     if (!isAllowedDownloadUrl(url)) {
       errs.push(`${ctx}: refusing disallowed download URL ${url}`);
@@ -3896,11 +4338,7 @@ export async function fetchAndVerifyLayer(
       () =>
         isClot
           ? fetchTrustedClot(url, ctx, errs, fetchFn)
-          : fetchFn(url, {
-              redirect: "follow",
-              headers: NO_CACHE_HEADERS,
-              signal: AbortSignal.timeout(60_000),
-            }),
+          : fetchAllowedSource(url, ctx, errs, fetchFn),
       fetchOpts
     );
   } catch (e: any) {
@@ -3909,29 +4347,51 @@ export async function fetchAndVerifyLayer(
   }
   if (!res) return;
   if (!res.ok) {
+    try {
+      await res.body?.cancel();
+    } catch {
+      // Ignore stream cancellation failures on error responses.
+    }
     const hint = res.status === 404 ? ` ${FRESH_RELEASE_404_HINT}` : "";
     errs.push(`${ctx}: failed to fetch ${url} (HTTP ${res.status})${hint}`);
     return;
   }
   const finalUrl = new URL(res.url || url);
   if (finalUrl.protocol !== "https:") {
+    try {
+      await res.body?.cancel();
+    } catch {
+      // Ignore stream cancellation failures.
+    }
     errs.push(`${ctx}: redirect downgraded from HTTPS to ${finalUrl.protocol}`);
     return;
   }
   const contentLen = Number(res.headers.get("content-length") ?? "");
   if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+    try {
+      await res.body?.cancel();
+    } catch {
+      // Ignore stream cancellation failures.
+    }
     errs.push(`${ctx}: downloaded layer exceeds size cap (${contentLen} > ${maxBytes})`);
     return;
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes.length > maxBytes) {
+  let readRes: { ok: true; bytes: Uint8Array } | { ok: false; observedBytes: number };
+  try {
+    readRes = await readResponseBytesBounded(res, maxBytes);
+  } catch (e: any) {
+    errs.push(`${ctx}: failed to read ${url} (${e?.message ?? String(e)})`);
+    return;
+  }
+  if (!readRes.ok) {
     errs.push(
       isClot
-        ? `${ctx}: downloaded clot exceeds MAX_CLOT_BYTES (${bytes.length} > ${MAX_CLOT_BYTES})`
-        : `${ctx}: downloaded layer exceeds size cap (${bytes.length} > ${maxBytes})`
+        ? `${ctx}: downloaded clot exceeds MAX_CLOT_BYTES (${readRes.observedBytes} > ${MAX_CLOT_BYTES})`
+        : `${ctx}: downloaded layer exceeds size cap (${readRes.observedBytes} > ${maxBytes})`
     );
     return;
   }
+  const bytes = readRes.bytes;
   if (bytes.length !== layer.size) {
     errs.push(`${ctx}: size mismatch for ${url} (expected ${layer.size}, got ${bytes.length})`);
     return;
@@ -3960,7 +4420,8 @@ export async function fetchAndVerifyLayer(
     for (const ce of codeErrs) errs.push(`${ctx}: ${ce}`);
     return;
   }
-  const zipErrs = scanZipSafety(bytes, false, maxZipEntriesForLayer(layer.kind));
+  const allowedPrefixes = ASSET_LAYER_KINDS.has(layer.kind) ? ASSET_LAYER_PREFIXES : undefined;
+  const zipErrs = scanZipSafety(bytes, false, maxZipEntriesForLayer(layer.kind), allowedPrefixes);
   for (const ze of zipErrs) errs.push(`${ctx}: ${ze}`);
 }
 
@@ -4466,7 +4927,7 @@ async function main(): Promise<void> {
   let reason = "owner update with no widened permissions";
 
   if (baseRef) {
-    const diffOut = execFileSync("git", ["diff", "--name-status", `${baseRef}...HEAD`], { encoding: "utf8" }).trim();
+    const diffOut = execFileSync("git", ["diff", "--no-renames", "--name-status", `${baseRef}...HEAD`], { encoding: "utf8" }).trim();
     const lines = diffOut ? diffOut.split("\n") : [];
     if (lines.length === 0) {
       autoMerge = false;
@@ -4484,7 +4945,13 @@ async function main(): Promise<void> {
         autoMerge = false;
         reason = status === "A" ? `new entry requires manual review: ${file}` : `deletion/rename requires manual review: ${file}`;
         if (status === "A" && file.startsWith("mods/")) {
-          const cur = JSON.parse(readFileSync(file, "utf8"));
+          let cur: any;
+          try {
+            cur = JSON.parse(readFileSync(file, "utf8"));
+          } catch {
+            continue;
+          }
+          if (!cur || typeof cur !== "object" || Array.isArray(cur)) continue;
           validateEntryPermissions(cur, file, errs);
           if (!fetchNew) continue;
           for (const v of cur.versions ?? []) {
@@ -4507,8 +4974,24 @@ async function main(): Promise<void> {
         continue;
       }
 
-      const prev = JSON.parse(execFileSync("git", ["show", `${baseRef}:${file}`], { encoding: "utf8" }));
-      const cur = JSON.parse(readFileSync(file, "utf8"));
+      let prev: any;
+      let cur: any;
+      try {
+        prev = JSON.parse(execFileSync("git", ["show", `${baseRef}:${file}`], { encoding: "utf8" }));
+        cur = JSON.parse(readFileSync(file, "utf8"));
+      } catch (e: any) {
+        autoMerge = false;
+        reason = "validation failed";
+        if (!errs.some((msg) => msg.startsWith(`${file}: invalid JSON`))) {
+          errs.push(`${file}: failed to parse JSON for diff (${e?.message ?? String(e)})`);
+        }
+        continue;
+      }
+      if (!prev || typeof prev !== "object" || Array.isArray(prev) || !cur || typeof cur !== "object" || Array.isArray(cur)) {
+        autoMerge = false;
+        reason = "validation failed";
+        continue;
+      }
 
       if (file.startsWith("mods/")) {
         const md = evaluateModDiff(prev, cur, file, prAuthor);
@@ -4533,7 +5016,7 @@ async function main(): Promise<void> {
               expectedBmodAbi: typeof item.layer?.bmod_abi === "number" ? item.layer.bmod_abi : undefined,
               onContentMcnt: (s) => {
                 warnings.push(formatContentMcntNotice(item.ctx, s));
-                if (shouldBlockAutoMergeForContentMcnt(cur.official === true, 1)) {
+                if (shouldBlockAutoMergeForContentMcnt(prev.official === true && cur.official === true, 1)) {
                   autoMerge = false;
                   reason = `new version ${item.ctx} includes pre-exported ${s.entry} (manual review required; inspect with 'marrow inspect')`;
                 }
@@ -4544,52 +5027,11 @@ async function main(): Promise<void> {
         continue;
       }
 
-      const prevOwners = (prev.owners ?? []).map((o: string) => o.toLowerCase());
-      const curOwners = (cur.owners ?? []).map((o: string) => o.toLowerCase());
-
-      if (prAuthor && !prevOwners.includes(prAuthor)) {
+      const ed = evaluateEntryDiff(prev, cur, file, prAuthor);
+      for (const e of ed.errors) errs.push(e);
+      if (!ed.autoMerge) {
         autoMerge = false;
-        reason = `author '${prAuthor}' is not a listed owner of ${file}`;
-      }
-      if (JSON.stringify(prevOwners) !== JSON.stringify(curOwners) || prev.official !== cur.official) {
-        autoMerge = false;
-        reason = `owners or official flag changed in ${file}`;
-      }
-      if (cur.needs_pc_access && !prev.needs_pc_access) {
-        autoMerge = false;
-        reason = `requests PC access in ${file}`;
-      }
-      const prevVersList = Array.isArray(prev.versions) ? prev.versions : [];
-      const curVersList = Array.isArray(cur.versions) ? cur.versions : [];
-      if (prevVersList.length === 0) {
-        autoMerge = false;
-        reason = `${file} has no previously published versions (manual review required)`;
-      }
-      if (file.startsWith("shaders/") && (prev.kind !== cur.kind || prev.kind === "signature" || cur.kind === "signature")) {
-        autoMerge = false;
-        reason = `signature shader or kind change requires manual review: ${file}`;
-      }
-
-      const prevVers = new Map<string, any>(prevVersList.map((v: any) => [v.version, v]));
-      const curVers = new Map<string, any>(curVersList.map((v: any) => [v.version, v]));
-      for (const [ver, pv] of prevVers) {
-        const cv = curVers.get(ver);
-        if (!cv) {
-          errs.push(`${file}: cannot delete published version ${ver} (set yanked: true instead)`);
-        } else if (stripPublishedVersionMutable(pv) !== stripPublishedVersionMutable(cv)) {
-          errs.push(`${file}: published version ${ver} is immutable (only 'yanked' and 'notes' may change)`);
-        } else if (stableStringify(pv?.notes) !== stableStringify(cv?.notes)) {
-          autoMerge = false;
-          reason = `${file}@${ver} edits published release notes (manual review required)`;
-        }
-      }
-
-      for (const [ver, cv] of curVers) {
-        if (prevVers.has(ver)) continue;
-        if (cv.needs_pc_access) {
-          autoMerge = false;
-          reason = `new version ${file}@${ver} requests PC access`;
-        }
+        reason = ed.reason;
       }
     }
   }

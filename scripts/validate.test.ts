@@ -7,6 +7,7 @@ import { MAX_FEED_FILE_BYTES, verifyFeedDir } from "./verify-feed";
 import {
   ALLOWED_CATEGORIES,
   ALLOWED_LICENSES,
+  ASSET_LAYER_PREFIXES,
   blake3Hex,
   CAP_DISPLAY_ORDER,
   CAP_PERMISSIONS,
@@ -18,14 +19,18 @@ import {
   diffPublishedModVersion,
   ENGINE_CAP_PERMISSIONS,
   ENGINE_CAPS,
+  evaluateEntryDiff,
   evaluateModDiff,
   fetchAndVerifyLayer,
   findReleaseNotesBuildDetails,
+  findZipEocd,
   formatContentMcntNotice,
   FRESH_RELEASE_404_HINT,
   HOST_CAP_PERMISSIONS,
   HOST_CAPS,
   isAllowedContentMcntPath,
+  isAllowedDownloadUrl,
+  isAllowedSourceRedirectUrl,
   isSdkDepId,
   isValidDepId,
   isValidDepReq,
@@ -42,6 +47,7 @@ import {
   missingCanonicalPermissions,
   parseMarrowManifest,
   parseRetryAfterMs,
+  readResponseBytesBounded,
   scanMcntBinary,
   scanZipSafety,
   shouldBlockAutoMergeForContentMcnt,
@@ -1649,7 +1655,8 @@ test("an entry the launcher would refuse as a whole does not pass", () => {
   check("version length", passes({ version: `0.0.1-${"a".repeat(58)}` }), passes({ version: `0.0.1-${"a".repeat(59)}` }));
   check("dot at the end of a version", passes({ version: "0.0.1-a.b" }), passes({ version: "0.0.1-a." }));
   check("versions", passes({}, 1023), passes({}, 1024));
-  check("layers", passes({ layers: Array(63).fill(code) }), passes({ layers: Array(64).fill(code) }));
+  const assets = { ...code, kind: "assets" };
+  check("layers", passes({ layers: [code, ...Array(62).fill(assets)] }), passes({ layers: [code, ...Array(63).fill(assets)] }));
   const urls = (n: number, u = url) => ({ layers: [{ ...code, urls: Array(n).fill(u) }] });
   check("urls", passes(urls(7)), passes(urls(8)));
   check("port", passes(urls(1)), passes(urls(1, url.replace(".com", ".com:443"))));
@@ -2635,6 +2642,434 @@ describe("non-empty versions and first-version auto-merge guard (#153)", () => {
       expect(parsed.ok).toBe(true);
       expect(parsed.auto_merge_eligible).toBe(false);
       expect(parsed.reason).toContain("no previously published versions");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("fork auto-merge hardening (diffs, URLs, redirects, ZIPs)", () => {
+  test("evaluateModDiff handles mixed-case prAuthor and blocks identity, repo, license, upstream, and un-yank changes", () => {
+    const v1 = makeVer({ version: "0.0.1" });
+    const v2 = makeVer({
+      version: "0.0.2",
+      layers: [
+        {
+          kind: "code",
+          blake3: "b".repeat(64),
+          size: 128,
+          urls: ["https://github.com/Alice/Demo/releases/download/v0.0.2/demo-0.0.2.marrow"],
+        },
+      ],
+    });
+    const prev = makeMod([v1], {
+      owners: ["Alice"],
+      upstream: { name: "Demo", repo: "orig/demo", url: "https://github.com/orig/demo", license: "MIT" },
+    });
+
+    // Mixed-case author and case-insensitive repo URL match stay eligible.
+    const okLower = evaluateModDiff(prev, { ...prev, versions: [v1, v2] }, "mods/demo.json", "alice");
+    expect(okLower.errors).toEqual([]);
+    expect(okLower.autoMerge).toBe(true);
+    const okUpper = evaluateModDiff(prev, { ...prev, versions: [v1, v2] }, "mods/demo.json", "ALICE");
+    expect(okUpper.autoMerge).toBe(true);
+
+    // Yanking a published version stays eligible; un-yanking requires manual review.
+    const yanked = { ...prev, versions: [{ ...v1, yanked: true }] };
+    expect(evaluateModDiff(prev, yanked, "mods/demo.json", "Alice").autoMerge).toBe(true);
+    const unyanked = evaluateModDiff(yanked, { ...prev, versions: [{ ...v1, yanked: false }] }, "mods/demo.json", "Alice");
+    expect(unyanked.errors).toEqual([]);
+    expect(unyanked.autoMerge).toBe(false);
+    expect(unyanked.reason).toContain("un-yanks");
+    const unyankedDeleted = evaluateModDiff(yanked, prev, "mods/demo.json", "Alice");
+    expect(unyankedDeleted.autoMerge).toBe(false);
+
+    // Blocked metadata mutations.
+    const cases: Array<[string, Record<string, unknown>, string]> = [
+      ["id", { id: "other" }, "id changed"],
+      ["repo", { repo: "https://github.com/alice/other" }, "repo changed"],
+      ["license", { license: "GPL-3.0-only" }, "license changed"],
+      ["upstream changed", { upstream: { name: "Other" } }, "upstream attribution changed"],
+      ["upstream removed", { upstream: undefined }, "upstream attribution changed"],
+      ["non-array owners", { owners: "Alice" }, "owners or official flag changed"],
+      ["non-string owner entry", { owners: ["Alice", 123] }, "owners or official flag changed"],
+    ];
+    for (const [label, patch, want] of cases) {
+      const d = evaluateModDiff(prev, { ...prev, ...patch }, "mods/demo.json", "Alice");
+      expect(d.autoMerge, label).toBe(false);
+      expect(d.reason, label).toContain(want);
+    }
+
+    // Source layer setting marrow_version blocks auto-merge.
+    const sneaky = makeVer({
+      version: "0.0.2",
+      layers: [{ ...v1.layers[0], marrow_version: "0.3.14" }],
+    });
+    expect(evaluateModDiff(prev, { ...prev, versions: [v1, sneaky] }, "mods/demo.json", "Alice").autoMerge).toBe(false);
+
+    // Null entry in versions does not throw.
+    expect(() => evaluateModDiff(prev, { ...prev, versions: [v1, null] }, "mods/demo.json", "Alice")).not.toThrow();
+  });
+
+  test("evaluateModDiff blocks new-version layer URLs outside the listed repo and new external deps", () => {
+    const v1 = makeVer({ version: "0.0.1", deps: [{ id: "accessories", req: "^0.0.1" }] });
+    const prev = makeMod([v1]);
+
+    const badUrls = [
+      ["https://github.com/evil/demo/releases/download/v0.0.2/demo.marrow"],
+      ["https://github.com/alice/demo-evil/releases/download/v0.0.2/demo.marrow"],
+      ["https://codeberg.org/alice/demo/releases/download/v0.0.2/demo.marrow"],
+      ["https://github.com/alice/demo/%2e%2e/evil/demo.marrow"],
+      ["https://github.com/alice/demo/../../evil/demo/demo.marrow"],
+      [
+        "https://github.com/alice/demo/releases/download/v0.0.2/demo.marrow",
+        "https://github.com/evil/mirror/releases/download/v0.0.2/demo.marrow",
+      ],
+    ];
+    for (const urls of badUrls) {
+      const v2 = makeVer({
+        version: "0.0.2",
+        layers: [{ kind: "code", blake3: "b".repeat(64), size: 128, urls }],
+      });
+      const d = evaluateModDiff(prev, makeMod([v1, v2]), "mods/demo.json", "alice");
+      expect(d.autoMerge, urls.join(",")).toBe(false);
+      expect(d.reason).toContain("outside the listed repository");
+    }
+
+    // GitLab subgroup repo URL stays eligible for matching subgroup release downloads.
+    const glV1 = makeVer({
+      version: "0.0.1",
+      layers: [{ kind: "code", blake3: "a".repeat(64), size: 128, urls: ["https://gitlab.com/grp/sub/demo/-/releases/v1/downloads/d.marrow"] }],
+    });
+    const glV2 = makeVer({
+      version: "0.0.2",
+      layers: [{ kind: "code", blake3: "b".repeat(64), size: 128, urls: ["https://gitlab.com/grp/sub/demo/-/releases/v2/downloads/d.marrow"] }],
+    });
+    const glPrev = makeMod([glV1], { repo: "https://gitlab.com/grp/sub/demo" });
+    expect(evaluateModDiff(glPrev, { ...glPrev, versions: [glV1, glV2] }, "mods/demo.json", "alice").autoMerge).toBe(true);
+    const glOther = makeVer({
+      version: "0.0.2",
+      layers: [{ kind: "code", blake3: "b".repeat(64), size: 128, urls: ["https://gitlab.com/grp/sub/other/-/releases/v2/downloads/d.marrow"] }],
+    });
+    expect(evaluateModDiff(glPrev, { ...glPrev, versions: [glV1, glOther] }, "mods/demo.json", "alice").autoMerge).toBe(false);
+
+    // Existing external dep req bump and SDK marrow/* dep stay eligible; new external dep blocks auto-merge.
+    const bumpDep = makeVer({
+      version: "0.0.2",
+      deps: [
+        { id: "accessories", req: "^0.0.2" },
+        { id: "marrow/ui", req: "^0.3.0" },
+      ],
+    });
+    expect(evaluateModDiff(prev, makeMod([v1, bumpDep]), "mods/demo.json", "alice").autoMerge).toBe(true);
+
+    const newDep = makeVer({
+      version: "0.0.2",
+      deps: [
+        { id: "accessories", req: "^0.0.1" },
+        { id: "earshot", req: "^0.0.1" },
+      ],
+    });
+    const depDiff = evaluateModDiff(prev, makeMod([v1, newDep]), "mods/demo.json", "alice");
+    expect(depDiff.autoMerge).toBe(false);
+    expect(depDiff.reason).toContain("earshot");
+  });
+
+  test("evaluateEntryDiff hardens packs and shaders auto-merge rules", () => {
+    const pv1 = { version: "0.0.1", released: "2026-12-25", allow_caps: [], mods: [{ id: "demo", version: "0.0.1" }] };
+    const pack = {
+      schema: 1,
+      id: "demo-pack",
+      name: "Demo Pack",
+      summary: "A small demo pack for validator tests.",
+      owners: ["Alice"],
+      author: "Alice",
+      official: false,
+      mc: "26.4.1",
+      versions: [pv1],
+    };
+
+    // Bumping an already-included mod version with mixed-case author is eligible.
+    const pv2 = { ...pv1, version: "0.0.2", mods: [{ id: "demo", version: "0.0.2" }] };
+    expect(evaluateEntryDiff(pack, { ...pack, versions: [pv1, pv2] }, "packs/demo-pack.json", "aLiCe").autoMerge).toBe(true);
+    expect(evaluateEntryDiff(pack, { ...pack, versions: [pv1, pv2] }, "packs/demo-pack.json", "bob").autoMerge).toBe(false);
+
+    // Adding a new mod, non-empty allow_caps, external layers, or un-yanking requires manual review.
+    const addMod = { ...pv2, mods: [{ id: "demo", version: "0.0.2" }, { id: "earshot", version: "0.0.1" }] };
+    const addModDiff = evaluateEntryDiff(pack, { ...pack, versions: [pv1, addMod] }, "packs/demo-pack.json", "Alice");
+    expect(addModDiff.autoMerge).toBe(false);
+    expect(addModDiff.reason).toContain("earshot");
+
+    const allowCaps = { ...pv2, allow_caps: ["Fs"] };
+    expect(evaluateEntryDiff(pack, { ...pack, versions: [pv1, allowCaps] }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+    const badAllowCaps = { ...pv2, allow_caps: "Fs" };
+    expect(evaluateEntryDiff(pack, { ...pack, versions: [pv1, badAllowCaps] }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+    const withLayers = { ...pv2, layers: [] };
+    expect(evaluateEntryDiff(pack, { ...pack, versions: [pv1, withLayers] }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+
+    const yankedPack = { ...pack, versions: [{ ...pv1, yanked: true }] };
+    expect(evaluateEntryDiff(yankedPack, pack, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+
+    // Repo/license/id/upstream changes require manual review for packs and shaders.
+    expect(evaluateEntryDiff(pack, { ...pack, repo: "https://github.com/alice/x" }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+    expect(evaluateEntryDiff(pack, { ...pack, license: "MIT" }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+    expect(evaluateEntryDiff(pack, { ...pack, id: "other" }, "packs/demo-pack.json", "Alice").autoMerge).toBe(false);
+
+    const sv1 = { version: "0.0.1", released: "2026-12-25", params: { exposure: 1.0 } };
+    const sv2 = { version: "0.0.2", released: "2026-12-26", params: { exposure: 1.1 } };
+    const shader = {
+      schema: 1,
+      id: "demo-look",
+      kind: "look",
+      owners: ["Alice"],
+      official: false,
+      license: "MIT",
+      versions: [sv1],
+    };
+    expect(evaluateEntryDiff(shader, { ...shader, versions: [sv1, sv2] }, "shaders/demo-look.json", "alice").autoMerge).toBe(true);
+    expect(evaluateEntryDiff(shader, { ...shader, license: "CC0-1.0" }, "shaders/demo-look.json", "alice").autoMerge).toBe(false);
+    expect(evaluateEntryDiff(shader, { ...shader, kind: "pack" }, "shaders/demo-look.json", "alice").autoMerge).toBe(false);
+    expect(
+      evaluateEntryDiff({ ...shader, kind: "pack" }, { ...shader, kind: "pack", versions: [sv1, sv2] }, "shaders/demo-look.json", "alice").autoMerge
+    ).toBe(false);
+  });
+
+  test("isAllowedDownloadUrl and isAllowedSourceRedirectUrl reject scheme, port, whitespace, backslash, and SSRF bypasses", () => {
+    expect(isAllowedDownloadUrl("https://github.com/alice/demo/releases/download/v1/a.marrow")).toBe(true);
+    expect(isAllowedDownloadUrl("https://codeberg.org/alice/demo/releases/download/v1/a.marrow")).toBe(true);
+    expect(isAllowedDownloadUrl("https://gitlab.com/alice/demo/-/releases/v1/downloads/a.marrow")).toBe(true);
+    for (const bad of [
+      "HTTPS://github.com:443/alice/demo",
+      "HTTPS://github.com:8443/alice/demo",
+      "https://github.com:443/alice/demo",
+      " https://github.com/alice/demo",
+      "https://github.com/alice/demo\n",
+      "https://github.com\\@evil.example/a",
+      "https://user@github.com/alice/demo",
+      "https://user:pass@github.com/alice/demo",
+      "http://github.com/alice/demo",
+      "https://169.254.169.254/latest/meta-data/",
+      "https://objects.githubusercontent.com/a/b",
+    ]) {
+      expect(isAllowedDownloadUrl(bad), bad).toBe(false);
+    }
+
+    expect(isAllowedSourceRedirectUrl("https://objects.githubusercontent.com/github-production-release-asset/1/2?sig=x")).toBe(true);
+    expect(isAllowedSourceRedirectUrl("https://release-assets.githubusercontent.com/a/b")).toBe(true);
+    expect(isAllowedSourceRedirectUrl("https://storage.googleapis.com/gitlab-gprd-uploads/a/b")).toBe(true);
+    for (const bad of [
+      "http://169.254.169.254/latest/meta-data/",
+      "https://169.254.169.254/latest/meta-data/",
+      "https://127.0.0.1/a",
+      "http://objects.githubusercontent.com/a/b",
+      "https://objects.githubusercontent.com:8443/a/b",
+      "https://evil.example/a.marrow",
+      "https://storage.googleapis.com/evil-bucket/a.marrow",
+      "https://user@objects.githubusercontent.com/a/b",
+    ]) {
+      expect(isAllowedSourceRedirectUrl(bad), bad).toBe(false);
+    }
+  });
+
+  test("fetchAndVerifyLayer enforces manual redirect allowlist, hop cap, bounded streaming, and non-code layer isolation", async () => {
+    const zip = makeZip([
+      { name: "marrow.blood", data: VALID_MANIFEST, deflate: true },
+      { name: "package.blood", data: VALID_PKG, deflate: true },
+    ]);
+    const layer = {
+      kind: "code",
+      blake3: blake3Hex(zip),
+      size: zip.length,
+      urls: ["https://github.com/G9Pedro/earshot/releases/download/v0.0.1/earshot-0.0.1.marrow"],
+    };
+
+    // Allowed CDN redirect succeeds with redirect: "manual".
+    const okVisited: string[] = [];
+    const okModes: string[] = [];
+    const okErrs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", okErrs, {
+      expectedModId: VALID_EXPECTED.id,
+      expectedVersion: VALID_EXPECTED.version,
+      expectedSide: VALID_EXPECTED.side,
+      expectedMc: VALID_EXPECTED.mc,
+      expectedCaps: VALID_EXPECTED.caps,
+      expectedNeedsPcAccess: false,
+      fetchOptions: {
+        retryDelaysMs: [],
+        fetchFn: (async (u: string, init?: RequestInit) => {
+          okVisited.push(u);
+          okModes.push(String(init?.redirect));
+          if (okVisited.length === 1) {
+            return new Response(null, {
+              status: 302,
+              headers: { location: "https://objects.githubusercontent.com/asset/1?sig=ok" },
+            });
+          }
+          return new Response(zip, { status: 200 });
+        }) as unknown as typeof fetch,
+      },
+    });
+    expect(okErrs).toEqual([]);
+    expect(okModes).toEqual(["manual", "manual"]);
+    expect(okVisited).toHaveLength(2);
+
+    // Disallowed redirect target is NEVER fetched.
+    for (const target of ["http://169.254.169.254/latest/meta-data/", "https://evil.example/x.marrow"]) {
+      const visited: string[] = [];
+      const errs: string[] = [];
+      await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", errs, {
+        fetchOptions: {
+          retryDelaysMs: [],
+          fetchFn: (async (u: string) => {
+            visited.push(u);
+            return new Response(null, { status: 302, headers: { location: target } });
+          }) as unknown as typeof fetch,
+        },
+      });
+      expect(visited).toEqual([layer.urls[0]]);
+      expect(errs.join("\n")).toContain("refusing redirect to disallowed URL");
+    }
+
+    // Redirect loop stops after 5 hops (6 requests max).
+    let loopCalls = 0;
+    const loopErrs: string[] = [];
+    await fetchAndVerifyLayer(layer, "mods/earshot.json@0.0.1", loopErrs, {
+      fetchOptions: {
+        retryDelaysMs: [],
+        fetchFn: (async () => {
+          loopCalls++;
+          return new Response(null, { status: 302, headers: { location: layer.urls[0] } });
+        }) as unknown as typeof fetch,
+      },
+    });
+    expect(loopCalls).toBe(6);
+    expect(loopErrs.join("\n")).toContain("too many redirects");
+
+    // Bounded stream reader cancels without reading unbounded chunks (no Content-Length).
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(64));
+      },
+    });
+    const bounded = await readResponseBytesBounded(new Response(stream, { status: 200 }), 100);
+    expect(bounded.ok).toBe(false);
+    expect(pulled).toBeLessThanOrEqual(4);
+
+    // Non-code layers reject .blood files and assets/lang/audio reject paths outside assets/ and data/.
+    for (const badName of ["marrow.blood", "package.blood", "src/lib.blood", "assets/demo/sneaky.blood", "import.bcfg", "Assets/demo/a.png"]) {
+      const az = makeZip([{ name: badName, data: "x" }]);
+      const errs: string[] = [];
+      await fetchAndVerifyLayer(
+        {
+          kind: "assets",
+          blake3: blake3Hex(az),
+          size: az.length,
+          urls: ["https://github.com/alice/demo/releases/download/v0.0.1/demo-assets.zip"],
+        },
+        "mods/demo.json@0.0.1",
+        errs,
+        {
+          fetchOptions: {
+            retryDelaysMs: [],
+            fetchFn: (async () => new Response(az, { status: 200 })) as unknown as typeof fetch,
+          },
+        }
+      );
+      expect(errs.length, badName).toBeGreaterThan(0);
+    }
+    const ovBlood = makeZip([{ name: "config/evil.blood", data: "x" }]);
+    expect(scanZipSafety(ovBlood, false).join("\n")).toContain(".blood files are only allowed in code layers");
+    const goodAssets = makeZip([
+      { name: "assets/demo/icon.png", data: "png" },
+      { name: "data/demo/tags/items.json", data: "{}" },
+    ]);
+    expect(scanZipSafety(goodAssets, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toEqual([]);
+  });
+
+  test("findZipEocd rejects ambiguous dual EOCD and validateMod/validateShader guard duplicate code, mc, and prototype keys", () => {
+    // Two valid-length EOCDs: outer at 0 (comment len 22) wrapping inner at 22 (comment len 0).
+    const dual = new Uint8Array(44);
+    const dv = new DataView(dual.buffer);
+    dv.setUint32(0, 0x06054b50, true);
+    dv.setUint16(20, 22, true);
+    dv.setUint32(22, 0x06054b50, true);
+    dv.setUint16(42, 0, true);
+    const dualRes = findZipEocd(dual);
+    expect(dualRes.ok).toBe(false);
+    if (!dualRes.ok) expect(dualRes.error).toContain("ambiguous");
+
+    // Duplicate code layer and unsafe mc strings.
+    const baseVer = makeVer();
+    const dupErrs: string[] = [];
+    validateMod(makeMod([{ ...baseVer, layers: [baseVer.layers[0], baseVer.layers[0]] }]), "demo", dupErrs);
+    expect(dupErrs.join("\n")).toContain("at most one 'code' layer");
+
+    for (const badMc of ["--allow-host-caps", "26.4.1\n", "26.4.1 extra"]) {
+      const mcErrs: string[] = [];
+      validateMod(makeMod([{ ...baseVer, mc: badMc }]), "demo", mcErrs);
+      expect(mcErrs.join("\n"), badMc).toContain("invalid mc version");
+    }
+
+    // Prototype keys in shader look params produce validation errors instead of throwing.
+    const shErrs: string[] = [];
+    validateShader(
+      {
+        schema: 1,
+        id: "demo-look",
+        name: "Demo Look",
+        summary: "A small demo shader look.",
+        kind: "look",
+        author: "Alice",
+        official: false,
+        license: "MIT",
+        requires: "bloodstream",
+        owners: ["alice"],
+        versions: [{ version: "0.0.1", released: "2026-12-26", params: { constructor: "x", toString: 1 } }],
+      },
+      "demo-look",
+      shErrs
+    );
+    expect(shErrs.join("\n")).toContain("unknown look param 'constructor'");
+    expect(shErrs.join("\n")).toContain("unknown look param 'toString'");
+  });
+
+  test("CLI --json returns structured ok:false on invalid JSON in a modified entry", () => {
+    const dir = mkdtempSync(join(tmpdir(), "marrow-reg-badjson-"));
+    const script = join(import.meta.dir, "validate.ts");
+    const runGit = (args: string[]) => {
+      const r = Bun.spawnSync(["git", ...args], {
+        cwd: dir,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "Test",
+          GIT_AUTHOR_EMAIL: "test@example.com",
+          GIT_COMMITTER_NAME: "Test",
+          GIT_COMMITTER_EMAIL: "test@example.com",
+        },
+      });
+      if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr.toString("utf8")}`);
+    };
+    try {
+      mkdirSync(join(dir, "mods"));
+      writeFileSync(join(dir, "mods", "demo.json"), JSON.stringify(makeMod([makeVer()]), null, 2));
+      runGit(["init", "-q", "-b", "main"]);
+      runGit(["add", "-A"]);
+      runGit(["commit", "-q", "-m", "seed"]);
+
+      writeFileSync(join(dir, "mods", "demo.json"), "{not valid json");
+      runGit(["add", "mods/demo.json"]);
+      runGit(["commit", "-q", "-m", "break json"]);
+
+      const res = Bun.spawnSync([process.execPath, script, "--base", "HEAD~1", "--author", "alice", "--json"], {
+        cwd: dir,
+      });
+      expect(res.exitCode).toBe(1);
+      const parsed = JSON.parse(res.stdout.toString("utf8"));
+      expect(parsed.ok).toBe(false);
+      expect(parsed.auto_merge_eligible).toBe(false);
+      expect(parsed.errors.join("\n")).toContain("mods/demo.json: invalid JSON");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

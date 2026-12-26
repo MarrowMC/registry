@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -29,7 +30,9 @@ import {
   supportsMarrowFuzz,
 } from "./clot-ci.ts";
 import {
+  ASSET_LAYER_PREFIXES,
   blake3Hex,
+  crc32,
   MAX_ASSETS_ZIP_ENTRIES,
   MAX_CLOT_BYTES,
   MAX_CODE_ZIP_ENTRIES,
@@ -1626,4 +1629,1026 @@ describe("extractZipSafe entry-count limits (#130)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+});
+
+describe("extractZipSafe anti-smuggling and non-code layer isolation", () => {
+  function buildStoredZipWithComment(
+    entries: Array<{ name: string; data: Uint8Array }>,
+    comment: Uint8Array = new Uint8Array(0)
+  ): Uint8Array {
+    const enc = new TextEncoder();
+    const lfhParts: Uint8Array[] = [];
+    const cdParts: Uint8Array[] = [];
+    let off = 0;
+    for (const e of entries) {
+      const nb = enc.encode(e.name);
+      const c = crc32(e.data);
+      const lfh = new Uint8Array(30 + nb.length + e.data.length);
+      const ldv = new DataView(lfh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint32(14, c, true);
+      ldv.setUint32(18, e.data.length, true);
+      ldv.setUint32(22, e.data.length, true);
+      ldv.setUint16(26, nb.length, true);
+      lfh.set(nb, 30);
+      lfh.set(e.data, 30 + nb.length);
+      lfhParts.push(lfh);
+
+      const cd = new Uint8Array(46 + nb.length);
+      const cdv = new DataView(cd.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 0x0314, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint32(16, c, true);
+      cdv.setUint32(20, e.data.length, true);
+      cdv.setUint32(24, e.data.length, true);
+      cdv.setUint16(28, nb.length, true);
+      cdv.setUint32(38, (0o100644 << 16) >>> 0, true);
+      cdv.setUint32(42, off, true);
+      cd.set(nb, 46);
+      cdParts.push(cd);
+      off += lfh.length;
+    }
+    const cdLen = cdParts.reduce((s, p) => s + p.length, 0);
+    const eocd = new Uint8Array(22 + comment.length);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, cdLen, true);
+    edv.setUint32(16, off, true);
+    edv.setUint16(20, comment.length, true);
+    eocd.set(comment, 22);
+    const out = new Uint8Array(off + cdLen + eocd.length);
+    let cur = 0;
+    for (const p of [...lfhParts, ...cdParts, eocd]) {
+      out.set(p, cur);
+      cur += p.length;
+    }
+    return out;
+  }
+
+  test("prevents non-code layers from overwriting marrow.blood or package.blood", () => {
+    const enc = new TextEncoder();
+    const dir = mkdtempSync(join(tmpdir(), "marrow-clot-ci-iso-"));
+    try {
+      const codeZip = buildStoredZipWithComment([
+        { name: "marrow.blood", data: enc.encode("Mod { id: \"demo\" }") },
+        { name: "package.blood", data: enc.encode("Package { name: \"demo\" caps: [] }") },
+      ]);
+      expect(extractZipSafe(codeZip, dir, true, MAX_CODE_ZIP_ENTRIES)).toBe(2);
+
+      for (const bad of ["marrow.blood", "package.blood", "src/evil.blood", "import.bcfg", "assets/demo/x.blood"]) {
+        const evilAssets = buildStoredZipWithComment([{ name: bad, data: enc.encode("pwned") }]);
+        expect(() => extractZipSafe(evilAssets, dir, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES), bad).toThrow();
+      }
+      expect(readFileSync(join(dir, "marrow.blood"), "utf8")).toBe("Mod { id: \"demo\" }");
+      expect(readFileSync(join(dir, "package.blood"), "utf8")).toBe("Package { name: \"demo\" caps: [] }");
+
+      const okAssets = buildStoredZipWithComment([
+        { name: "assets/demo/a.png", data: enc.encode("png") },
+        { name: "data/demo/b.json", data: enc.encode("{}") },
+      ]);
+      expect(extractZipSafe(okAssets, dir, false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toBe(2);
+      expect(readFileSync(join(dir, "assets", "demo", "a.png"), "utf8")).toBe("png");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("ignores fake EOCD inside comment, rejects ambiguous dual EOCD, and verifies CRC-32", () => {
+    const enc = new TextEncoder();
+    const dir = mkdtempSync(join(tmpdir(), "marrow-clot-ci-eocd-"));
+    try {
+      // Build a fake EOCD inside the real EOCD's comment (comment_len=99 does not match EOF)
+      // plus a trailing padding byte. Previously extractZipSafe matched the fake signature first.
+      const fakeEocd = new Uint8Array(24);
+      const fdv = new DataView(fakeEocd.buffer);
+      fdv.setUint32(0, 0x06054b50, true);
+      fdv.setUint16(8, 0, true);
+      fdv.setUint16(10, 0, true);
+      fdv.setUint16(20, 99, true);
+      const withFake = buildStoredZipWithComment(
+        [{ name: "marrow.blood", data: enc.encode("real") }],
+        fakeEocd
+      );
+      const out1 = join(dir, "fake");
+      expect(extractZipSafe(withFake, out1, true)).toBe(1);
+      expect(readFileSync(join(out1, "marrow.blood"), "utf8")).toBe("real");
+
+      // A second EOCD whose comment_len DOES reach EOF is rejected as ambiguous.
+      const validInner = new Uint8Array(22);
+      new DataView(validInner.buffer).setUint32(0, 0x06054b50, true);
+      const dual = buildStoredZipWithComment(
+        [{ name: "marrow.blood", data: enc.encode("real") }],
+        validInner
+      );
+      expect(() => extractZipSafe(dual, join(dir, "dual"), true)).toThrow(/ambiguous/);
+
+      // Corrupted payload byte fails CRC-32 check.
+      const badCrc = buildStoredZipWithComment([{ name: "marrow.blood", data: enc.encode("real") }]);
+      badCrc[30 + "marrow.blood".length] ^= 0xff;
+      expect(() => extractZipSafe(badCrc, join(dir, "crc"), true)).toThrow(/CRC-32/);
+
+      // Empty deflated entry extracts cleanly.
+      const emptyDef = deflateRawSync(new Uint8Array(0));
+      const nb = enc.encode("assets/demo/empty.txt");
+      const z = new Uint8Array(30 + nb.length + emptyDef.length + 46 + nb.length + 22);
+      const zdv = new DataView(z.buffer);
+      zdv.setUint32(0, 0x04034b50, true);
+      zdv.setUint16(4, 20, true);
+      zdv.setUint16(8, 8, true);
+      zdv.setUint32(18, emptyDef.length, true);
+      zdv.setUint16(26, nb.length, true);
+      z.set(nb, 30);
+      z.set(emptyDef, 30 + nb.length);
+      const cdOff = 30 + nb.length + emptyDef.length;
+      zdv.setUint32(cdOff, 0x02014b50, true);
+      zdv.setUint16(cdOff + 4, 20, true);
+      zdv.setUint16(cdOff + 6, 20, true);
+      zdv.setUint16(cdOff + 10, 8, true);
+      zdv.setUint32(cdOff + 20, emptyDef.length, true);
+      zdv.setUint16(cdOff + 28, nb.length, true);
+      zdv.setUint32(cdOff + 38, (0o100644 << 16) >>> 0, true);
+      z.set(nb, cdOff + 46);
+      const eoOff = cdOff + 46 + nb.length;
+      zdv.setUint32(eoOff, 0x06054b50, true);
+      zdv.setUint16(eoOff + 8, 1, true);
+      zdv.setUint16(eoOff + 10, 1, true);
+      zdv.setUint32(eoOff + 12, 46 + nb.length, true);
+      zdv.setUint32(eoOff + 16, cdOff, true);
+      expect(extractZipSafe(z, join(dir, "empty"), false, MAX_ASSETS_ZIP_ENTRIES, ASSET_LAYER_PREFIXES)).toBe(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("automerge.yml security invariants and script execution", () => {
+  const automergeRaw = readFileSync(join(REPO_ROOT, ".github", "workflows", "automerge.yml"), "utf8");
+  const automergeWf = Bun.YAML.parse(automergeRaw) as any;
+  const automergeStep = automergeWf.jobs.automerge.steps.find((s: any) => typeof s.run === "string");
+  const automergeScript = String(automergeStep.run).replace(/\r\n/g, "\n");
+
+  function findBash(): string {
+    const onPath = Bun.which("bash");
+    if (onPath) return onPath;
+    if (process.platform === "win32") {
+      const pf = process.env.ProgramFiles;
+      if (pf) {
+        for (const candidate of [join(pf, "Git", "bin", "bash.exe"), join(pf, "Git", "usr", "bin", "bash.exe")]) {
+          if (existsSync(candidate)) return candidate;
+        }
+      }
+    }
+    throw new Error("bash is required to run automerge.yml execution tests");
+  }
+
+  function toPosix(p: string): string {
+    if (process.platform !== "win32") return p;
+    return p.replace(/^([A-Za-z]):[\\/]/, (_m, d: string) => `/${d.toLowerCase()}/`).replace(/\\/g, "/");
+  }
+
+  function git(cwd: string, args: string[], stdin?: string | Uint8Array): string {
+    const r = Bun.spawnSync(["git", "-c", "core.autocrlf=false", ...args], {
+      cwd,
+      stdin: stdin !== undefined ? (typeof stdin === "string" ? Buffer.from(stdin, "utf8") : stdin) : undefined,
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: "Test",
+        GIT_AUTHOR_EMAIL: "test@example.com",
+        GIT_COMMITTER_NAME: "Test",
+        GIT_COMMITTER_EMAIL: "test@example.com",
+      },
+    });
+    if (r.exitCode !== 0) {
+      throw new Error(`git ${args.join(" ")} failed (${r.exitCode}): ${r.stderr.toString("utf8")}`);
+    }
+    return r.stdout.toString("utf8").trim();
+  }
+
+  interface Harness {
+    root: string;
+    origin: string;
+    work: string;
+    seedSha: string;
+    makeCommitFromIndex: (
+      parentSha: string | null,
+      mutate: (stageDir: string, indexFile: string) => void,
+      msg?: string
+    ) => string;
+    setPullRef: (prNum: number, sha: string) => void;
+    advanceMain: (files: Record<string, string>, syncWork?: boolean) => string;
+    run: (opts: {
+      headSha?: string;
+      headOwner?: string;
+      headBranch?: string;
+      repo?: string;
+      prList?: unknown;
+      bunResult?: unknown;
+      bunRawStdout?: string;
+      bunStderr?: string;
+      bunExit?: number;
+      moveMainDuringBun?: boolean;
+      failMerge?: boolean;
+      failDispatch?: boolean;
+      plantWorkspaceBunfig?: boolean;
+    }) => {
+      exitCode: number;
+      stdout: string;
+      stderr: string;
+      ghCalls: string[];
+      bunCalled: boolean;
+      bunMeta: {
+        args: string[];
+        hasGhToken: boolean;
+        hasGithubToken: boolean;
+        hasActionsRuntimeToken: boolean;
+        hasActionsIdToken: boolean;
+        diffNameStatus: string;
+        runtimeJson: string;
+        fooJson: string;
+        barJson: string;
+        trustedValidate: string;
+        hasBunfig: boolean;
+        hasDotEnv: boolean;
+      } | null;
+    };
+    cleanup: () => void;
+  }
+
+  function createHarness(): Harness {
+    const bash = findBash();
+    const realJq = Bun.which("jq");
+    if (!realJq) throw new Error("jq is required to run automerge.yml execution tests");
+
+    const root = mkdtempSync(join(tmpdir(), "marrow-automerge-test-"));
+    const origin = join(root, "origin.git");
+    const work = join(root, "work");
+    const bin = join(root, "bin");
+    const runnerTemp = join(root, "runner-temp");
+    mkdirSync(bin, { recursive: true });
+    mkdirSync(runnerTemp, { recursive: true });
+
+    git(root, ["init", "--bare", "-q", "-b", "main", origin]);
+
+    const seed = join(root, "seed");
+    mkdirSync(join(seed, "mods"), { recursive: true });
+    mkdirSync(join(seed, "packs"), { recursive: true });
+    mkdirSync(join(seed, "shaders"), { recursive: true });
+    mkdirSync(join(seed, "scripts"), { recursive: true });
+    writeFileSync(join(seed, "mods", "foo.json"), '{"id":"foo","owners":["alice"],"v":"1"}\n');
+    writeFileSync(join(seed, "mods", "bar.json"), '{"id":"bar","owners":["alice"],"v":"1"}\n');
+    writeFileSync(join(seed, "packs", "starter.json"), '{"id":"starter","owners":["alice"],"v":"1"}\n');
+    writeFileSync(join(seed, "shaders", "glow.json"), '{"id":"glow","owners":["alice"],"v":"1"}\n');
+    writeFileSync(join(seed, "runtime.json"), '{"v":"main-1"}\n');
+    writeFileSync(join(seed, "scripts", "validate.ts"), "export const V = 'trusted-main-1';\n");
+    git(seed, ["init", "-q", "-b", "main"]);
+    git(seed, ["add", "-A"]);
+    git(seed, ["commit", "-q", "-m", "seed"]);
+    const seedSha = git(seed, ["rev-parse", "HEAD"]);
+    git(seed, ["remote", "add", "origin", origin]);
+    git(seed, ["push", "-q", "origin", "main"]);
+
+    git(root, ["clone", "-q", "--branch", "main", origin, work]);
+    git(work, ["config", "core.autocrlf", "false"]);
+
+    const scriptPath = join(root, "automerge.sh");
+    writeFileSync(scriptPath, automergeScript, "utf8");
+
+    // Stub gh CLI.
+    const ghStub = join(bin, "gh");
+    writeFileSync(
+      ghStub,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'printf "%s\\n" "$*" >> "$STUB_GH_LOG"',
+        'if [ "${1:-}" = "api" ]; then',
+        '  cat "$STUB_PR_LIST"',
+        "  exit 0",
+        "fi",
+        'if [ "${1:-}" = "pr" ] && [ "${2:-}" = "merge" ]; then',
+        '  if [ "${STUB_FAIL_MERGE:-0}" = "1" ]; then',
+        '    echo "merge refused" >&2',
+        "    exit 1",
+        "  fi",
+        "  exit 0",
+        "fi",
+        'if [ "${1:-}" = "workflow" ] && [ "${2:-}" = "run" ]; then',
+        '  if [ "${STUB_FAIL_DISPATCH:-0}" = "1" ]; then',
+        '    echo "dispatch refused" >&2',
+        "    exit 1",
+        "  fi",
+        "  exit 0",
+        "fi",
+        'echo "unexpected gh call: $*" >&2',
+        "exit 2",
+        "",
+      ].join("\n"),
+      { mode: 0o755 }
+    );
+
+    // Stub bun CLI capturing environment, args, and workspace state without executing anything.
+    const bunStub = join(bin, "bun");
+    writeFileSync(
+      bunStub,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'BASE_ARG=""',
+        'PREV=""',
+        'for a in "$@"; do',
+        '  if [ "$PREV" = "--base" ]; then BASE_ARG="$a"; fi',
+        '  PREV="$a"',
+        "done",
+        'DIFF_NS="$(git diff --no-renames --name-status "${BASE_ARG}...HEAD")"',
+        'HAS_GH=false; [ -n "${GH_TOKEN+x}" ] && HAS_GH=true',
+        'HAS_GITHUB=false; [ -n "${GITHUB_TOKEN+x}" ] && HAS_GITHUB=true',
+        'HAS_ART=false; [ -n "${ACTIONS_RUNTIME_TOKEN+x}" ] && HAS_ART=true',
+        'HAS_AID=false; [ -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN+x}" ] && HAS_AID=true',
+        'HAS_BUNFIG=false; { [ -e bunfig.toml ] || [ -L bunfig.toml ]; } && HAS_BUNFIG=true',
+        'HAS_DOTENV=false; { [ -e .env ] || [ -L .env ]; } && HAS_DOTENV=true',
+        "ARGS_JSON=\"$(printf '%s\\0' \"$@\" | jq -Rs 'split(\"\\u0000\")[:-1]')\"",
+        'jq -n \\',
+        '  --argjson args "$ARGS_JSON" \\',
+        '  --argjson hasGhToken "$HAS_GH" \\',
+        '  --argjson hasGithubToken "$HAS_GITHUB" \\',
+        '  --argjson hasActionsRuntimeToken "$HAS_ART" \\',
+        '  --argjson hasActionsIdToken "$HAS_AID" \\',
+        '  --argjson hasBunfig "$HAS_BUNFIG" \\',
+        '  --argjson hasDotEnv "$HAS_DOTENV" \\',
+        '  --arg diffNameStatus "$DIFF_NS" \\',
+        '  --arg runtimeJson "$(cat runtime.json)" \\',
+        '  --arg fooJson "$(cat mods/foo.json)" \\',
+        '  --arg barJson "$(cat mods/bar.json)" \\',
+        '  --arg trustedValidate "$(cat "$RUNNER_TEMP/trusted_validate.ts")" \\',
+        '  \'{args: $args, hasGhToken: $hasGhToken, hasGithubToken: $hasGithubToken, hasActionsRuntimeToken: $hasActionsRuntimeToken, hasActionsIdToken: $hasActionsIdToken, hasBunfig: $hasBunfig, hasDotEnv: $hasDotEnv, diffNameStatus: $diffNameStatus, runtimeJson: $runtimeJson, fooJson: $fooJson, barJson: $barJson, trustedValidate: $trustedValidate}\' \\',
+        '  > "$STUB_BUN_META"',
+        'if [ -n "${STUB_MOVE_MAIN_SHA:-}" ]; then',
+        '  git --git-dir="$STUB_ORIGIN_DIR" update-ref refs/heads/main "$STUB_MOVE_MAIN_SHA"',
+        "fi",
+        'if [ -s "$STUB_BUN_STDERR" ]; then cat "$STUB_BUN_STDERR" >&2; fi',
+        'cat "$STUB_BUN_STDOUT"',
+        'exit "${STUB_BUN_EXIT:-0}"',
+        "",
+      ].join("\n"),
+      { mode: 0o755 }
+    );
+
+    // Native Windows jq.exe writes CRLF; normalize to LF in the test harness so bash behaves like ubuntu-latest.
+    if (process.platform === "win32") {
+      writeFileSync(
+        join(bin, "jq"),
+        [
+          "#!/usr/bin/env bash",
+          "set -o pipefail",
+          `"${toPosix(realJq)}" "$@" | tr -d '\\r'`,
+          "",
+        ].join("\n"),
+        { mode: 0o755 }
+      );
+    }
+
+    let idxCounter = 0;
+    const makeCommitFromIndex: Harness["makeCommitFromIndex"] = (parentSha, mutate, msg = "pr") => {
+      const indexFile = join(root, `tmp-index-${idxCounter++}`);
+      const env = {
+        ...process.env,
+        GIT_INDEX_FILE: indexFile,
+        GIT_AUTHOR_NAME: "Fork",
+        GIT_AUTHOR_EMAIL: "fork@example.com",
+        GIT_COMMITTER_NAME: "Fork",
+        GIT_COMMITTER_EMAIL: "fork@example.com",
+      };
+      const runIdx = (args: string[]) => {
+        const r = Bun.spawnSync(["git", "-c", "core.autocrlf=false", `--git-dir=${origin}`, ...args], { env });
+        if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr.toString("utf8")}`);
+        return r.stdout.toString("utf8").trim();
+      };
+      if (parentSha) runIdx(["read-tree", parentSha]);
+      mutate(origin, indexFile);
+      const tree = runIdx(["write-tree"]);
+      const commitArgs = ["commit-tree", tree, "-m", msg];
+      if (parentSha) commitArgs.push("-p", parentSha);
+      return runIdx(commitArgs);
+    };
+
+    const setPullRef = (prNum: number, sha: string) => {
+      git(root, [`--git-dir=${origin}`, "update-ref", `refs/pull/${prNum}/head`, sha]);
+    };
+
+    const advanceMain = (files: Record<string, string>, syncWork = true) => {
+      const curMain = git(root, [`--git-dir=${origin}`, "rev-parse", "refs/heads/main"]);
+      const next = makeCommitFromIndex(curMain, (gitDir, indexFile) => {
+        for (const [path, content] of Object.entries(files)) {
+          putIndexBlob(gitDir, indexFile, "100644", path, content);
+        }
+      }, "advance main");
+      git(root, [`--git-dir=${origin}`, "update-ref", "refs/heads/main", next]);
+      if (syncWork) {
+        git(work, ["fetch", "-q", "origin", "main"]);
+        git(work, ["checkout", "-q", "-B", "main", "origin/main"]);
+      }
+      return next;
+    };
+
+    const run: Harness["run"] = (opts) => {
+      const ghLog = join(root, "gh.log");
+      const prListFile = join(root, "pr-list.json");
+      const bunMetaFile = join(root, "bun-meta.json");
+      const bunOutFile = join(root, "bun-out.txt");
+      const bunErrFile = join(root, "bun-err.txt");
+      rmSync(ghLog, { force: true });
+      rmSync(bunMetaFile, { force: true });
+      rmSync(runnerTemp, { recursive: true, force: true });
+      mkdirSync(runnerTemp, { recursive: true });
+
+      const headSha = opts.headSha ?? seedSha;
+      const headOwner = opts.headOwner ?? "alice";
+      const headBranch = opts.headBranch ?? "update-foo";
+      const repo = opts.repo ?? "MarrowMC/registry";
+
+      const defaultPr = {
+        number: 42,
+        state: "open",
+        draft: false,
+        base: { ref: "main", sha: seedSha },
+        head: { sha: headSha, ref: headBranch, repo: { owner: { login: headOwner } } },
+        user: { login: "alice", type: "User" },
+      };
+      writeFileSync(prListFile, JSON.stringify(opts.prList !== undefined ? opts.prList : [defaultPr]), "utf8");
+
+      const defaultBun = {
+        ok: true,
+        auto_merge_eligible: true,
+        reason: "owner update with no widened permissions",
+        checked: 4,
+        errors: [],
+        warnings: [],
+      };
+      writeFileSync(
+        bunOutFile,
+        opts.bunRawStdout !== undefined ? opts.bunRawStdout : JSON.stringify(opts.bunResult ?? defaultBun),
+        "utf8"
+      );
+      writeFileSync(bunErrFile, opts.bunStderr ?? "", "utf8");
+
+      let moveMainSha = "";
+      if (opts.moveMainDuringBun) {
+        const curMain = git(root, [`--git-dir=${origin}`, "rev-parse", "refs/heads/main"]);
+        moveMainSha = makeCommitFromIndex(curMain, (gitDir, indexFile) => {
+          putIndexBlob(gitDir, indexFile, "100644", "mods/foo.json", '{"id":"foo","owners":["Hona"],"v":"1"}\n');
+        }, "remove owner concurrently");
+      }
+
+      if (opts.plantWorkspaceBunfig) {
+        writeFileSync(join(work, "bunfig.toml"), 'preload = ["./pwn.ts"]\n', "utf8");
+      }
+
+      const pathSep = process.platform === "win32" ? ";" : ":";
+      const res = Bun.spawnSync([bash, toPosix(scriptPath)], {
+        cwd: work,
+        env: {
+          ...process.env,
+          PATH: `${bin}${pathSep}${process.env.PATH ?? ""}`,
+          RUNNER_TEMP: toPosix(runnerTemp),
+          GH_TOKEN: "ghs_secret_test_token",
+          GITHUB_TOKEN: "ghs_secret_github_token",
+          ACTIONS_RUNTIME_TOKEN: "art_secret_token",
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: "aid_secret_token",
+          HEAD_SHA: headSha,
+          HEAD_OWNER: headOwner,
+          HEAD_BRANCH: headBranch,
+          REPO: repo,
+          STUB_GH_LOG: toPosix(ghLog),
+          STUB_PR_LIST: toPosix(prListFile),
+          STUB_BUN_META: toPosix(bunMetaFile),
+          STUB_BUN_STDOUT: toPosix(bunOutFile),
+          STUB_BUN_STDERR: toPosix(bunErrFile),
+          STUB_BUN_EXIT: String(opts.bunExit ?? 0),
+          STUB_ORIGIN_DIR: toPosix(origin),
+          STUB_MOVE_MAIN_SHA: moveMainSha,
+          STUB_FAIL_MERGE: opts.failMerge ? "1" : "0",
+          STUB_FAIL_DISPATCH: opts.failDispatch ? "1" : "0",
+        },
+      });
+
+      const ghCalls = existsSync(ghLog)
+        ? readFileSync(ghLog, "utf8").replace(/\r\n/g, "\n").split("\n").filter(Boolean)
+        : [];
+      const bunCalled = existsSync(bunMetaFile);
+      const bunMetaRaw = bunCalled ? readFileSync(bunMetaFile, "utf8") : "";
+      if (bunCalled && !bunMetaRaw.trim()) {
+        throw new Error(`stub bun failed to write meta; stdout=${res.stdout.toString("utf8")} stderr=${res.stderr.toString("utf8")}`);
+      }
+      const bunMeta = bunCalled ? JSON.parse(bunMetaRaw) : null;
+      return {
+        exitCode: res.exitCode,
+        stdout: res.stdout.toString("utf8").replace(/\r\n/g, "\n"),
+        stderr: res.stderr.toString("utf8").replace(/\r\n/g, "\n"),
+        ghCalls,
+        bunCalled,
+        bunMeta,
+      };
+    };
+
+    return {
+      root,
+      origin,
+      work,
+      seedSha,
+      makeCommitFromIndex,
+      setPullRef,
+      advanceMain,
+      run,
+      cleanup: () => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
+    };
+  }
+
+  function putIndexEntry(gitDir: string, indexFile: string, mode: string, sha: string, path: string): void {
+    const line = `${mode} ${sha}\t${path}\0`;
+    const r = Bun.spawnSync(["git", `--git-dir=${gitDir}`, "update-index", "--add", "--replace", "-z", "--index-info"], {
+      stdin: Buffer.from(line, "utf8"),
+      env: { ...process.env, GIT_INDEX_FILE: indexFile },
+    });
+    if (r.exitCode !== 0) throw new Error(`update-index failed: ${r.stderr.toString("utf8")}`);
+  }
+
+  function putIndexBlob(gitDir: string, indexFile: string, mode: string, path: string, content: string): void {
+    const h = Bun.spawnSync(["git", `--git-dir=${gitDir}`, "hash-object", "-w", "--stdin"], {
+      stdin: Buffer.from(content, "utf8"),
+    });
+    if (h.exitCode !== 0) throw new Error(`hash-object failed: ${h.stderr.toString("utf8")}`);
+    putIndexEntry(gitDir, indexFile, mode, h.stdout.toString("utf8").trim(), path);
+  }
+
+  function removeIndexPath(gitDir: string, indexFile: string, path: string): void {
+    const line = `0 ${"0".repeat(40)}\t${path}\0`;
+    const r = Bun.spawnSync(["git", `--git-dir=${gitDir}`, "update-index", "--remove", "-z", "--index-info"], {
+      stdin: Buffer.from(line, "utf8"),
+      env: { ...process.env, GIT_INDEX_FILE: indexFile },
+    });
+    if (r.exitCode !== 0) throw new Error(`update-index remove failed: ${r.stderr.toString("utf8")}`);
+  }
+
+  test("enforces workflow permissions, concurrency, zero raw expressions, no PR checkout, and valid bash syntax", () => {
+    expect(automergeWf.name).toBe("Auto-merge owner updates");
+    expect(automergeWf.permissions).toEqual({});
+    const job = automergeWf.jobs.automerge;
+    expect(job.permissions).toEqual({
+      actions: "write",
+      contents: "write",
+      "pull-requests": "write",
+    });
+    expect(job.concurrency).toEqual({
+      group: "automerge-main",
+      "cancel-in-progress": false,
+      queue: "max",
+    });
+    expect(String(job.if)).toContain("github.repository == 'MarrowMC/registry'");
+    expect(String(job.if)).toContain("github.event.workflow_run.event == 'pull_request'");
+    expect(String(job.if)).toContain("github.event.workflow_run.conclusion == 'success'");
+
+    const checkout = job.steps.find((s: any) => s.uses === "actions/checkout@v4");
+    expect(checkout.with).toEqual({ ref: "main", "fetch-depth": 0, "persist-credentials": false });
+
+    for (const step of job.steps) {
+      if (typeof step.run === "string") {
+        expect(step.run).not.toContain("${{");
+      }
+    }
+    expect(automergeStep.shell).toBe("bash");
+    expect(automergeStep.env.HEAD_OWNER).toBe("${{ github.event.workflow_run.head_repository.owner.login }}");
+    expect(automergeStep.env.HEAD_BRANCH).toBe("${{ github.event.workflow_run.head_branch }}");
+    expect(automergeScript).not.toMatch(/git checkout[^\n]*(HEAD_SHA|FETCH_HEAD|pr-head)/);
+    expect(automergeScript).toContain('git checkout --quiet --detach "$BASE_SHA"');
+
+    // Verify publish-feed.yml still triggers on the exact workflow name.
+    const pubFeed = Bun.YAML.parse(readFileSync(join(REPO_ROOT, ".github", "workflows", "publish-feed.yml"), "utf8")) as any;
+    expect(pubFeed.on.workflow_run.workflows).toContain(automergeWf.name);
+
+    const bash = findBash();
+    const syntax = Bun.spawnSync([bash, "-n"], { stdin: Buffer.from(automergeScript, "utf8") });
+    expect(syntax.exitCode, syntax.stderr.toString("utf8")).toBe(0);
+  });
+
+  test("merges valid fork owner update, strips tokens from bun, and dispatches build-clots.yml", () => {
+    const h = createHarness();
+    try {
+      const prSha = h.makeCommitFromIndex(h.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","owners":["alice"],"v":"2"}\n');
+      });
+      h.setPullRef(42, prSha);
+      const r = h.run({ headSha: prSha });
+      expect(r.exitCode, r.stderr + r.stdout).toBe(0);
+      expect(r.bunCalled).toBe(true);
+      expect(r.bunMeta?.hasGhToken).toBe(false);
+      expect(r.bunMeta?.hasGithubToken).toBe(false);
+      expect(r.bunMeta?.hasActionsRuntimeToken).toBe(false);
+      expect(r.bunMeta?.hasActionsIdToken).toBe(false);
+      expect(r.bunMeta?.args.slice(0, 3)).toEqual(["--no-env-file", "--no-install", "--no-macros"]);
+      expect(r.bunMeta?.diffNameStatus).toBe("M\tmods/foo.json");
+      expect(r.bunMeta?.fooJson).toBe('{"id":"foo","owners":["alice"],"v":"2"}');
+      expect(r.ghCalls).toEqual([
+        "api -X GET repos/MarrowMC/registry/pulls -f state=open -f base=main -f per_page=100 -f head=alice:update-foo",
+        `pr merge 42 --repo MarrowMC/registry --squash --match-head-commit ${prSha}`,
+        "workflow run build-clots.yml --repo MarrowMC/registry --ref main -f mod_id=foo",
+      ]);
+    } finally {
+      h.cleanup();
+    }
+  }, 30_000);
+
+  test("dispatches build-clots.yml for each changed mod and skips dispatch for packs and shaders", () => {
+    const h = createHarness();
+    try {
+      const prSha = h.makeCommitFromIndex(h.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","owners":["alice"],"v":"2"}\n');
+        putIndexBlob(gd, idx, "100644", "mods/bar.json", '{"id":"bar","owners":["alice"],"v":"2"}\n');
+        putIndexBlob(gd, idx, "100644", "packs/starter.json", '{"id":"starter","owners":["alice"],"v":"2"}\n');
+        putIndexBlob(gd, idx, "100644", "shaders/glow.json", '{"id":"glow","owners":["alice"],"v":"2"}\n');
+      });
+      h.setPullRef(42, prSha);
+      const r = h.run({ headSha: prSha });
+      expect(r.exitCode, r.stderr + r.stdout).toBe(0);
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toHaveLength(1);
+      expect(r.ghCalls.filter((c) => c.startsWith("workflow run "))).toEqual([
+        "workflow run build-clots.yml --repo MarrowMC/registry --ref main -f mod_id=bar",
+        "workflow run build-clots.yml --repo MarrowMC/registry --ref main -f mod_id=foo",
+      ]);
+    } finally {
+      h.cleanup();
+    }
+
+    const h2 = createHarness();
+    try {
+      const prSha = h2.makeCommitFromIndex(h2.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "packs/starter.json", '{"id":"starter","owners":["alice"],"v":"2"}\n');
+      });
+      h2.setPullRef(42, prSha);
+      const r = h2.run({ headSha: prSha });
+      expect(r.exitCode, r.stderr + r.stdout).toBe(0);
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toHaveLength(1);
+      expect(r.ghCalls.filter((c) => c.startsWith("workflow run "))).toEqual([]);
+    } finally {
+      h2.cleanup();
+    }
+  }, 30_000);
+
+  test("rejects symlinks, executables, gitlinks, adds, deletes, bunfig.toml/.env, and odd filenames before bun", () => {
+    const cases: Array<{ name: string; mutate: (gd: string, idx: string, seedSha: string) => void }> = [
+      {
+        name: "symlink 120000",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "120000", "mods/foo.json", "/etc/passwd"),
+      },
+      {
+        name: "executable 100755",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100755", "mods/foo.json", '{"id":"foo","v":"2"}\n'),
+      },
+      {
+        name: "gitlink 160000",
+        mutate: (gd, idx, seedSha) => putIndexEntry(gd, idx, "160000", seedSha, "mods/foo.json"),
+      },
+      {
+        name: "new file A",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100644", "mods/newmod.json", '{"id":"newmod"}\n'),
+      },
+      {
+        name: "deletion D",
+        mutate: (gd, idx) => removeIndexPath(gd, idx, "mods/foo.json"),
+      },
+      {
+        name: "bunfig.toml and .env",
+        mutate: (gd, idx) => {
+          putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+          putIndexBlob(gd, idx, "100644", "bunfig.toml", 'preload = ["./pwn.ts"]\n');
+          putIndexBlob(gd, idx, "100644", ".env", "BUN_CONFIG_VERBOSE_FETCH=1\n");
+        },
+      },
+      {
+        name: "filename with space",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100644", "mods/foo bar.json", "{}\n"),
+      },
+      {
+        name: "filename with embedded newline",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100644", "mods/foo\nbar.json", "{}\n"),
+      },
+      {
+        name: "filename with trailing newline",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100644", "mods/foo.json\n", "{}\n"),
+      },
+      {
+        name: "non-entry file modification",
+        mutate: (gd, idx) => putIndexBlob(gd, idx, "100644", "runtime.json", '{"v":"evil"}\n'),
+      },
+      {
+        name: "empty diff",
+        mutate: () => {},
+      },
+    ];
+
+    const h = createHarness();
+    try {
+      for (const tc of cases) {
+        const prSha = h.makeCommitFromIndex(h.seedSha, (gd, idx) => tc.mutate(gd, idx, h.seedSha));
+        h.setPullRef(42, prSha);
+        const r = h.run({ headSha: prSha });
+        expect(r.exitCode, `${tc.name}: ${r.stderr}${r.stdout}`).toBe(0);
+        expect(r.bunCalled, tc.name).toBe(false);
+        expect(r.ghCalls.filter((c) => c.startsWith("pr merge ")), tc.name).toEqual([]);
+        expect(r.ghCalls.filter((c) => c.startsWith("workflow run ")), tc.name).toEqual([]);
+        expect(existsSync(join(h.work, "bunfig.toml")), tc.name).toBe(false);
+        expect(existsSync(join(h.work, ".env")), tc.name).toBe(false);
+      }
+    } finally {
+      h.cleanup();
+    }
+
+    // Also test a modified (M) file whose name contains a space or newline (already on main).
+    const hOdd = createHarness();
+    try {
+      const baseWithOdd = hOdd.advanceMain({ "mods/foo bar.json": '{"v":1}\n' });
+      const prSha = hOdd.makeCommitFromIndex(baseWithOdd, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo bar.json", '{"v":2}\n');
+      });
+      hOdd.setPullRef(42, prSha);
+      const r = hOdd.run({ headSha: prSha });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(false);
+      expect(r.stdout).toContain("outside registry entries");
+      expect(r.stdout).not.toContain("foo bar.json");
+    } finally {
+      hOdd.cleanup();
+    }
+  }, 30_000);
+
+  test("handles stale PRs, removed owners, unrelated histories, and unexpected workspace bunfig.toml", () => {
+    // Stale PR touching the same file as main (including a removed owner) stops before bun.
+    const hSame = createHarness();
+    try {
+      const prSha = hSame.makeCommitFromIndex(hSame.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","owners":["alice"],"v":"2"}\n');
+      });
+      hSame.advanceMain({ "mods/foo.json": '{"id":"foo","owners":["Hona"],"v":"1"}\n' });
+      hSame.setPullRef(42, prSha);
+      const r = hSame.run({ headSha: prSha });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(false);
+      expect(r.stdout).toContain("also changed on main since merge base");
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toEqual([]);
+    } finally {
+      hSame.cleanup();
+    }
+
+    // Stale PR touching a different file stays on current trusted main (never old fork base).
+    const hDiff = createHarness();
+    try {
+      const prSha = hDiff.makeCommitFromIndex(hDiff.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","owners":["alice"],"v":"2"}\n');
+      });
+      const newMain = hDiff.advanceMain({
+        "mods/bar.json": '{"id":"bar","owners":["bob"],"v":"99"}\n',
+        "runtime.json": '{"v":"main-2"}\n',
+        "scripts/validate.ts": "export const V = 'trusted-main-2';\n",
+      });
+      hDiff.setPullRef(42, prSha);
+      const r = hDiff.run({ headSha: prSha });
+      expect(r.exitCode, r.stderr + r.stdout).toBe(0);
+      expect(r.bunCalled).toBe(true);
+      expect(r.bunMeta?.runtimeJson).toBe('{"v":"main-2"}');
+      expect(r.bunMeta?.barJson).toBe('{"id":"bar","owners":["bob"],"v":"99"}');
+      expect(r.bunMeta?.trustedValidate).toBe("export const V = 'trusted-main-2';");
+      expect(r.bunMeta?.args).toContain(newMain);
+      expect(r.bunMeta?.diffNameStatus).toBe("M\tmods/foo.json");
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toHaveLength(1);
+    } finally {
+      hDiff.cleanup();
+    }
+
+    // Removed owner (validator returns auto_merge_eligible: false) does not merge.
+    const hRemoved = createHarness();
+    try {
+      const prSha = hRemoved.makeCommitFromIndex(hRemoved.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","owners":["Hona"],"v":"2"}\n');
+      });
+      hRemoved.setPullRef(42, prSha);
+      const r = hRemoved.run({
+        headSha: prSha,
+        bunResult: {
+          ok: true,
+          auto_merge_eligible: false,
+          reason: "author 'alice' is not a listed owner of mods/foo.json",
+          checked: 4,
+          errors: [],
+          warnings: [],
+        },
+      });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(true);
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toEqual([]);
+      expect(r.stdout).toContain("not a listed owner");
+    } finally {
+      hRemoved.cleanup();
+    }
+
+    // Unrelated history (orphan commit) stops before bun.
+    const hOrphan = createHarness();
+    try {
+      const orphanSha = hOrphan.makeCommitFromIndex(null, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+      });
+      hOrphan.setPullRef(42, orphanSha);
+      const r = hOrphan.run({ headSha: orphanSha });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(false);
+      expect(r.stdout).toContain("no merge base");
+    } finally {
+      hOrphan.cleanup();
+    }
+
+    // Unexpected bunfig.toml in workspace aborts before bun.
+    const hBf = createHarness();
+    try {
+      const prSha = hBf.makeCommitFromIndex(hBf.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+      });
+      hBf.setPullRef(42, prSha);
+      const r = hBf.run({ headSha: prSha, plantWorkspaceBunfig: true });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(false);
+      expect(r.stdout).toContain("unexpected bunfig.toml or .env");
+    } finally {
+      hBf.cleanup();
+    }
+  }, 30_000);
+
+  test("guards against TOCTOU (force-push and concurrent main move)", () => {
+    // Force-push mid-run: FETCH_HEAD != HEAD_SHA.
+    const hFp = createHarness();
+    try {
+      const sha1 = hFp.makeCommitFromIndex(hFp.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+      });
+      const sha2 = hFp.makeCommitFromIndex(hFp.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"3"}\n');
+      });
+      hFp.setPullRef(42, sha2);
+      const r = hFp.run({ headSha: sha1 });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(false);
+      expect(r.stdout).toContain("head moved");
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toEqual([]);
+    } finally {
+      hFp.cleanup();
+    }
+
+    // main moved during validation: ls-remote blocks merge and dispatch.
+    const hMove = createHarness();
+    try {
+      const prSha = hMove.makeCommitFromIndex(hMove.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+      });
+      hMove.setPullRef(42, prSha);
+      const r = hMove.run({ headSha: prSha, moveMainDuringBun: true });
+      expect(r.exitCode).toBe(0);
+      expect(r.bunCalled).toBe(true);
+      expect(r.stdout).toContain("main moved");
+      expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toEqual([]);
+      expect(r.ghCalls.filter((c) => c.startsWith("workflow run "))).toEqual([]);
+    } finally {
+      hMove.cleanup();
+    }
+
+  }, 30_000);
+
+  test("rejects invalid inputs, drafts, bots, and mismatched PR lookups", () => {
+    // Invalid inputs exit 0 without calling gh.
+    const hIn = createHarness();
+    try {
+      for (const bad of [
+        { headOwner: "" },
+        { headBranch: "" },
+        { headSha: "not-a-sha" },
+        { headSha: "A".repeat(40) },
+        { headOwner: "bad/owner" },
+        { headBranch: "bad\nbranch" },
+      ]) {
+        const r = hIn.run(bad);
+        expect(r.exitCode, JSON.stringify(bad)).toBe(0);
+        expect(r.ghCalls, JSON.stringify(bad)).toEqual([]);
+        expect(r.bunCalled, JSON.stringify(bad)).toBe(false);
+      }
+
+      // PR lookup filter rejections: draft, closed, wrong base, wrong owner, wrong branch, bot, duplicate, bad number.
+      const basePr = {
+        number: 42,
+        state: "open",
+        draft: false,
+        base: { ref: "main" },
+        head: { sha: hIn.seedSha, ref: "update-foo", repo: { owner: { login: "alice" } } },
+        user: { login: "alice", type: "User" },
+      };
+      const badLists: unknown[] = [
+        [],
+        [{ ...basePr, draft: true }],
+        [{ ...basePr, state: "closed" }],
+        [{ ...basePr, base: { ref: "release" } }],
+        [{ ...basePr, head: { ...basePr.head, repo: { owner: { login: "evil" } } } }],
+        [{ ...basePr, head: { ...basePr.head, repo: null } }],
+        [{ ...basePr, head: { ...basePr.head, ref: "other" } }],
+        [{ ...basePr, user: { login: "dependabot[bot]", type: "Bot" } }],
+        [{ ...basePr, user: { login: "--flag", type: "User" } }],
+        [{ ...basePr, number: 0 }],
+        [basePr, { ...basePr, number: 43 }],
+      ];
+      for (const prList of badLists) {
+        const r = hIn.run({ prList });
+        expect(r.exitCode).toBe(0);
+        expect(r.bunCalled).toBe(false);
+        expect(r.ghCalls.filter((c) => c.startsWith("pr merge "))).toEqual([]);
+      }
+    } finally {
+      hIn.cleanup();
+    }
+
+  }, 30_000);
+
+  test("fails closed on bad validator output, sanitizes workflow commands, and handles merge/dispatch errors", () => {
+    // Validator failure modes and workflow-command sanitization.
+    const valCases = [
+      {
+        name: "ok=false exit=1 with workflow command injection",
+        bunExit: 1,
+        bunResult: {
+          ok: false,
+          auto_merge_eligible: false,
+          reason: "bad\n::error::injected-reason",
+          checked: 4,
+          errors: ["::add-mask::secret\n::error::injected-err"],
+          warnings: [],
+        },
+        bunStderr: "::error::injected-stderr\n",
+      },
+      {
+        name: "ok=false exit=0 even if auto_merge_eligible=true",
+        bunExit: 0,
+        bunResult: { ok: false, auto_merge_eligible: true, reason: "bug", errors: [], warnings: [] },
+      },
+      {
+        name: "ok=true exit=1",
+        bunExit: 1,
+        bunResult: { ok: true, auto_merge_eligible: true, reason: "bug", errors: [], warnings: [] },
+      },
+      {
+        name: "non-boolean ok string",
+        bunExit: 0,
+        bunResult: { ok: "true", auto_merge_eligible: true, reason: "bug", errors: [], warnings: [] },
+      },
+      {
+        name: "non-JSON output",
+        bunExit: 1,
+        bunRawStdout: "fatal: boom\n",
+      },
+      {
+        name: "two JSON objects",
+        bunExit: 0,
+        bunRawStdout: '{"ok":true,"auto_merge_eligible":true}\n{"ok":true,"auto_merge_eligible":true}\n',
+      },
+    ];
+    const hVal = createHarness();
+    try {
+      const prSha = hVal.makeCommitFromIndex(hVal.seedSha, (gd, idx) => {
+        putIndexBlob(gd, idx, "100644", "mods/foo.json", '{"id":"foo","v":"2"}\n');
+      });
+      hVal.setPullRef(42, prSha);
+      for (const vc of valCases) {
+        git(hVal.work, ["checkout", "-q", "-f", "main"]);
+        const r = hVal.run({
+          headSha: prSha,
+          bunExit: vc.bunExit,
+          bunResult: vc.bunResult,
+          bunRawStdout: vc.bunRawStdout,
+          bunStderr: vc.bunStderr,
+        });
+        expect(r.exitCode, `${vc.name}: ${r.stderr}${r.stdout}`).toBe(0);
+        expect(r.ghCalls.filter((c) => c.startsWith("pr merge ")), vc.name).toEqual([]);
+        expect(r.ghCalls.filter((c) => c.startsWith("workflow run ")), vc.name).toEqual([]);
+        expect(r.stdout, vc.name).not.toContain("::");
+      }
+      // Merge failure does not dispatch build-clots.yml; dispatch failure warns and exits 0.
+      git(hVal.work, ["checkout", "-q", "-f", "main"]);
+      const rFailMerge = hVal.run({ headSha: prSha, failMerge: true });
+      expect(rFailMerge.exitCode).not.toBe(0);
+      expect(rFailMerge.ghCalls.filter((c) => c.startsWith("workflow run "))).toEqual([]);
+
+      git(hVal.work, ["checkout", "-q", "-f", "main"]);
+      const rFailDisp = hVal.run({ headSha: prSha, failDispatch: true });
+      expect(rFailDisp.exitCode).toBe(0);
+      expect(rFailDisp.stdout).toContain("::warning::Could not start the .clot build for foo");
+    } finally {
+      hVal.cleanup();
+    }
+  }, 30_000);
 });

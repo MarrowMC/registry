@@ -34,10 +34,13 @@ import {
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
-import { inflateRawSync } from "node:zlib";
 import {
+  ASSET_LAYER_PREFIXES,
   blake3Hex,
   CLOT_LAYER_KINDS,
+  crc32,
+  fetchAllowedSource,
+  inspectZipCentralDirectory,
   isAllowedDownloadUrl,
   isSdkDepId,
   isTrustedClotUrl,
@@ -47,11 +50,16 @@ import {
   isValidDepReq,
   isValidSdkOpCounts,
   MAX_CLOT_BYTES,
+  MAX_CODE_BYTES,
+  MAX_CODE_ZIP_ENTRIES,
+  MAX_LAYER_BYTES,
   MAX_MOD_DEPS,
+  MAX_ZIP_ENTRIES,
   maxZipEntriesForLayer,
   type ModDepSpec,
+  readResponseBytesBounded,
+  readZipEntryBytesSafe,
   scanClotBinary,
-  scanZipSafety,
   SDK_SCHEMA_HASH_RE,
   TRUSTED_CLOT_URL_PREFIX,
 } from "./validate.ts";
@@ -1292,96 +1300,45 @@ export function extractZipSafe(
   buf: Uint8Array,
   outDir: string,
   requireManifest: boolean,
-  maxEntries?: number
+  maxEntries: number = requireManifest ? MAX_CODE_ZIP_ENTRIES : MAX_ZIP_ENTRIES,
+  allowedPrefixes?: readonly string[]
 ): number {
-  const scanErrs = scanZipSafety(buf, requireManifest, maxEntries);
-  if (scanErrs.length > 0) {
-    throw new Error(`ZIP safety scan failed: ${scanErrs.join("; ")}`);
+  // Reuse validate.ts's exact EOCD, central-directory, LFH, and CRC-32 parser so
+  // extraction can never diverge from the validated archive view.
+  const { errs, cdOff, entries } = inspectZipCentralDirectory(buf, requireManifest, maxEntries, allowedPrefixes);
+  if (errs.length > 0) {
+    throw new Error(`ZIP safety scan failed: ${errs.join("; ")}`);
   }
   const root = resolve(outDir);
   mkdirSync(root, { recursive: true });
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  let eocd = -1;
-  const minOff = Math.max(0, buf.length - 65557);
-  for (let i = buf.length - 22; i >= minOff; i--) {
-    if (dv.getUint32(i, true) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error("missing ZIP EOCD");
-  const count = dv.getUint16(eocd + 10, true);
-  let pos = dv.getUint32(eocd + 16, true);
-  const dec = new TextDecoder("utf-8", { fatal: true });
   let totalWritten = 0;
   let filesWritten = 0;
 
-  for (let i = 0; i < count; i++) {
-    if (pos + 46 > buf.length || dv.getUint32(pos, true) !== 0x02014b50) {
-      throw new Error(`corrupt ZIP central directory entry ${i}`);
+  for (const entry of entries) {
+    const name = entry.name;
+    if (allowedPrefixes && allowedPrefixes.length > 0 && !allowedPrefixes.some((p) => name.startsWith(p))) {
+      throw new Error(`disallowed ZIP entry path: ${name}`);
     }
-    const method = dv.getUint16(pos + 10, true);
-    const compSize = dv.getUint32(pos + 20, true);
-    const uncompSize = dv.getUint32(pos + 24, true);
-    const nameLen = dv.getUint16(pos + 28, true);
-    const extraLen = dv.getUint16(pos + 30, true);
-    const commentLen = dv.getUint16(pos + 32, true);
-    const extAttrs = dv.getUint32(pos + 38, true);
-    const lfhOff = dv.getUint32(pos + 42, true);
-    const unixMode = (extAttrs >>> 16) & 0xf000;
-    if (unixMode === 0xa000) throw new Error(`symlink ZIP entry ${i} refused`);
-    const name = dec.decode(buf.subarray(pos + 46, pos + 46 + nameLen));
-    pos += 46 + nameLen + extraLen + commentLen;
-
-    if (
-      !name ||
-      name.startsWith("/") ||
-      name.includes("\\") ||
-      name.includes(":") ||
-      name.includes("\0") ||
-      name.split("/").some((s) => s === ".." || s === ".")
-    ) {
-      throw new Error(`unsafe ZIP entry path: ${name}`);
-    }
-    const isDir = name.endsWith("/");
-    const cleanRel = isDir ? name.slice(0, -1) : name;
+    const cleanRel = entry.isDir ? name.slice(0, -1) : name;
     if (!cleanRel) continue;
     const dest = resolve(root, cleanRel);
     if (!dest.startsWith(root + sep)) {
       throw new Error(`ZIP path escapes target directory: ${name}`);
     }
-    if (isDir) {
+    if (entry.isDir) {
       mkdirSync(dest, { recursive: true });
       continue;
     }
-    if (lfhOff + 30 > buf.length || dv.getUint32(lfhOff, true) !== 0x04034b50) {
-      throw new Error(`corrupt ZIP local file header for ${name}`);
-    }
-    const lfhNameLen = dv.getUint16(lfhOff + 26, true);
-    const lfhExtraLen = dv.getUint16(lfhOff + 28, true);
-    const dataStart = lfhOff + 30 + lfhNameLen + lfhExtraLen;
-    if (dataStart + compSize > buf.length) {
-      throw new Error(`truncated ZIP data for ${name}`);
-    }
-    totalWritten += uncompSize;
+    totalWritten += entry.uncompSize;
     if (totalWritten > MAX_TOTAL_UNCOMP) {
       throw new Error("ZIP total uncompressed bytes exceed cap");
     }
-    const comp = buf.subarray(dataStart, dataStart + compSize);
-    let data: Uint8Array;
-    if (method === 0) {
-      if (compSize !== uncompSize) throw new Error(`stored ZIP size mismatch for ${name}`);
-      data = comp;
-    } else if (method === 8) {
-      data = inflateRawSync(comp, { maxOutputLength: uncompSize });
-    } else {
-      throw new Error(`unsupported ZIP compression method ${method} for ${name}`);
-    }
-    if (data.length !== uncompSize) {
-      throw new Error(`ZIP uncompressed size mismatch for ${name} (expected ${uncompSize}, got ${data.length})`);
+    const read = readZipEntryBytesSafe(buf, cdOff, entry, MAX_TOTAL_UNCOMP);
+    if (!read.ok) {
+      throw new Error(read.error);
     }
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, data);
+    writeFileSync(dest, read.data);
     filesWritten++;
   }
   return filesWritten;
@@ -1405,6 +1362,11 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
   layers.sort((a: any, b: any) => (a.kind === "code" ? -1 : b.kind === "code" ? 1 : 0));
 
   for (const layer of layers) {
+    const isCode = layer.kind === "code";
+    const maxBytes = isCode ? MAX_CODE_BYTES : MAX_LAYER_BYTES;
+    if (!Number.isSafeInteger(layer.size) || layer.size <= 0 || layer.size > maxBytes) {
+      throw new Error(`invalid ${layer.kind} layer size: ${String(layer.size)}`);
+    }
     let bytes: Uint8Array | null = null;
     let lastErr = "no mirror URL";
     for (const url of layer.urls ?? []) {
@@ -1412,16 +1374,36 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
         lastErr = `disallowed URL ${url}`;
         continue;
       }
-      const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(120_000) });
+      const fetchErrs: string[] = [];
+      const res = await fetchAllowedSource(url, `${modId}@${version}`, fetchErrs, fetch, 120_000);
+      if (!res) {
+        lastErr = fetchErrs.join("; ") || `failed to fetch ${url}`;
+        continue;
+      }
       if (!res.ok) {
+        try {
+          await res.body?.cancel();
+        } catch {
+          // Ignore cancellation errors on error responses.
+        }
         lastErr = `HTTP ${res.status} from ${url}`;
         continue;
       }
       if (new URL(res.url || url).protocol !== "https:") {
+        try {
+          await res.body?.cancel();
+        } catch {
+          // Ignore cancellation errors.
+        }
         lastErr = `redirect downgraded from HTTPS for ${url}`;
         continue;
       }
-      const buf = new Uint8Array(await res.arrayBuffer());
+      const readRes = await readResponseBytesBounded(res, maxBytes);
+      if (!readRes.ok) {
+        lastErr = `downloaded layer exceeds size cap (${readRes.observedBytes} > ${maxBytes})`;
+        continue;
+      }
+      const buf = readRes.bytes;
       if (buf.length !== layer.size) {
         lastErr = `size mismatch for ${url} (expected ${layer.size}, got ${buf.length})`;
         continue;
@@ -1435,7 +1417,10 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
       break;
     }
     if (!bytes) throw new Error(`failed to fetch ${layer.kind} layer: ${lastErr}`);
-    const n = extractZipSafe(bytes, outDir, layer.kind === "code", maxZipEntriesForLayer(layer.kind));
+    // Restrict non-code layers to assets/ and data/ so they can never overwrite
+    // marrow.blood, package.blood, or .blood sources extracted from the code layer.
+    const allowedPrefixes = isCode ? undefined : ASSET_LAYER_PREFIXES;
+    const n = extractZipSafe(bytes, outDir, isCode, maxZipEntriesForLayer(layer.kind), allowedPrefixes);
     console.log(`extracted ${layer.kind} (${n} files, ${bytes.length} B, blake3=${layer.blake3})`);
   }
 }
@@ -2107,11 +2092,13 @@ function makeStoredZip(entries: Array<{ name: string; data: Uint8Array; symlink?
   let off = 0;
   for (const e of entries) {
     const nb = enc.encode(e.name);
+    const dataCrc = crc32(e.data);
     const lfh = new Uint8Array(30 + nb.length + e.data.length);
     const ldv = new DataView(lfh.buffer);
     ldv.setUint32(0, 0x04034b50, true);
     ldv.setUint16(4, 20, true);
     ldv.setUint16(8, 0, true);
+    ldv.setUint32(14, dataCrc, true);
     ldv.setUint32(18, e.data.length, true);
     ldv.setUint32(22, e.data.length, true);
     ldv.setUint16(26, nb.length, true);
@@ -2125,6 +2112,7 @@ function makeStoredZip(entries: Array<{ name: string; data: Uint8Array; symlink?
     cdv.setUint16(4, 0x0314, true);
     cdv.setUint16(6, 20, true);
     cdv.setUint16(10, 0, true);
+    cdv.setUint32(16, dataCrc, true);
     cdv.setUint32(20, e.data.length, true);
     cdv.setUint32(24, e.data.length, true);
     cdv.setUint16(28, nb.length, true);

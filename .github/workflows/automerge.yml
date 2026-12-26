@@ -5,17 +5,23 @@ on:
     workflows: ["Validate"]
     types: [completed]
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   automerge:
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.repository == 'MarrowMC/registry' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: automerge-main
+      cancel-in-progress: false
+      queue: max
     steps:
-      # Always run the trusted validator from main, never from the PR head.
+      # Always stay on trusted main and run the trusted validator from main, never a PR checkout.
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -25,37 +31,243 @@ jobs:
       - uses: oven-sh/setup-bun@v2
 
       - name: Check eligibility and squash-merge
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          PR_JSON="$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" --jq '.[0] // empty')"
-          if [ -z "$PR_JSON" ]; then
-            echo "No open PR found for ${HEAD_SHA}"
+
+          # 1. Validate workflow_run metadata strictly (deleted forks produce an empty HEAD_OWNER).
+          if ! [[ "${HEAD_SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Skipping: invalid HEAD_SHA.\n'
             exit 0
           fi
-          PR_NUM="$(echo "$PR_JSON" | jq -r '.number')"
-          PR_STATE="$(echo "$PR_JSON" | jq -r '.state')"
-          PR_DRAFT="$(echo "$PR_JSON" | jq -r '.draft')"
-          PR_AUTHOR="$(echo "$PR_JSON" | jq -r '.user.login')"
-          BASE_SHA="$(echo "$PR_JSON" | jq -r '.base.sha')"
-          if [ "$PR_STATE" != "open" ] || [ "$PR_DRAFT" = "true" ]; then
-            echo "PR #${PR_NUM} is not an open non-draft PR."
+          if [ -z "${HEAD_OWNER:-}" ] || [ -z "${HEAD_BRANCH:-}" ]; then
+            printf 'Skipping: missing head repository owner or branch (fork may be deleted).\n'
+            exit 0
+          fi
+          if ! [[ "$HEAD_OWNER" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
+            printf 'Skipping: invalid HEAD_OWNER.\n'
+            exit 0
+          fi
+          if [ "${#HEAD_BRANCH}" -gt 255 ] || [[ "$HEAD_BRANCH" =~ [[:cntrl:]] ]]; then
+            printf 'Skipping: invalid HEAD_BRANCH.\n'
+            exit 0
+          fi
+          if ! [[ "${REPO:-}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            printf 'Skipping: invalid REPO.\n'
             exit 0
           fi
 
-          # Copy trusted validator outside the repo before inspecting the PR commit.
+          # 2. Look up the open PR by owner:branch (commits/{sha}/pulls omits open fork PRs).
+          # GitHub permits at most one open PR per (base, head); require an exact unique match.
+          PR_LIST="$(gh api -X GET "repos/${REPO}/pulls" \
+            -f state=open \
+            -f base=main \
+            -f per_page=100 \
+            -f "head=${HEAD_OWNER}:${HEAD_BRANCH}")"
+          MATCHES="$(printf '%s' "$PR_LIST" | jq -c \
+            --arg sha "$HEAD_SHA" \
+            --arg owner "$HEAD_OWNER" \
+            --arg branch "$HEAD_BRANCH" \
+            '[.[] | select(
+              .state == "open"
+              and .draft == false
+              and .base.ref == "main"
+              and .head.sha == $sha
+              and .head.repo != null
+              and .head.repo.owner.login == $owner
+              and .head.ref == $branch
+              and .user != null
+              and .user.type == "User"
+              and (.user.login | type == "string" and length > 0)
+            )]')"
+          MATCH_COUNT="$(printf '%s' "$MATCHES" | jq -r 'length')"
+          if [ "$MATCH_COUNT" -ne 1 ]; then
+            printf 'No unique eligible open non-draft PR found for %s (matches=%s).\n' "$HEAD_SHA" "$MATCH_COUNT"
+            exit 0
+          fi
+          PR_JSON="$(printf '%s' "$MATCHES" | jq -c '.[0]')"
+          PR_NUM="$(printf '%s' "$PR_JSON" | jq -r '.number')"
+          PR_AUTHOR="$(printf '%s' "$PR_JSON" | jq -r '.user.login')"
+          if ! [[ "$PR_NUM" =~ ^[1-9][0-9]*$ ]]; then
+            printf 'Skipping: invalid PR number.\n'
+            exit 0
+          fi
+          if ! [[ "$PR_AUTHOR" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
+            printf 'Skipping: invalid PR author login for PR #%s.\n' "$PR_NUM"
+            exit 0
+          fi
+
+          # Always compare against current main, never the stale base.sha recorded on the PR.
+          BASE_SHA="$(git rev-parse HEAD)"
+          if ! [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Skipping: invalid BASE_SHA.\n'
+            exit 0
+          fi
+
+          # 3. Fetch the PR ref and verify it has not been force-pushed since Validate ran.
+          if ! git fetch --quiet --no-tags origin "pull/${PR_NUM}/head"; then
+            printf 'Skipping: could not fetch pull/%s/head.\n' "$PR_NUM"
+            exit 0
+          fi
+          FETCHED_SHA="$(git rev-parse FETCH_HEAD)"
+          if [ "$FETCHED_SHA" != "$HEAD_SHA" ]; then
+            printf 'Skipping: PR #%s head moved (%s != %s).\n' "$PR_NUM" "$FETCHED_SHA" "$HEAD_SHA"
+            exit 0
+          fi
+
+          # Require a single merge base (reject unrelated histories and criss-cross merges).
+          MERGE_BASES_FILE="$RUNNER_TEMP/merge_bases.txt"
+          if ! git merge-base --all "$BASE_SHA" "$HEAD_SHA" > "$MERGE_BASES_FILE"; then
+            printf 'Manual review required: PR #%s has no merge base with main.\n' "$PR_NUM"
+            exit 0
+          fi
+          MERGE_BASES=()
+          mapfile -t MERGE_BASES < "$MERGE_BASES_FILE"
+          if [ "${#MERGE_BASES[@]}" -ne 1 ] || ! [[ "${MERGE_BASES[0]}" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Manual review required: PR #%s does not have a unique merge base with main (count=%s).\n' "$PR_NUM" "${#MERGE_BASES[@]}"
+            exit 0
+          fi
+          MERGE_BASE="${MERGE_BASES[0]}"
+
+          # 4. Require a non-empty, NUL-delimited list of 100644 -> 100644 modifications (M)
+          # touching only existing registry entry JSON files. Never print rejected paths raw.
+          DIFF_FILE="$RUNNER_TEMP/pr_diff.raw"
+          git diff --raw --no-renames -z "${BASE_SHA}...${HEAD_SHA}" > "$DIFF_FILE"
+          CHANGED_FILES=()
+          META=""
+          while IFS= read -r -d '' META; do
+            if ! IFS= read -r -d '' FILE; then
+              printf 'Manual review required: malformed diff record for PR #%s.\n' "$PR_NUM"
+              exit 0
+            fi
+            if ! [[ "$META" =~ ^:([0-9]{6})\ ([0-9]{6})\ [0-9a-f]+\ [0-9a-f]+\ ([A-Z])$ ]]; then
+              printf 'Manual review required: unexpected diff metadata for PR #%s.\n' "$PR_NUM"
+              exit 0
+            fi
+            SRC_MODE="${BASH_REMATCH[1]}"
+            DST_MODE="${BASH_REMATCH[2]}"
+            STATUS="${BASH_REMATCH[3]}"
+            if [ "$SRC_MODE" != "100644" ] || [ "$DST_MODE" != "100644" ] || [ "$STATUS" != "M" ]; then
+              printf 'Manual review required: PR #%s contains a non-100644 or non-modify change (src=%s dst=%s status=%s).\n' \
+                "$PR_NUM" "$SRC_MODE" "$DST_MODE" "$STATUS"
+              exit 0
+            fi
+            if [[ "$FILE" == *$'\n'* ]] || ! [[ "$FILE" =~ ^(mods|packs|shaders)/[a-z][a-z0-9-]{1,62}\.json$ ]]; then
+              printf 'Manual review required: PR #%s changes a path outside registry entries.\n' "$PR_NUM"
+              exit 0
+            fi
+            CHANGED_FILES+=("$FILE")
+            META=""
+          done < "$DIFF_FILE"
+          if [ -n "$META" ]; then
+            printf 'Manual review required: truncated diff output for PR #%s.\n' "$PR_NUM"
+            exit 0
+          fi
+          if [ "${#CHANGED_FILES[@]}" -eq 0 ]; then
+            printf 'Manual review required: PR #%s has no changed files.\n' "$PR_NUM"
+            exit 0
+          fi
+
+          # Reject if main also modified any of the same files since MERGE_BASE so the
+          # overlaid tree is byte-identical to what GitHub's squash-merge produces.
+          MAX_ENTRY_BYTES=4194304
+          for FILE in "${CHANGED_FILES[@]}"; do
+            if ! git diff --quiet "$MERGE_BASE" "$BASE_SHA" -- "$FILE"; then
+              printf 'Manual review required: %s also changed on main since merge base; rebase required.\n' "$FILE"
+              exit 0
+            fi
+            if [ ! -f "$FILE" ] || [ -L "$FILE" ]; then
+              printf 'Manual review required: %s is not a regular file on main.\n' "$FILE"
+              exit 0
+            fi
+            OBJ_TYPE="$(git cat-file -t "${HEAD_SHA}:${FILE}")"
+            OBJ_SIZE="$(git cat-file -s "${HEAD_SHA}:${FILE}")"
+            if [ "$OBJ_TYPE" != "blob" ] || ! [[ "$OBJ_SIZE" =~ ^[0-9]+$ ]] || [ "$OBJ_SIZE" -gt "$MAX_ENTRY_BYTES" ]; then
+              printf 'Manual review required: %s is not a valid bounded blob.\n' "$FILE"
+              exit 0
+            fi
+          done
+
+          # 5. Stay on trusted main (never check out HEAD_SHA) so bunfig.toml, .env, scripts/,
+          # runtime.json, and all other files remain current trusted main.
+          if [ -e bunfig.toml ] || [ -L bunfig.toml ] || [ -e .env ] || [ -L .env ]; then
+            printf 'Manual review required: unexpected bunfig.toml or .env in workspace.\n'
+            exit 0
+          fi
           cp scripts/validate.ts "$RUNNER_TEMP/trusted_validate.ts"
-          git fetch --no-tags origin "pull/${PR_NUM}/head:pr-head"
-          git checkout --detach pr-head
+          git checkout --quiet --detach "$BASE_SHA"
+          for FILE in "${CHANGED_FILES[@]}"; do
+            git cat-file blob "${HEAD_SHA}:${FILE}" > "$FILE"
+          done
+          git add -- "${CHANGED_FILES[@]}"
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            -c commit.gpgsign=false \
+            commit --quiet --no-verify -m "temp: validate PR #${PR_NUM}"
 
-          RESULT="$(bun "$RUNNER_TEMP/trusted_validate.ts" --base "$BASE_SHA" --author "$PR_AUTHOR" --fetch-new --json)"
-          echo "$RESULT"
-          ELIGIBLE="$(echo "$RESULT" | jq -r '.auto_merge_eligible')"
-          if [ "$ELIGIBLE" = "true" ]; then
+          # 6. Run the trusted validator with tokens stripped and .env/auto-install/macros disabled.
+          RESULT_FILE="$RUNNER_TEMP/validate_result.json"
+          STDERR_FILE="$RUNNER_TEMP/validate_stderr.log"
+          set +e
+          env -u GH_TOKEN -u GITHUB_TOKEN -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN \
+            bun --no-env-file --no-install --no-macros \
+            "$RUNNER_TEMP/trusted_validate.ts" \
+            --base "$BASE_SHA" --author "$PR_AUTHOR" --fetch-new --json \
+            > "$RESULT_FILE" 2> "$STDERR_FILE"
+          VAL_RC=$?
+          set -e
+
+          if [ -s "$STDERR_FILE" ]; then
+            printf 'Validator stderr (sanitized):\n'
+            head -c 8192 "$STDERR_FILE" | tr '\r\000-\010\013\014\016-\037\177' ' ' | sed 's/::/: :/g; s/^/  /'
+            printf '\n'
+          fi
+
+          if ! jq -se 'length == 1 and (.[0] | type == "object" and (.ok | type == "boolean") and (.auto_merge_eligible | type == "boolean"))' "$RESULT_FILE" >/dev/null 2>&1; then
+            printf 'Manual review required: validator did not return valid JSON (exit=%s).\n' "$VAL_RC"
+            exit 0
+          fi
+
+          OK="$(jq -r '.ok' "$RESULT_FILE")"
+          ELIGIBLE="$(jq -r '.auto_merge_eligible' "$RESULT_FILE")"
+          CHECKED="$(jq -r '.checked // 0 | if type == "number" then tostring else "0" end' "$RESULT_FILE")"
+          ERR_COUNT="$(jq -r '.errors // [] | if type == "array" then length else 1 end' "$RESULT_FILE")"
+          WARN_COUNT="$(jq -r '.warnings // [] | if type == "array" then length else 0 end' "$RESULT_FILE")"
+          REASON="$(jq -r '(.reason // "unspecified") | tostring | .[0:500] | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A") | gsub("[[:cntrl:]]"; " ") | gsub("::"; ": :")' "$RESULT_FILE")"
+          printf 'Validator result: exit=%s ok=%s auto_merge_eligible=%s checked=%s errors=%s warnings=%s reason=%s\n' \
+            "$VAL_RC" "$OK" "$ELIGIBLE" "$CHECKED" "$ERR_COUNT" "$WARN_COUNT" "$REASON"
+
+          if [ "$ERR_COUNT" -gt 0 ]; then
+            jq -r '(.errors // []) | if type == "array" then .[:20][] else empty end | tostring | .[0:500] | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A") | gsub("[[:cntrl:]]"; " ") | gsub("::"; ": :") | "  error: " + .' "$RESULT_FILE"
+          fi
+
+          # 7. Re-check main right before merging so a concurrent owner removal cannot slip past.
+          if [ "$VAL_RC" -eq 0 ] && [ "$OK" = "true" ] && [ "$ELIGIBLE" = "true" ] && [ "$ERR_COUNT" -eq 0 ]; then
+            REMOTE_MAIN="$(git ls-remote --heads origin refs/heads/main | awk 'NR==1 {print $1}')"
+            if [ "$REMOTE_MAIN" != "$BASE_SHA" ]; then
+              printf 'Manual review required: main moved from %s to %s during validation.\n' \
+                "$BASE_SHA" "${REMOTE_MAIN:-unknown}"
+              exit 0
+            fi
             gh pr merge "$PR_NUM" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+
+            # Merges made with GITHUB_TOKEN suppress push workflows, while workflow_dispatch still runs.
+            for FILE in "${CHANGED_FILES[@]}"; do
+              if [[ "$FILE" == mods/*.json ]]; then
+                MOD_ID="${FILE#mods/}"
+                MOD_ID="${MOD_ID%.json}"
+                if [[ "$MOD_ID" =~ ^[a-z][a-z0-9-]{1,62}$ ]]; then
+                  gh workflow run build-clots.yml --repo "$REPO" --ref main -f "mod_id=${MOD_ID}" \
+                    || printf '::warning::Could not start the .clot build for %s\n' "$MOD_ID"
+                fi
+              fi
+            done
           else
-            echo "Manual review required: $(echo "$RESULT" | jq -r '.reason')"
+            printf 'Manual review required: %s\n' "$REASON"
           fi
