@@ -433,7 +433,7 @@ const MCNT_DIR_SLOT_FLAGS = [
 const MCNT_KNOWN_MEXT_TAGS = new Set<number>([
   0x5645474d, 0x4745534d, 0x4a52504d, 0x3254494d, 0x4d41494d, 0x4c4b534d,
   0x544d534d, 0x4e54424d, 0x5041424d, 0x5054424d, 0x544f504d, 0x584e454d,
-  0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d,
+  0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d, 0x4c42564d,
 ]);
 const CONTENT_MCNT_SUBMOD_RE = /^mods\/([^/\\.][^/\\]*)\/content\.mcnt$/;
 const RESERVED_CONTENT_NAMESPACES = new Set<string>(["minecraft", "marrow", "c"]);
