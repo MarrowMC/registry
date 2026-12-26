@@ -70,8 +70,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.1/lumberjack-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c92ab3250435e37a03eecc07462a00c66ba7bfc6d3e169011782f002b6342f29",
+          "size": 852096,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lumberjack-0.0.1-c887837b601b/lumberjack-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     },
     {
       "version": "0.0.2",
@@ -96,8 +127,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.2/lumberjack-0.0.2.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "dc06238cd57c6cc9ff568c80b75584e352d255596f4d0517c1ddc94445844672",
+          "size": 870208,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lumberjack-0.0.2-c887837b601b/lumberjack-0.0.2-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     }
   ]
 }
