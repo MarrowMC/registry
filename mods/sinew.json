@@ -54,6 +54,25 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "He keeps his speed from jump to jump now, and needs about a quarter less time on parkour. He also stops at the end of ice, and plans anew when a block ahead of him disappears.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "bf0b76f350f301ff234276c93cfe8bdbd2a5cb748596981ab3e5fce2cb1c9c51",
+          "size": 111942,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.2/sinew-0.0.2.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
