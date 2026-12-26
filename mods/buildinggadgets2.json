@@ -217,6 +217,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-ab1cf759741a/buildinggadgets2-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6226cf499b78881fdd51539e0906783fe3ba533aade60a7b1dd1145af5e29a90",
+          "size": 2631808,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-c887837b601b/buildinggadgets2-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -374,6 +404,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-ab1cf759741a/buildinggadgets2-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "33af91fd90c1f60e48e18575984059830dba78ddc59bc34f93a6823ef47efdd0",
+          "size": 2631808,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-c887837b601b/buildinggadgets2-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

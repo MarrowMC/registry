@@ -211,6 +211,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-ab1cf759741a/particlerain-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "455fca41eff5822ad045157f38a2a9a4cc0492a7959b0f9d5a880832231aba9b",
+          "size": 2503680,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-c887837b601b/particlerain-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -365,6 +395,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.2-ab1cf759741a/particlerain-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a7e007ee1aca8d70d8513707bed55a67586ac329deef366052a37b318864454e",
+          "size": 2503552,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.2-c887837b601b/particlerain-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

@@ -309,6 +309,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-ab1cf759741a/farmersdelight-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "cd9a8426e205759934af14e6910da93583dc0752ae4d992d41267e87f96072ab",
+          "size": 7744320,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-c887837b601b/farmersdelight-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -468,6 +498,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.2-ab1cf759741a/farmersdelight-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c57acc25dd32f985b4c2c3f2129ff34b9a0fa550e28d5b6a13f0c981c4b23409",
+          "size": 7811904,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.2-c887837b601b/farmersdelight-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -626,6 +686,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.3-ab1cf759741a/farmersdelight-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "456bebc8721c53f9b7fd4b222bec1742e5fe0742ef0e68bd4698b9f47f6cd75f",
+          "size": 7813760,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.3-c887837b601b/farmersdelight-0.0.3-windows-x86_64.clot"
           ]
         }
       ]

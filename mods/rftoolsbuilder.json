@@ -217,6 +217,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-ab1cf759741a/rftoolsbuilder-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f8eea7e6a1592c192a15b2420c283e9b1c61ea05077d16ca4039cb573076bb94",
+          "size": 2927424,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-c887837b601b/rftoolsbuilder-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -314,6 +344,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.2-ab1cf759741a/rftoolsbuilder-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "698745e47eb878e18aa63e7fcd1672e704d25912d6d5b0f9007fb3baf50f311c",
+          "size": 2932032,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.2-c887837b601b/rftoolsbuilder-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
