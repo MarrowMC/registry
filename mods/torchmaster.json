@@ -305,6 +305,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-ab1cf759741a/torchmaster-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "5e10ad39ff0224f70231633307723f9f1359c1c0aa8e25d480ea3cbed89aff83",
+          "size": 1531456,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-c887837b601b/torchmaster-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -461,6 +491,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-ab1cf759741a/torchmaster-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "cc98993c6c73aaa8004c5d4b0b1bdad9dd8361dd0ddec1bdfad9c29c60eabbb4",
+          "size": 1531456,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-c887837b601b/torchmaster-0.0.2-linux-x86_64.clot"
           ]
         }
       ]
