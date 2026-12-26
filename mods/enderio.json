@@ -690,6 +690,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.4-ab1cf759741a/enderio-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "b7b949f43df04c91935e1825b38df91f01d2c1ed9186c0c3911591eb476145d3",
+          "size": 8631104,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.4-47c895948f10/enderio-0.0.4-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -1114,6 +1144,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.5-ab1cf759741a/enderio-0.0.5-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5fa445f0547ccfe58b2bbc7f0760ce7fe47ef71abbcfdc1a5583ec413ce4a208",
+          "size": 8635904,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.5-47c895948f10/enderio-0.0.5-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -1480,6 +1540,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.6-ab1cf759741a/enderio-0.0.6-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "353dc4ea346580380e0fdb54e7ed402d722fbf99de5499d55f98b93c65b56470",
+          "size": 8746496,
+          "sdk_schema_hash": "0x47C895948F105D80",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            4,
+            133,
+            86,
+            169,
+            165,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.11",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enderio-0.0.6-47c895948f10/enderio-0.0.6-windows-x86_64.clot"
           ]
         }
       ],
