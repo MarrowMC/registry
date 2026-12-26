@@ -303,6 +303,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-ab1cf759741a/constructionwand-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bf3861c4e81e94613be44d1806a43684e18ed84222ef5b94d15ad10f705d1d9d",
+          "size": 1770176,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-7f4f8c1ab3a1/constructionwand-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -458,6 +488,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-ab1cf759741a/constructionwand-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "113da1fe1b1c621b77adf0864bd204769bc010fbbbf8d3c0cf15623e7ce12aa7",
+          "size": 1770176,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-7f4f8c1ab3a1/constructionwand-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

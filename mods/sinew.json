@@ -52,8 +52,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.1/sinew-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "2883687a994b7606ee59791e4f6589f73d8074679c5f6d1f666d7775b903c4ed",
+          "size": 66752,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.1-7f4f8c1ab3a1/sinew-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x7F4F8C1AB3A125D2"
     },
     {
       "version": "0.0.2",
@@ -71,8 +102,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.2/sinew-0.0.2.marrow"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bfe71a8a2ff4b9d1718bb5da7b40ca9f79cdbf689dd8822043efbd574c23f866",
+          "size": 66752,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.2-7f4f8c1ab3a1/sinew-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x7F4F8C1AB3A125D2"
     }
   ]
 }

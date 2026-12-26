@@ -359,6 +359,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-ab1cf759741a/ukusarmorhud-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "0792bcb2956ab49fc4f77e7fb05c38896542ecc2359bb72973067a48ac4c018d",
+          "size": 1388160,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-7f4f8c1ab3a1/ukusarmorhud-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -512,6 +542,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-ab1cf759741a/ukusarmorhud-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "dd02d45b64da72253d0d5ddf8f2dc33e54ec43fa5fc0a7dc6a314aed8401554a",
+          "size": 1392128,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-7f4f8c1ab3a1/ukusarmorhud-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

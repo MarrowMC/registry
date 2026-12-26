@@ -104,8 +104,39 @@
           "urls": [
             "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.1/projecte-blood-assets-3523ca9c.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1e550b8c0d373da7f34dcb7455d9b3794d0ed63d8a5e62dd98b6f09732fcc113",
+          "size": 3667584,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-projecte-blood-0.0.1-7f4f8c1ab3a1/projecte-blood-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x7F4F8C1AB3A125D2"
     }
   ]
 }
