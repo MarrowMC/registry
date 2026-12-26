@@ -1084,6 +1084,7 @@ describe("external deps support on Marrow >= 0.3.10 (#106)", () => {
       expect(typeof rel.blood).toBe("string");
       expect(resolveRuntimeTarget(realRt, rel.version).blood_version).toBe(rel.blood);
     }
+    expect(resolveRuntimeTarget(realRt, "0.3.14").blood_version).toBe("0.0.23");
     expect(resolveRuntimeTarget(realRt, "0.3.13").blood_version).toBe("0.0.23");
     expect(resolveRuntimeTarget(realRt, "0.3.12").blood_version).toBe("0.0.23");
     expect(resolveRuntimeTarget(realRt, "0.3.11").blood_version).toBe("0.0.22");
