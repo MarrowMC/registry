@@ -170,9 +170,40 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-beeings-0.1.0-ab1cf759741a/beeings-0.1.0-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "fed871d2c74025cdccbcd9a6bfd8a226f6b3b6162ab754232b4382a2cb1a936e",
+          "size": 14817792,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-beeings-0.1.0-4318e46e5d79/beeings-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
-      "notes": "Initial Marrow release for Minecraft 26.4.1 (Marrow v0.3.9) with on-device pure-Blood BeeLLM, native Minecraft font speech bubbles, off-thread inference, and native mob directives."
+      "notes": "Initial Marrow release for Minecraft 26.4.1 (Marrow v0.3.9) with on-device pure-Blood BeeLLM, native Minecraft font speech bubbles, off-thread inference, and native mob directives.",
+      "sdk_schema_hash": "0x4318E46E5D79D369"
     }
   ]
 }
