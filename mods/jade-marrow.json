@@ -470,6 +470,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.34",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "Requires Marrow 0.3.14. Adds Narrate Target, Press and Toggle modes and optional key announcements. Requires active Minecraft system narration. Matching private v10 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "217f6ae9c455203f53a45716c7f49a6492126bc6b3eefa2a11facd8dbf536ae4",
+          "size": 107039,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.34/jade-marrow-0.0.34.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6d0f3d0e0870ed7252936dcb7b0798829d7eaffab3ea1cffca814b02406a5086",
+          "size": 132075,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.34/jade-marrow-assets-6d0f3d0e.zip"
+          ]
+        }
+      ]
     }
   ]
 }
