@@ -271,6 +271,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-ab1cf759741a/theoneprobe-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "603584e8c81cdf58e76962386cf4a2f2948a1ba47ecd1e5dadaa96992eb0d807",
+          "size": 1599360,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-7f4f8c1ab3a1/theoneprobe-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -425,6 +455,36 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-4300b5e946b6/theoneprobe-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "99ad9baa00e6d9037107c594f8eb8fe69e3e9548a9591b15859b761b434821b3",
+          "size": 1599872,
+          "sdk_schema_hash": "0x7F4F8C1AB3A125D2",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            185,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.14",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-7f4f8c1ab3a1/theoneprobe-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
