@@ -127,6 +127,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-ab1cf759741a/dynamictrees-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6f954f4a5e18bde0fd56c0e46224ed202002d74a127f80dbef472b3c729f4c05",
+          "size": 3004480,
+          "sdk_schema_hash": "0x4318E46E5D79D369",
+          "sdk_op_counts": [
+            41,
+            27,
+            4,
+            22,
+            6,
+            133,
+            86,
+            169,
+            168,
+            6,
+            18,
+            15,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.12",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-4318e46e5d79/dynamictrees-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }
