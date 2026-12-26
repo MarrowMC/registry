@@ -307,6 +307,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.1-ab1cf759741a/clientsort-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "aa8896c1353ba8b3d4e75ab2b778ee59424c66e9469c92d5b9d539447dded5b4",
+          "size": 1849216,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.1-c887837b601b/clientsort-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -464,6 +494,36 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-ab1cf759741a/clientsort-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ec7e21500df3e53a26d694a663800a17ba5432327d58775b388fe1cfc939adc9",
+          "size": 1858432,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-c887837b601b/clientsort-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

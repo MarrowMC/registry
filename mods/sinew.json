@@ -52,8 +52,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.1/sinew-0.0.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "cdc64ffc478981727cab024fe35580afabb6939a06dfa16594a09c27c02a0dec",
+          "size": 67904,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.1-c887837b601b/sinew-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     },
     {
       "version": "0.0.2",
@@ -71,8 +102,39 @@
           "urls": [
             "https://github.com/OneNoted/sinew/releases/download/v0.0.2/sinew-0.0.2.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "be38e43f4fe91df03cbe9cb685adbd27f3a58dd9958e3ad31df71caab524cfdd",
+          "size": 67904,
+          "sdk_schema_hash": "0xC887837B601BD2BC",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            134,
+            92,
+            179,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.13",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.2-c887837b601b/sinew-0.0.2-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC887837B601BD2BC"
     }
   ]
 }
