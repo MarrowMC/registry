@@ -72,6 +72,32 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-26",
+      "notes": "He keeps his speed from jump to jump now, and needs about a quarter less time on parkour. He also stops at the end of ice, and plans anew when a block ahead of him disappears.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Input",
+        "InputWrite",
+        "MenuWrite",
+        "Render",
+        "WorldRead"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "5bb75f6ec8ade21e04575ba4676434f4684fe921a649e051cbeab580f1adbf4b",
+          "size": 113218,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.2/lumberjack-0.0.2.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
