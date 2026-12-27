@@ -532,6 +532,32 @@ describe("parseMarrowManifest (#40)", () => {
     }
   });
 
+  test("validates optional item_breaks matching parser.blood", () => {
+    const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
+    const over257 = `${max256}, "minecraft:i256"`;
+    for (const src of [
+      'Mod { id: "cli", version: "0.1.0", side: .Client, item_breaks: [] }',
+      'Mod { id: "srv", version: "0.1.0", side: .Server, item_breaks: ["minecraft:elytra"] }',
+      'Mod { id: "both", version: "0.1.0", side: .Both, item_breaks: ["#pockets:has_pockets", "minecraft:golden_sword"] }',
+      `Mod { id: "ok", version: "0.1.0", item_breaks: [${max256}] }`,
+    ]) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : res.error).toBe(true);
+    }
+    for (const src of [
+      'Mod { id: "x", version: "1.0.0", item_breaks: "minecraft:elytra" }',
+      'Mod { id: "x", version: "1.0.0", item_breaks: [], item_breaks: [] }',
+      'Mod { id: "x", version: "1.0.0", item_breaks: ["minecraft:air"] }',
+      'Mod { id: "x", version: "1.0.0", item_breaks: ["minecraft:../x"] }',
+      'Mod { id: "x", version: "1.0.0", item_breaks: ["minecraft:a//b"] }',
+      'Mod { id: "x", version: "1.0.0", item_breaks: ["minecraft:elytra", "minecraft:elytra"] }',
+      'Mod { id: "x", version: "1.0.0", side: .Client, item_breaks: ["minecraft:elytra"] }',
+      `Mod { id: "x", version: "1.0.0", item_breaks: [${over257}] }`,
+    ]) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
+    }
+  });
+
   test("validates optional item_uses matching parser.blood", () => {
     const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
     const over257 = `${max256}, "minecraft:i256"`;
@@ -1114,6 +1140,10 @@ describe("verifyCodeArchive (#40)", () => {
 
     // MIUS v1 (0x5355494D, declarative item_uses selectors) is an allowed MEXT tag.
     mdv.setUint32(352, 0x5355494d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
+    // MIBK v1 (0x4B42494D, declarative item_breaks selectors) is an allowed MEXT tag.
+    mdv.setUint32(352, 0x4b42494d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
