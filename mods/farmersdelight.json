@@ -18,7 +18,7 @@
     "url": "https://github.com/vectorwing/FarmersDelight",
     "license": "MIT"
   },
-  "cover": "https://raw.githubusercontent.com/MarrowMC/farmersdelight/v0.0.1/docs/cover.webp",
+  "cover": "https://raw.githubusercontent.com/MarrowMC/farmersdelight/v0.0.4/docs/cover.webp",
   "permissions": [
     "Change blocks & world",
     "Read nearby world",
@@ -626,6 +626,45 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.3-ab1cf759741a/farmersdelight-0.0.3-linux-x86_64.clot"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-27",
+      "notes": "Adds addon support for data-driven Cooking Pot and Cutting Board recipes, custom knives, heat-tag blocks, and cutting events. Fixes bone meal on other mods' crops, Windows linking, and declared block state namespaces.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x9EF6883C411F7AA9",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "b78311047a828fe7c327e65380f2d3d814f5bf3eee31df7cdb92f4967c056feb",
+          "size": 233348,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.4/farmersdelight-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5858e7f38ac901b3005403190a769b5c5549c41a09661de5b746a0af48009067",
+          "size": 2290008,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.4/farmersdelight-assets-5858e7f3.zip"
           ]
         }
       ]
