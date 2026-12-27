@@ -14,8 +14,8 @@
   "repo": "https://github.com/G9Pedro/marrow-durabilityplus",
   "upstream": {
     "name": "Durability Plus",
-    "repo": "d3d1/DurabilityPlus",
-    "url": "https://github.com/d3d1/DurabilityPlus",
+    "repo": "ddeeddii/DurabilityPlus",
+    "url": "https://github.com/ddeeddii/DurabilityPlus",
     "license": "MIT"
   },
   "cover": "https://raw.githubusercontent.com/G9Pedro/marrow-durabilityplus/v0.0.1/docs/cover.webp",
