@@ -1451,6 +1451,10 @@ function isValidStackClickEntry(entry: string): boolean {
   if (!isTag && body === "minecraft:air") return false;
   return true;
 }
+const MAX_FUZZ_SINKS_PER_MOD = 256;
+function isValidFuzzSinkEntry(entry: string): boolean {
+  return !entry.startsWith("#") && isValidStackClickEntry(entry);
+}
 const MAX_DATA_PACK_NAME_BYTES = 64;
 const DATA_PACK_RESERVED_MOD_IDS = new Set<string>(["file", "marrow", "minecraft"]);
 
@@ -2166,6 +2170,27 @@ export function parseMarrowManifest(
           }
           stackClicks = rawSc;
           stackClicksLine = fieldLine;
+          break;
+        }
+        case "fuzz_sinks": {
+          const rawFs = parseStrList();
+          if (rawFs.length > MAX_FUZZ_SINKS_PER_MOD) {
+            throw new Error(
+              `fuzz_sinks exceeds maximum of ${MAX_FUZZ_SINKS_PER_MOD} entries at line ${fieldLine}`
+            );
+          }
+          const seenFs = new Set<string>();
+          for (const fs of rawFs) {
+            if (!isValidFuzzSinkEntry(fs)) {
+              throw new Error(
+                `invalid fuzz_sinks entry '${fs}' at line ${fieldLine} (expected lowercase 'ns:path' item ID other than 'minecraft:air', 3..=256 bytes, no '#', whitespace, '..', or '//')`
+              );
+            }
+            if (seenFs.has(fs)) {
+              throw new Error(`duplicate fuzz_sinks entry '${fs}' at line ${fieldLine}`);
+            }
+            seenFs.add(fs);
+          }
           break;
         }
         default:

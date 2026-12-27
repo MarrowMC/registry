@@ -498,6 +498,35 @@ describe("parseMarrowManifest (#40)", () => {
     expect(accepted).toBe(118);
   });
 
+  test("validates optional fuzz_sinks matching parser.blood", () => {
+    const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
+    const over257 = `${max256}, "minecraft:i256"`;
+    for (const src of [
+      'Mod { id: "cli", version: "0.1.0", side: .Client, fuzz_sinks: [] }',
+      'Mod { id: "coins", version: "0.1.0", side: .Both, fuzz_sinks: ["numismatic-overhaul:gold_coin", "minecraft:gold_ingot"] }',
+      `Mod { id: "ok", version: "0.1.0", fuzz_sinks: [${max256}] }`,
+    ]) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : res.error).toBe(true);
+    }
+    for (const src of [
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: "minecraft:gold_ingot" }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: [], fuzz_sinks: [] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: [""] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["gold_coin"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["#minecraft:coals"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["minecraft:air"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["minecraft:Bad"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["minecraft:a b"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["minecraft:../x"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["minecraft:a//b"] }',
+      'Mod { id: "x", version: "1.0.0", fuzz_sinks: ["a:b", "a:b"] }',
+      `Mod { id: "x", version: "1.0.0", fuzz_sinks: [${over257}] }`,
+    ]) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
+    }
+  });
+
   test("validates optional stack_clicks matching parser.blood", () => {
     const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
     const over257 = `${max256}, "minecraft:i256"`;
