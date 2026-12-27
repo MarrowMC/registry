@@ -25,7 +25,8 @@
     "Save mod data",
     "On-screen UI",
     "Keyboard & mouse input",
-    "Read mod assets"
+    "Read mod assets",
+    "Graphics & effects"
   ],
   "needs_pc_access": false,
   "versions": [
