@@ -1146,6 +1146,10 @@ describe("verifyCodeArchive (#40)", () => {
     mdv.setUint32(352, 0x4b42494d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
+    // MIMD v1 (0x444D494D, declarative item-model templates and constant tints) is an allowed MEXT tag.
+    mdv.setUint32(352, 0x444d494d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
     expect(isAllowedContentMcntPath("content.mcnt")).toBe(true);
     expect(isAllowedContentMcntPath("mods/x/content.mcnt")).toBe(true);
