@@ -438,6 +438,7 @@ describe("parseMarrowManifest (#40)", () => {
       `Mod { id: "ok", version: "0.1.0", keybinds: [${maxKbs}] }`,
       `Mod { id: "ok", version: "0.1.0", keybinds: [Keybind { id: "${ns64}:${p128}", category: "${p128}" }] }`,
       'Library { id: "lib", version: "0.1.0", keybinds: [Keybind { id: "lib:k", category: "misc", default_key: 0u32 }] }',
+      'Mod { id: "jei", version: "0.1.0", side: .Client, keybinds: [Keybind { id: "jei:maxTransferRecipeGui", category: "key.category.jei.overlays" }, Keybind { id: "jei:showRecipe2", category: "key.category.jei.overlays" }] }',
     ];
     for (const src of good) {
       const res = parseMarrowManifest(src);
@@ -461,6 +462,8 @@ describe("parseMarrowManifest (#40)", () => {
       `Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "a:b", category: "${p128}b" }] }`,
       'Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "bare", category: "misc" }] }',
       'Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "X:a", category: "misc" }] }',
+      'Mod { id: "jei", version: "1.0.0", keybinds: [Keybind { id: "Jei:show", category: "misc" }] }',
+      'Mod { id: "jei", version: "1.0.0", keybinds: [Keybind { id: "jei:a..b", category: "misc" }] }',
       'Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "x:../a", category: "misc" }] }',
       'Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "x:a=b", category: "misc" }] }',
       'Mod { id: "x", version: "1.0.0", keybinds: [Keybind { id: "minecraft:jump", category: "misc" }] }',
