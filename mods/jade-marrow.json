@@ -606,6 +606,41 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.51",
+      "mc": "26.4.1",
+      "released": "2026-12-27",
+      "notes": "Requires Marrow 0.3.15. Adds plugin cards, secondary popups and Always Use List Mode. Matching private v20 peers required for server data.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Render",
+        "WorldRead",
+        "Input",
+        "Save",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a0a799a63bc014eef2e3a687b58c10c40f7cb08ab013f1b3b228bc37bd8076d5",
+          "size": 146809,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.51/jade-marrow-0.0.51.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "046121c9b012e56c19d76917507ee4493cc1622bf76b715a20e47f6001d19a9a",
+          "size": 144933,
+          "urls": [
+            "https://github.com/dillyyss/jade-marrow/releases/download/v0.0.51/jade-marrow-assets-046121c9.zip"
+          ]
+        }
+      ]
     }
   ]
 }
