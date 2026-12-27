@@ -1082,6 +1082,10 @@ describe("verifyCodeArchive (#40)", () => {
     mdv.setUint32(352, 0x4441524d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
+    // MVTH v1 (0x4854564D, declarative villager-threat entity distances) is an allowed MEXT tag.
+    mdv.setUint32(352, 0x4854564d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
     expect(isAllowedContentMcntPath("content.mcnt")).toBe(true);
     expect(isAllowedContentMcntPath("mods/x/content.mcnt")).toBe(true);
