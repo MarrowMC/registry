@@ -534,6 +534,33 @@ describe("parseMarrowManifest (#40)", () => {
     }
   });
 
+  test("validates optional entity_adds matching parser.blood", () => {
+    const max32 = Array.from({ length: 32 }, (_, i) => `"minecraft:e${i}"`).join(", ");
+    const over33 = `${max32}, "minecraft:e32"`;
+    for (const src of [
+      'Mod { id: "cli", version: "0.1.0", side: .Client, entity_adds: [] }',
+      'Mod { id: "srv", version: "0.1.0", side: .Server, entity_adds: ["minecraft:tnt"] }',
+      'Mod { id: "both", version: "0.1.0", side: .Both, entity_adds: ["minecraft:tnt", "#minecraft:boat"] }',
+      `Mod { id: "ok", version: "0.1.0", entity_adds: [${max32}] }`,
+    ]) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : res.error).toBe(true);
+    }
+    for (const src of [
+      'Mod { id: "x", version: "1.0.0", entity_adds: "minecraft:tnt" }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: [], entity_adds: [] }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: ["minecraft:player"] }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: ["minecraft:air"] }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: ["minecraft:../x"] }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: ["minecraft:a//b"] }',
+      'Mod { id: "x", version: "1.0.0", entity_adds: ["minecraft:tnt", "minecraft:tnt"] }',
+      'Mod { id: "x", version: "1.0.0", side: .Client, entity_adds: ["minecraft:tnt"] }',
+      `Mod { id: "x", version: "1.0.0", entity_adds: [${over33}] }`,
+    ]) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
+    }
+  });
+
   test("validates optional item_breaks matching parser.blood", () => {
     const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
     const over257 = `${max256}, "minecraft:i256"`;
@@ -1158,6 +1185,10 @@ describe("verifyCodeArchive (#40)", () => {
 
     // MESD v1 (0x4453454D, declarative entity hurt/death sound hashes) is an allowed MEXT tag.
     mdv.setUint32(352, 0x4453454d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
+    // MEAD v1 (0x4441454D, declarative entity_adds selectors) is an allowed MEXT tag.
+    mdv.setUint32(352, 0x4441454d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");

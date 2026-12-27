@@ -454,7 +454,7 @@ const MCNT_KNOWN_MEXT_TAGS = new Set<number>([
   0x544d534d, 0x4e54424d, 0x5041424d, 0x5054424d, 0x544f504d, 0x584e454d,
   0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d, 0x4c42564d,
   0x4f53424d, 0x4943424d, 0x4645424d, 0x444d424d, 0x4b43534d, 0x4354424d, 0x4441524d,
-  0x4854564d, 0x5355494d, 0x4b42494d, 0x444d494d, 0x5043424d, 0x4453454d,
+  0x4854564d, 0x5355494d, 0x4b42494d, 0x444d494d, 0x5043424d, 0x4453454d, 0x4441454d,
 ]);
 const CONTENT_MCNT_SUBMOD_RE = /^mods\/([^/\\.][^/\\]*)\/content\.mcnt$/;
 const RESERVED_CONTENT_NAMESPACES = new Set<string>(["minecraft", "marrow", "c"]);
@@ -1990,6 +1990,8 @@ export function parseMarrowManifest(
     let itemUsesLine = startLine;
     let itemBreaks: string[] = [];
     let itemBreaksLine = startLine;
+    let entityAdds: string[] = [];
+    let entityAddsLine = startLine;
     const seenFields = new Set<string>();
 
     while (true) {
@@ -2224,6 +2226,29 @@ export function parseMarrowManifest(
           itemBreaksLine = fieldLine;
           break;
         }
+        case "entity_adds": {
+          const rawEa = parseStrList();
+          if (rawEa.length > 32) {
+            throw new Error(
+              `entity_adds exceeds maximum of 32 entries at line ${fieldLine}`
+            );
+          }
+          const seenEa = new Set<string>();
+          for (const ea of rawEa) {
+            if (!isValidStackClickEntry(ea) || ea === "minecraft:player") {
+              throw new Error(
+                `invalid entity_adds entry '${ea}' at line ${fieldLine} (expected lowercase 'ns:path' entity type ID other than 'minecraft:player' or 'minecraft:air', or '#ns:path' entity-type tag ID, 3..=256 bytes, no whitespace, '..', or '//')`
+              );
+            }
+            if (seenEa.has(ea)) {
+              throw new Error(`duplicate entity_adds entry '${ea}' at line ${fieldLine}`);
+            }
+            seenEa.add(ea);
+          }
+          entityAdds = rawEa;
+          entityAddsLine = fieldLine;
+          break;
+        }
         case "fuzz_sinks": {
           const rawFs = parseStrList();
           if (rawFs.length > MAX_FUZZ_SINKS_PER_MOD) {
@@ -2285,6 +2310,9 @@ export function parseMarrowManifest(
     }
     if (itemBreaks.length > 0 && side === "client") {
       throw new Error(`item_breaks cannot be declared on side: .Client at line ${itemBreaksLine}`);
+    }
+    if (entityAdds.length > 0 && side === "client") {
+      throw new Error(`entity_adds cannot be declared on side: .Client at line ${entityAddsLine}`);
     }
     if (dataPacks.length > 0) {
       if (side === "client") {
