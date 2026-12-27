@@ -454,7 +454,7 @@ const MCNT_KNOWN_MEXT_TAGS = new Set<number>([
   0x544d534d, 0x4e54424d, 0x5041424d, 0x5054424d, 0x544f504d, 0x584e454d,
   0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d, 0x4c42564d,
   0x4f53424d, 0x4943424d, 0x4645424d, 0x444d424d, 0x4b43534d, 0x4354424d, 0x4441524d,
-  0x4854564d,
+  0x4854564d, 0x5355494d,
 ]);
 const CONTENT_MCNT_SUBMOD_RE = /^mods\/([^/\\.][^/\\]*)\/content\.mcnt$/;
 const RESERVED_CONTENT_NAMESPACES = new Set<string>(["minecraft", "marrow", "c"]);
@@ -1986,6 +1986,8 @@ export function parseMarrowManifest(
     let dataPacksLine = startLine;
     let stackClicks: string[] = [];
     let stackClicksLine = startLine;
+    let itemUses: string[] = [];
+    let itemUsesLine = startLine;
     const seenFields = new Set<string>();
 
     while (true) {
@@ -2174,6 +2176,29 @@ export function parseMarrowManifest(
           stackClicksLine = fieldLine;
           break;
         }
+        case "item_uses": {
+          const rawIu = parseStrList();
+          if (rawIu.length > MAX_STACK_CLICKS_PER_MOD) {
+            throw new Error(
+              `item_uses exceeds maximum of ${MAX_STACK_CLICKS_PER_MOD} entries at line ${fieldLine}`
+            );
+          }
+          const seenIu = new Set<string>();
+          for (const iu of rawIu) {
+            if (!isValidStackClickEntry(iu)) {
+              throw new Error(
+                `invalid item_uses entry '${iu}' at line ${fieldLine} (expected lowercase 'ns:path' item ID other than 'minecraft:air', or '#ns:path' item tag ID, 3..=256 bytes, no whitespace, '..', or '//')`
+              );
+            }
+            if (seenIu.has(iu)) {
+              throw new Error(`duplicate item_uses entry '${iu}' at line ${fieldLine}`);
+            }
+            seenIu.add(iu);
+          }
+          itemUses = rawIu;
+          itemUsesLine = fieldLine;
+          break;
+        }
         case "fuzz_sinks": {
           const rawFs = parseStrList();
           if (rawFs.length > MAX_FUZZ_SINKS_PER_MOD) {
@@ -2229,6 +2254,9 @@ export function parseMarrowManifest(
     }
     if (stackClicks.length > 0 && side === "client") {
       throw new Error(`stack_clicks cannot be declared on side: .Client at line ${stackClicksLine}`);
+    }
+    if (itemUses.length > 0 && side === "client") {
+      throw new Error(`item_uses cannot be declared on side: .Client at line ${itemUsesLine}`);
     }
     if (dataPacks.length > 0) {
       if (side === "client") {
