@@ -34,6 +34,8 @@ import {
   isAllowedSourceRedirectUrl,
   isSdkDepId,
   isValidCompatSchemaHashes,
+  isValidSdkOpCounts,
+  MAX_SDK_OP_COUNT,
   MAX_COMPAT_SCHEMA_HASHES,
   isValidDepId,
   isValidDepReq,
@@ -3319,5 +3321,17 @@ describe("isValidCompatSchemaHashes", () => {
     expect(isValidCompatSchemaHashes(mkHashes(1025))).toBe(false);
     expect(isValidCompatSchemaHashes(["0x0000000000000000"])).toBe(false);
     expect(isValidCompatSchemaHashes(["0xADA51886094E9D5D", "0xada51886094e9d5d"])).toBe(false);
+  });
+});
+
+describe("isValidSdkOpCounts (16-bit 0x00HH_SSLL cap)", () => {
+  test("accepts 0..65535 including 256 and rejects 65536 and non-integers", () => {
+    expect(MAX_SDK_OP_COUNT).toBe(65535);
+    expect(isValidSdkOpCounts([0, 1, 255, 256, 257, 65535])).toBe(true);
+    expect(isValidSdkOpCounts([65536])).toBe(false);
+    expect(isValidSdkOpCounts([-1])).toBe(false);
+    expect(isValidSdkOpCounts([256.5])).toBe(false);
+    expect(isValidSdkOpCounts([])).toBe(false);
+    expect(isValidSdkOpCounts(Array(65).fill(1))).toBe(false);
   });
 });

@@ -57,7 +57,7 @@ export function allowedPrefixesForLayer(kind: string): readonly string[] | undef
 }
 export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
 export const MAX_SDK_SERVICES = 64;
-export const MAX_SDK_OP_COUNT = 255;
+export const MAX_SDK_OP_COUNT = 65535;
 export const MAX_BMOD_ABI = 1024;
 export const MAX_COMPAT_SCHEMA_HASHES = 1024;
 export const MAX_CLOT_BYTES = 128 * 1024 * 1024;
@@ -4825,9 +4825,12 @@ function runSelfTest(): void {
   }
   const maxCounts = Array.from({ length: MAX_SDK_SERVICES }, (_, i) => (i === 0 ? 0 : MAX_SDK_OP_COUNT));
   if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, sdk_op_counts: maxCounts, bmod_abi: MAX_BMOD_ABI }] })]).length !== 0) {
-    throw new Error("expected boundary sdk_op_counts (64 entries, 0..255) and bmod_abi (1024) to pass");
+    throw new Error("expected boundary sdk_op_counts (64 entries, 0..65535) and bmod_abi (1024) to pass");
   }
-  for (const badCounts of [[], Array(MAX_SDK_SERVICES + 1).fill(1), [-1], [256], [1.5], ["17"], "17", null]) {
+  if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, sdk_op_counts: [0, 255, 256, 257, MAX_SDK_OP_COUNT], bmod_abi: 4 }] })]).length !== 0) {
+    throw new Error("expected widened sdk_op_counts (256, 257, 65535) to pass");
+  }
+  for (const badCounts of [[], Array(MAX_SDK_SERVICES + 1).fill(1), [-1], [MAX_SDK_OP_COUNT + 1], [1.5], ["17"], "17", null]) {
     if (checkMod([mkVer({ layers: [codeLayer, { ...clotLayerNewSchema, sdk_op_counts: badCounts }] })]).length === 0) {
       throw new Error(`expected invalid sdk_op_counts ${JSON.stringify(badCounts)} to be rejected`);
     }
@@ -4890,7 +4893,7 @@ function runSelfTest(): void {
   const tooManyCompat = [...maxCompat, "0x" + (MAX_COMPAT_SCHEMA_HASHES + 1).toString(16).padStart(16, "0")];
   for (const badRt of [
     { ...goodRt, sdk_op_counts: [] },
-    { ...goodRt, sdk_op_counts: [256] },
+    { ...goodRt, sdk_op_counts: [MAX_SDK_OP_COUNT + 1] },
     { ...goodRt, bmod_abi: 0 },
     { ...goodRt, marrow_abi: 1025 },
     { ...goodRt, bmod_abi: 3 },
