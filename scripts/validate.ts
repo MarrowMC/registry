@@ -59,7 +59,7 @@ export const SDK_SCHEMA_HASH_RE = /^0x[0-9A-Fa-f]{16}$/;
 export const MAX_SDK_SERVICES = 64;
 export const MAX_SDK_OP_COUNT = 255;
 export const MAX_BMOD_ABI = 1024;
-export const MAX_COMPAT_SCHEMA_HASHES = 256;
+export const MAX_COMPAT_SCHEMA_HASHES = 1024;
 export const MAX_CLOT_BYTES = 128 * 1024 * 1024;
 const CLOT_MAGIC = "CLOTIMG1";
 const CLOT_FORMAT_VERSION = 1;
@@ -4825,7 +4825,11 @@ function runSelfTest(): void {
   if (checkRt({ ...goodRt, blood: "0.0.23", releases: [{ ...goodRt.releases[0], blood: "0.0.22" }] }).length !== 0) {
     throw new Error("expected valid per-release blood semver (0.0.23 / 0.0.22) to pass");
   }
-  const tooManyCompat = Array.from({ length: MAX_COMPAT_SCHEMA_HASHES + 1 }, (_, i) => "0x" + (i + 1).toString(16).padStart(16, "0"));
+  const maxCompat = Array.from({ length: MAX_COMPAT_SCHEMA_HASHES }, (_, i) => "0x" + (i + 1).toString(16).padStart(16, "0"));
+  if (checkRt({ ...goodRt, compatible_sdk_schema_hashes: maxCompat }).length !== 0) {
+    throw new Error(`expected ${MAX_COMPAT_SCHEMA_HASHES} compatible_sdk_schema_hashes to pass`);
+  }
+  const tooManyCompat = [...maxCompat, "0x" + (MAX_COMPAT_SCHEMA_HASHES + 1).toString(16).padStart(16, "0")];
   for (const badRt of [
     { ...goodRt, sdk_op_counts: [] },
     { ...goodRt, sdk_op_counts: [256] },

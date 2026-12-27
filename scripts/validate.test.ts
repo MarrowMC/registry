@@ -33,6 +33,8 @@ import {
   isAllowedDownloadUrl,
   isAllowedSourceRedirectUrl,
   isSdkDepId,
+  isValidCompatSchemaHashes,
+  MAX_COMPAT_SCHEMA_HASHES,
   isValidDepId,
   isValidDepReq,
   MAX_ASSETS_ZIP_ENTRIES,
@@ -3219,5 +3221,20 @@ describe("fork auto-merge hardening (diffs, URLs, redirects, ZIPs)", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("isValidCompatSchemaHashes", () => {
+  const mkHashes = (count: number) =>
+    Array.from({ length: count }, (_, i) => "0x" + (i + 1).toString(16).padStart(16, "0"));
+
+  test("accepts up to 1024 unique non-zero hashes and rejects 1025", () => {
+    expect(MAX_COMPAT_SCHEMA_HASHES).toBe(1024);
+    expect(isValidCompatSchemaHashes([])).toBe(true);
+    expect(isValidCompatSchemaHashes(mkHashes(257))).toBe(true);
+    expect(isValidCompatSchemaHashes(mkHashes(1024))).toBe(true);
+    expect(isValidCompatSchemaHashes(mkHashes(1025))).toBe(false);
+    expect(isValidCompatSchemaHashes(["0x0000000000000000"])).toBe(false);
+    expect(isValidCompatSchemaHashes(["0xADA51886094E9D5D", "0xada51886094e9d5d"])).toBe(false);
   });
 });
