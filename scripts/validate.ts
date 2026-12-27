@@ -453,7 +453,7 @@ const MCNT_KNOWN_MEXT_TAGS = new Set<number>([
   0x5645474d, 0x4745534d, 0x4a52504d, 0x3254494d, 0x4d41494d, 0x4c4b534d,
   0x544d534d, 0x4e54424d, 0x5041424d, 0x5054424d, 0x544f504d, 0x584e454d,
   0x4e50534d, 0x424d5a4d, 0x3258424d, 0x494f504d, 0x5250564d, 0x4c42564d,
-  0x4f53424d, 0x4943424d, 0x4645424d, 0x444d424d,
+  0x4f53424d, 0x4943424d, 0x4645424d, 0x444d424d, 0x4b43534d,
 ]);
 const CONTENT_MCNT_SUBMOD_RE = /^mods\/([^/\\.][^/\\]*)\/content\.mcnt$/;
 const RESERVED_CONTENT_NAMESPACES = new Set<string>(["minecraft", "marrow", "c"]);
@@ -1433,6 +1433,24 @@ function keybindMappingName(id: string): string {
 // Mirrors packages/core/manifest/archive.blood and parser.blood (data_packs).
 const MAX_BUILTIN_PACK_ID_BYTES = 128;
 const MAX_DATA_PACKS_PER_MOD = 32;
+const MAX_STACK_CLICKS_PER_MOD = 256;
+const MAX_STACK_CLICK_ENTRY_BYTES = 257;
+const STACK_CLICK_NS_RE = /^[a-z0-9_.-]+$/;
+const STACK_CLICK_PATH_RE = /^[a-z0-9_./-]+$/;
+function isValidStackClickEntry(entry: string): boolean {
+  if (entry.length < 3 || entry.length > MAX_STACK_CLICK_ENTRY_BYTES) return false;
+  const isTag = entry.startsWith("#");
+  const body = isTag ? entry.slice(1) : entry;
+  if (body.length < 3 || body.length > 256) return false;
+  const colon = body.indexOf(":");
+  if (colon <= 0 || colon !== body.lastIndexOf(":") || colon + 1 >= body.length) return false;
+  const ns = body.slice(0, colon);
+  const path = body.slice(colon + 1);
+  if (!STACK_CLICK_NS_RE.test(ns) || ns.startsWith(".") || ns.endsWith(".") || ns.includes("..")) return false;
+  if (!STACK_CLICK_PATH_RE.test(path) || path.startsWith("/") || path.endsWith("/") || path.includes("//") || path.includes("..")) return false;
+  if (!isTag && body === "minecraft:air") return false;
+  return true;
+}
 const MAX_DATA_PACK_NAME_BYTES = 64;
 const DATA_PACK_RESERVED_MOD_IDS = new Set<string>(["file", "marrow", "minecraft"]);
 
@@ -1960,6 +1978,8 @@ export function parseMarrowManifest(
     let keybindsLine = startLine;
     let dataPacks: string[] = [];
     let dataPacksLine = startLine;
+    let stackClicks: string[] = [];
+    let stackClicksLine = startLine;
     const seenFields = new Set<string>();
 
     while (true) {
@@ -2125,6 +2145,29 @@ export function parseMarrowManifest(
           dataPacksLine = fieldLine;
           break;
         }
+        case "stack_clicks": {
+          const rawSc = parseStrList();
+          if (rawSc.length > MAX_STACK_CLICKS_PER_MOD) {
+            throw new Error(
+              `stack_clicks exceeds maximum of ${MAX_STACK_CLICKS_PER_MOD} entries at line ${fieldLine}`
+            );
+          }
+          const seenSc = new Set<string>();
+          for (const sc of rawSc) {
+            if (!isValidStackClickEntry(sc)) {
+              throw new Error(
+                `invalid stack_clicks entry '${sc}' at line ${fieldLine} (expected lowercase 'ns:path' item ID other than 'minecraft:air', or '#ns:path' item tag ID, 3..=256 bytes, no whitespace, '..', or '//')`
+              );
+            }
+            if (seenSc.has(sc)) {
+              throw new Error(`duplicate stack_clicks entry '${sc}' at line ${fieldLine}`);
+            }
+            seenSc.add(sc);
+          }
+          stackClicks = rawSc;
+          stackClicksLine = fieldLine;
+          break;
+        }
         default:
           throw new Error(`unknown ${head} field '${key}' at line ${fieldLine}`);
       }
@@ -2156,6 +2199,9 @@ export function parseMarrowManifest(
     }
     if (keybindCount > 0 && side === "server") {
       throw new Error(`keybinds cannot be declared on side: .Server at line ${keybindsLine}`);
+    }
+    if (stackClicks.length > 0 && side === "client") {
+      throw new Error(`stack_clicks cannot be declared on side: .Client at line ${stackClicksLine}`);
     }
     if (dataPacks.length > 0) {
       if (side === "client") {

@@ -498,6 +498,37 @@ describe("parseMarrowManifest (#40)", () => {
     expect(accepted).toBe(118);
   });
 
+  test("validates optional stack_clicks matching parser.blood", () => {
+    const max256 = Array.from({ length: 256 }, (_, i) => `"minecraft:i${i}"`).join(", ");
+    const over257 = `${max256}, "minecraft:i256"`;
+    for (const src of [
+      'Mod { id: "cli", version: "0.1.0", side: .Client, stack_clicks: [] }',
+      'Mod { id: "srv", version: "0.1.0", side: .Server, stack_clicks: ["minecraft:shulker_box"] }',
+      'Mod { id: "pockets", version: "0.1.0", side: .Both, stack_clicks: ["#minecraft:foot_armor", "minecraft:shulker_box", "#c:tools/melee_weapon"] }',
+      `Mod { id: "ok", version: "0.1.0", stack_clicks: [${max256}] }`,
+    ]) {
+      const res = parseMarrowManifest(src);
+      expect(res.ok, res.ok ? "" : res.error).toBe(true);
+    }
+    for (const src of [
+      'Mod { id: "x", version: "1.0.0", stack_clicks: "minecraft:bucket" }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: [], stack_clicks: [] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: [""] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["bucket"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:air"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["##minecraft:logs"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:Bad"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:a b"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:../x"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:a//b"] }',
+      'Mod { id: "x", version: "1.0.0", stack_clicks: ["minecraft:bucket", "minecraft:bucket"] }',
+      'Mod { id: "x", version: "1.0.0", side: .Client, stack_clicks: ["minecraft:bucket"] }',
+      `Mod { id: "x", version: "1.0.0", stack_clicks: [${over257}] }`,
+    ]) {
+      expect(parseMarrowManifest(src).ok, `expected failure for: ${src.slice(0, 80)}`).toBe(false);
+    }
+  });
+
   test("validates optional data_packs matching parser.blood and archive.blood", () => {
     const n64 = "a".repeat(64);
     const n65 = "a".repeat(65);
@@ -1003,6 +1034,10 @@ describe("verifyCodeArchive (#40)", () => {
 
     // MBMD v1 (0x444D424D, declarative block-model templates) is an allowed MEXT tag.
     mdv.setUint32(352, 0x444d424d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
+    // MSCK v1 (0x4B43534D, declarative stack_clicks selectors) is an allowed MEXT tag.
+    mdv.setUint32(352, 0x4b43534d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
