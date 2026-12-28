@@ -32,6 +32,44 @@
   "needs_pc_access": false,
   "versions": [
     {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2026-12-28",
+      "notes": "Unofficial alpha. Original controller bases render independently of animated mesh uploads. Updated pose sync, inventory handling and save recovery. Use Marrow 0.3.19 and matching client/server builds. Back up worlds. In-game rendering verification pending.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Files",
+        "Hud",
+        "Net",
+        "Assets",
+        "Input",
+        "Render"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0xA7DB21794F972705",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2e694f4f96f901a70bac4ea85fdcd38a5c6110129480dff7ae706ebcc54adf6a",
+          "size": 97521,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.2/dyson-cube-marrow-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "112127ec2e2b2809d4f3c23cfa120f9b30bd80ee88a4625af8a521b75d865d84",
+          "size": 443182,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.2/dyson-cube-marrow-assets-112127ec.zip"
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.0.1",
       "mc": "26.4.1",
       "released": "2026-12-27",
