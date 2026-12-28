@@ -547,6 +547,32 @@
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-28",
+      "notes": "He no longer stops when grass stands in front of a log or a corner beside his feet holds him back, and he sees exactly what covers a block.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Input",
+        "InputWrite",
+        "MenuWrite",
+        "Render",
+        "WorldRead"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "989b676644a34c8447c77b6c5e2ecfb9dfbac5abac5299750acc0709423af9df",
+          "size": 158032,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.4/lumberjack-0.0.4.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
