@@ -110,6 +110,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-wanderingcollector-0.0.1-9ef6883c411f/wanderingcollector-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3c7c95aa165409f78abda1395794e7a31ed9cc7370d62c081414df745e2beb9b",
+          "size": 335808,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-wanderingcollector-0.0.1-a7db21794f97/wanderingcollector-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5a7cbb53cd41781fc51d22f0779dda779041f18b69d29282bd434e5090f302dd",
+          "size": 309056,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-wanderingcollector-0.0.1-a7db21794f97/wanderingcollector-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

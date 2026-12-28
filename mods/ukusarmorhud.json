@@ -419,6 +419,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-9ef6883c411f/ukusarmorhud-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4ace842bc02d534d50a7604de0b5233ea87d5204e8515fe4141c52897d381fd2",
+          "size": 1841408,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-a7db21794f97/ukusarmorhud-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a60e2df45f6a2d10470c5cc6ee1ce8c404e2b393bb8a344d0b97dbc72225ce5d",
+          "size": 1668736,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-a7db21794f97/ukusarmorhud-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -662,6 +722,66 @@
           "marrow_version": "0.3.15",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-fe9b174f80e7/ukusarmorhud-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "9598ba97bac1b7f2c7c450395f2ee9605997e8da480b9b2a8b3b0bb59e0193d8",
+          "size": 1846912,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-a7db21794f97/ukusarmorhud-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6b04ea4d3018d419606be2519c05f2d1023a321c05fe85a4845a7f7a49b2324c",
+          "size": 1756160,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-a7db21794f97/ukusarmorhud-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

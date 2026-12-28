@@ -55,8 +55,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-detailarmorbar/releases/download/v0.0.1/detailarmorbar-assets-d3ab8ad8.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c961b5bd79c90f70a7315cfbb4cf1afc9df66969ec98ec4f1c45e3d40c62eca9",
+          "size": 656832,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.1-a7db21794f97/detailarmorbar-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "607aa3a7476f49b168cc9eb7ad2906ce56940c9256cadb441cec04fde7890d13",
+          "size": 615296,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.1-a7db21794f97/detailarmorbar-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

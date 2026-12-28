@@ -48,8 +48,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-disarmtripwire/releases/download/v0.0.1/disarmtripwire-assets-249e3ffc.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "75f39156ed783d98ced2780e146d8bd8491b9ea2129fa17fab92fcf0a2e6182d",
+          "size": 94720,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-disarmtripwire-0.0.1-a7db21794f97/disarmtripwire-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bd4b5844a64fe4d22b4f726c317ec6ee04befa7c97018f034a00064548857cc3",
+          "size": 80640,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-disarmtripwire-0.0.1-a7db21794f97/disarmtripwire-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

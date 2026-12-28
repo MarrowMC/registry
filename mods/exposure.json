@@ -219,6 +219,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.1-fe9b174f80e7/exposure-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e93d6eb7efeb089a0ac2388e2dd058ebe6844484cbc24e7a494dabeccf4170a1",
+          "size": 4477568,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.1-a7db21794f97/exposure-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a26279e05a9d46f2b270bb9e8f36edaf57300093d2557fe91d145d8fb6e31d49",
+          "size": 4502336,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.1-a7db21794f97/exposure-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

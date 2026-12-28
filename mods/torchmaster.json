@@ -395,6 +395,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-fe9b174f80e7/torchmaster-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "86c0670b59ea2474d599c56ea13c60c019574df2d6ce1ddec5a4906b9d8069de",
+          "size": 1913280,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-a7db21794f97/torchmaster-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "81e9a321c3a783a54831dee70b06acaee64a13292ad9dc19a3d68aad37182cc8",
+          "size": 1877440,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-a7db21794f97/torchmaster-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -611,6 +671,66 @@
           "marrow_version": "0.3.18",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-9ef6883c411f/torchmaster-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e4d1b19a5574a74a586cd4a88e118ccf9871fa74928a544682dbf4362c4fca60",
+          "size": 1913280,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-a7db21794f97/torchmaster-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "330cde31158667e7f69743e51c4edaaf728bf08485a0f4ab06271e258dc9deca",
+          "size": 1877440,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-a7db21794f97/torchmaster-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

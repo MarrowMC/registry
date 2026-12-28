@@ -45,8 +45,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-greenscreen/releases/download/v0.0.1/greenscreen-assets-4cffcede.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2a4977c381b5aee048d4bd6c19aedaa0733f95be160a87a2f7051ab5e32a0dab",
+          "size": 99392,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-greenscreen-0.0.1-a7db21794f97/greenscreen-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8bbe6739d6141ab1cde19c14f68ffef08472d0dea660952ccb0ff7450f81d24a",
+          "size": 85120,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-greenscreen-0.0.1-a7db21794f97/greenscreen-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

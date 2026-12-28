@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-stitchedsnow/releases/download/v0.0.1/stitchedsnow-assets-adad4c44.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6580575b22218e3cb505570b03a6db6104de31cc663fdcff9984692eb09ee9a3",
+          "size": 258688,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-stitchedsnow-0.0.1-a7db21794f97/stitchedsnow-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8877cd51f3b0856a0daad787a6dba2473cb20a40f7e1c4e7d9ed63b9734ab4cc",
+          "size": 216576,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-stitchedsnow-0.0.1-a7db21794f97/stitchedsnow-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

@@ -395,6 +395,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-fe9b174f80e7/tomsstorage-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "631cb22185fb4bfd6eb28a83107a040c6b4c153b0426feff0a624b7cb182fa72",
+          "size": 3139200,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-a7db21794f97/tomsstorage-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6958a17f397b50ff72b31fc6809c3499d6df87da0fd9e7ab27ded3fba7876c08",
+          "size": 3196736,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-a7db21794f97/tomsstorage-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -641,6 +701,66 @@
           "marrow_version": "0.3.15",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-fe9b174f80e7/tomsstorage-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6f0a666607cbfb96ff948bf12db97592211cb168192d197edfbcbfe155c392bf",
+          "size": 3166336,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-a7db21794f97/tomsstorage-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8f06a2689d18ed56e4fb02e8ddeb294ac3456b5e0419388c23653cd1123f9dd6",
+          "size": 3226944,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-a7db21794f97/tomsstorage-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

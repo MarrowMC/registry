@@ -118,6 +118,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-illagerinvasion-0.0.1-9ef6883c411f/illagerinvasion-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "71b6dfadf039fdafd2b7af457d6e85222badc24b3c5b8d1a486840d11425b0a0",
+          "size": 2311232,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-illagerinvasion-0.0.1-a7db21794f97/illagerinvasion-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "fe0efb464092dbf95bc157269aca23e9acf7a6db8a788e391573ae5eed88f2a4",
+          "size": 2282688,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-illagerinvasion-0.0.1-a7db21794f97/illagerinvasion-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
@@ -155,8 +215,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-illagerinvasion/releases/download/v0.0.2/illagerinvasion-assets-40199d79.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f5d3fbfa07b26102d4beb844b12bdb19e969efde01c5ed1df2ec7a8f40355898",
+          "size": 2310080,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-illagerinvasion-0.0.2-a7db21794f97/illagerinvasion-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f9c640e88299a4e262127af0ad5e296872cd65b1ee755c23c68c81a5f670ddac",
+          "size": 2281536,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-illagerinvasion-0.0.2-a7db21794f97/illagerinvasion-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

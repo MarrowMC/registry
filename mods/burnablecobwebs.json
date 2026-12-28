@@ -48,8 +48,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-burnablecobwebs/releases/download/v0.0.1/burnablecobwebs-assets-65dae651.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4db62cce3a39be7274b21a9f8ef9987c0ed93e1c2e1fd4a28b091693a8d426d4",
+          "size": 97472,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-burnablecobwebs-0.0.1-a7db21794f97/burnablecobwebs-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1205966d218968c2655b34d59934a00a1353ad7156893699cef2d9e235ecb47f",
+          "size": 83776,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-burnablecobwebs-0.0.1-a7db21794f97/burnablecobwebs-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

@@ -52,8 +52,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-victus/releases/download/v0.0.1/victus-assets-48f4bcab.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d7ad5fbc5bffbdedb6971b78f416463b4245452faf8f7042c5d65f06370bc779",
+          "size": 348480,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-victus-0.0.1-a7db21794f97/victus-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3f0b1e092b6e28a998c258d2ae3f718e54c564c63384655854d720c95bdb8e0c",
+          "size": 329984,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-victus-0.0.1-a7db21794f97/victus-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xA7DB21794F972705"
     }
   ]
 }

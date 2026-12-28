@@ -479,6 +479,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-fe9b174f80e7/mousetweaks-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "dd38b364206eea7014deea777693ed51aee2d69f082b51e33e6792841edc1f25",
+          "size": 253184,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-a7db21794f97/mousetweaks-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "774d2f514f721e31d654029ce88c97288263331cd7bcf08dba19192d9f5968f3",
+          "size": 231872,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-a7db21794f97/mousetweaks-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -722,6 +782,66 @@
           "marrow_version": "0.3.15",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-fe9b174f80e7/mousetweaks-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3f70d51d2c0e8eb7b62e64f0ba39856a4e7306d7fefaed9b4f4572486935195d",
+          "size": 257216,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-a7db21794f97/mousetweaks-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8e3e23717e15755d7a2426d67b89b32111d139ce66b0799d44660e95f0368e87",
+          "size": 237120,
+          "sdk_schema_hash": "0xA7DB21794F972705",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            178,
+            120,
+            238,
+            255,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.19",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-a7db21794f97/mousetweaks-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
