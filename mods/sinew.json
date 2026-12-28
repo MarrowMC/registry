@@ -455,6 +455,25 @@
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-28",
+      "notes": "Your script can now clear a whole forest with `fell`, or take every ore of one kind out of an area with `mine`. He digs himself out when he is shut in, and crafting waits for recipes that a busy server opens late.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "4cd9f94c29efece583fc8e3de246cd1d74cdf758a7b8667d7c09c6d71b64a0ec",
+          "size": 156623,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.4/sinew-0.0.4.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
