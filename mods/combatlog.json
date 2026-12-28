@@ -50,8 +50,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-combatlog/releases/download/v0.0.2/combatlog-assets-4b0286d1.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "1ef30b84814cac08ba7af1e3b4edbba7734cd97f793237d812ee4b0587d8ed86",
+          "size": 368576,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-combatlog-0.0.2-9ef6883c411f/combatlog-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "505f72e304504f10e64573acdb7165f2eea6c5109244be57e5c91b3ccfd5c689",
+          "size": 281792,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-combatlog-0.0.2-9ef6883c411f/combatlog-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

@@ -305,6 +305,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.1-ab1cf759741a/accessories-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "eddd431704e0a235b6c4095d9e817ab57128d17ed753a69948fd27d53c74136b",
+          "size": 2912320,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.1-9ef6883c411f/accessories-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f6f35533db901b502cf366d3af69578d1bbaab68dc8ce9c0263c6810387d3ee8",
+          "size": 2981312,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.1-9ef6883c411f/accessories-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "bb243fc157560156b83ba26c1ad0a09fb954009f4e1858280988786e3c4d506b",
+          "size": 2348160,
+          "sdk_schema_hash": "0xFE9B174F80E7DD57",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            141,
+            92,
+            197,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.15",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.1-fe9b174f80e7/accessories-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -461,6 +551,96 @@
           "marrow_version": "0.3.9",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.2-4300b5e946b6/accessories-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "9d3b21fa97edf31128595df98a91f407388c19213cad7f7ab76036c4ef3be696",
+          "size": 2914624,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.2-9ef6883c411f/accessories-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f55b9b8b8063f559ffaee20435677cd27f4057af482406a56f4e6842c73ef748",
+          "size": 2982848,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.2-9ef6883c411f/accessories-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d0f7943809beb873bc9f572856b907aa197edfd5c06cd46323a8d9e664dafed5",
+          "size": 2348160,
+          "sdk_schema_hash": "0xFE9B174F80E7DD57",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            141,
+            92,
+            197,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.15",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-accessories-0.0.2-fe9b174f80e7/accessories-0.0.2-macos-arm64.clot"
           ]
         }
       ]

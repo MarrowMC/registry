@@ -45,8 +45,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-dyedend/releases/download/v0.0.1/dyedend-assets-5dd9859b.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c60ad8e54ed97b84f44faee4a30655c6d3658a526b705fdd3fa68243b0e7c34d",
+          "size": 482688,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyedend-0.0.1-9ef6883c411f/dyedend-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c60302035c95436e78033360899d6131bc1e0c60a2b60183516b00eb060e8b32",
+          "size": 468416,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyedend-0.0.1-9ef6883c411f/dyedend-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

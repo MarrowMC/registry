@@ -305,6 +305,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.1-ab1cf759741a/functionalstorage-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "914e7faa658a869330fcecdd378db47596fc38306575fe02c449f6122197fc15",
+          "size": 3895360,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.1-9ef6883c411f/functionalstorage-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f65cd87df8459507e1654c813425c061bde7bccb5cf59a0346172da8a0fbf671",
+          "size": 3960640,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.1-9ef6883c411f/functionalstorage-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -461,6 +521,96 @@
           "marrow_version": "0.3.10",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-ab1cf759741a/functionalstorage-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8b1c0d27547fb2cc1a128377c9019a238bd13d45c2f362b9cd93f9efc52f37b8",
+          "size": 3921344,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-9ef6883c411f/functionalstorage-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c35f330f5d2a9b43c499e1cd11baa707ff5dced205b2bb28b0015d7e8d05ee47",
+          "size": 3986752,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-9ef6883c411f/functionalstorage-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "cb9491c0f4b95ae566840910bbbb9e03d168bfda9e619dc78d001dfb9d38a9ce",
+          "size": 3457344,
+          "sdk_schema_hash": "0xFE9B174F80E7DD57",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            141,
+            92,
+            197,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.15",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-fe9b174f80e7/functionalstorage-0.0.2-macos-arm64.clot"
           ]
         }
       ]

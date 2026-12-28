@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-tnttime/releases/download/v0.0.1/tnttime-assets-ba2f0510.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "dec8bc73f4e1d329846de85cf9fc137381b8991d440eccf4da1ecb210c43fc4a",
+          "size": 161600,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tnttime-0.0.1-9ef6883c411f/tnttime-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d7b8716229731f6dd12c1be1ef3db927d2564954b81685ef2f6e0c98b6fbe31f",
+          "size": 122496,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tnttime-0.0.1-9ef6883c411f/tnttime-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

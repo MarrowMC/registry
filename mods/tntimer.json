@@ -51,8 +51,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-tntimer/releases/download/v0.0.1/tntimer-assets-0e869e80.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "52a1430b04147e86b4c97d76a9ad4cc88196f11c8b76059dc4a29d7617381746",
+          "size": 308160,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tntimer-0.0.1-9ef6883c411f/tntimer-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d7604b88e670c70bf1ae530e2fc193d538fd062a12aab926bcf96f47f99d07e4",
+          "size": 276672,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tntimer-0.0.1-9ef6883c411f/tntimer-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

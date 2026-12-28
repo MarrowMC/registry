@@ -52,8 +52,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-dropconfirm/releases/download/v0.0.1/dropconfirm-assets-076a6b59.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8ea049ea52602a46bc6adeee5e5e37c1b8e6c806713ff63444adeea381eef93b",
+          "size": 530304,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dropconfirm-0.0.1-9ef6883c411f/dropconfirm-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "82ae1494b1b2e8bde390ec4cab13b459aa0feca236b37d66ed48f808ec369f45",
+          "size": 470208,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dropconfirm-0.0.1-9ef6883c411f/dropconfirm-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-ramel/releases/download/v0.0.1/ramel-assets-ae7af75d.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "77159636d0e3bd45a10ddf860b82982220f11de2debb2c5c3d7228c6a6ddac68",
+          "size": 273408,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ramel-0.0.1-9ef6883c411f/ramel-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7a3d5b9ab82bef5c9fa37ae5236546695e45287edc0bd7e6cf1c098a1856b6e9",
+          "size": 239744,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ramel-0.0.1-9ef6883c411f/ramel-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

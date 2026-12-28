@@ -52,8 +52,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-compblocks/releases/download/v0.0.1/compressedblocks-assets-4936df21.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c2f1ea19e57151f0694a75debafe12521a626a028396bf7f0ae126d00ac04eb3",
+          "size": 47441216,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-compressedblocks-0.0.1-9ef6883c411f/compressedblocks-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3f50a0831f0705099853d988cd04150ce9e765cc9755eb1227c4ec5a5597f557",
+          "size": 47401664,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-compressedblocks-0.0.1-9ef6883c411f/compressedblocks-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

@@ -52,8 +52,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-customizableelytra/releases/download/v0.0.1/customizableelytra-assets-09e254cf.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f647c6394d3daddca819742577c7cd1ff7a2a0bdbd5de7021c31cf42352b4c03",
+          "size": 320128,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.1-9ef6883c411f/customizableelytra-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a5e51f2a30e01d2d5653f0b820d47963b219d12515da0db28c638a5068ed2316",
+          "size": 274624,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.1-9ef6883c411f/customizableelytra-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     },
     {
       "version": "0.0.2",
@@ -82,8 +143,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-customizableelytra/releases/download/v0.0.2/customizableelytra-assets-fb3e945d.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "de80ec0169df00b383b325ad242ab54dca1445de8d2fc08826799ef055155a17",
+          "size": 320000,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.2-9ef6883c411f/customizableelytra-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7bc51f1c94cd89d345aa06cd0a9107a32a0d31af64c6ebad25e0014c3659def4",
+          "size": 274496,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.2-9ef6883c411f/customizableelytra-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

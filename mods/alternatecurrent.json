@@ -205,6 +205,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-ab1cf759741a/alternatecurrent-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "322c9b3e743e01f492dfad641f77a573974d800e598957309f12c2a5a4d4543a",
+          "size": 315392,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-9ef6883c411f/alternatecurrent-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "132450478c5aa4f1e7f012f1bb072ffada2996c8f95c14b29abad494fda1fe8b",
+          "size": 286272,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-9ef6883c411f/alternatecurrent-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

@@ -131,6 +131,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-ab1cf759741a/modernindustrialization-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ede37de71157711ee3a41d73622038d44199567f37197012dfe563af6f420a43",
+          "size": 9943232,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-9ef6883c411f/modernindustrialization-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "acedd7064b3638ec3a002332eb0548463d3f52727d8c276b1711059b33b9c277",
+          "size": 9977280,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-9ef6883c411f/modernindustrialization-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "39656ed8f52c4a5f0bc1c28c9593bbb5fc0d873038b81fcca6bf9e35cc24862f",
+          "size": 9420736,
+          "sdk_schema_hash": "0xFE9B174F80E7DD57",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            141,
+            92,
+            197,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.15",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-fe9b174f80e7/modernindustrialization-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     }

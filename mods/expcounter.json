@@ -50,8 +50,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-expcounter/releases/download/v0.0.1/expcounter-assets-2870eb2f.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2cfeab3abdc7421319d5d189a11cd65e70f41d30487f436928ee146318aa47ba",
+          "size": 255552,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-expcounter-0.0.1-9ef6883c411f/expcounter-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9a464f80aa073f6b8f68378b6da6103b2e8a204dc511980545cda7412f17ff01",
+          "size": 219136,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-expcounter-0.0.1-9ef6883c411f/expcounter-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

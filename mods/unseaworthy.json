@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-unseaworthy/releases/download/v0.0.1/unseaworthy-assets-39783264.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e9f66ed58fbad56f768637a2dc1f2d5e8b6ea3202d9492e091d0db4e72eef917",
+          "size": 285504,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-unseaworthy-0.0.1-9ef6883c411f/unseaworthy-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9c29f1fa8e23e8af6407e9a9bfeebb4a859c20dc332b6910533950c5637a3468",
+          "size": 240256,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-unseaworthy-0.0.1-9ef6883c411f/unseaworthy-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

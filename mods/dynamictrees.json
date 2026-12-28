@@ -127,6 +127,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-ab1cf759741a/dynamictrees-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0d79b31e2fa8716ffc33249c256646730f2d6c07cfd4cf4800195b465030f792",
+          "size": 4420992,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-9ef6883c411f/dynamictrees-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8a53d6093e2d985af6e7584858fbcd9aca74e9cbbb763382e946f5255d2961df",
+          "size": 4439360,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-9ef6883c411f/dynamictrees-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "5d9fb8ebf2f795e7d373c9cab9acfe2de278a1510a151d6f47fba1bfe1fa4e58",
+          "size": 3953216,
+          "sdk_schema_hash": "0xFE9B174F80E7DD57",
+          "sdk_op_counts": [
+            42,
+            28,
+            4,
+            22,
+            6,
+            141,
+            92,
+            197,
+            175,
+            6,
+            18,
+            17,
+            9,
+            7,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.15",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dynamictrees-0.0.1-fe9b174f80e7/dynamictrees-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

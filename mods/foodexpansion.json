@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-foodexpansion/releases/download/v0.0.1/foodexpansion-assets-c254e3ff.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "19013c6fb2625fd2b7be5baac088e82f78d6b47f64d890bca951acec3071ac3f",
+          "size": 430656,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.1-9ef6883c411f/foodexpansion-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f1ca3c11889d3df9de8b5b08008bac251fd2b9508e891d8aa45d34c4a66e4516",
+          "size": 387776,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.1-9ef6883c411f/foodexpansion-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     },
     {
       "version": "0.0.2",

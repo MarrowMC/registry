@@ -49,8 +49,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-durabilityplus/releases/download/v0.0.1/durabilityplus-assets-e8d9f131.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "828769eebd7bf26743fdade8c5b137bc5c2379a774b8bd1bc88ed735ee558417",
+          "size": 284480,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-durabilityplus-0.0.1-9ef6883c411f/durabilityplus-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "30cc03282bc1ced56fe576abe633641796fd6f29436df4a23f425d6459f3c168",
+          "size": 252416,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-durabilityplus-0.0.1-9ef6883c411f/durabilityplus-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

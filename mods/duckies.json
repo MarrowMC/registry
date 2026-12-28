@@ -56,8 +56,69 @@
           "urls": [
             "https://github.com/Jirhonet/Duckies/releases/download/2.1.0-26.4.1/duckies-assets-da12ccba.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c1b38ed9b7377bc0a30403b39617947707e3e643709412e486f31123af3a375d",
+          "size": 492224,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-duckies-2.1.0-9ef6883c411f/duckies-2.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "489e9a430f72257928b1f9f8f9163a55560c6aaea493c1453a6c3ce5f4b034d0",
+          "size": 458048,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-duckies-2.1.0-9ef6883c411f/duckies-2.1.0-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }

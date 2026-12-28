@@ -52,8 +52,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-dramaticdoors/releases/download/v0.0.1/dramaticdoors-assets-3d17649d.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "1f699d2043adcf96e8277020d7417b0ae03f9ab346504de04a3d8e68cbb650d8",
+          "size": 1128576,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-9ef6883c411f/dramaticdoors-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "63fd3fb8ddcd70523753cb6f28c31101ff216783e116000231f909f8e5376760",
+          "size": 1099584,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-9ef6883c411f/dramaticdoors-0.0.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     },
     {
       "version": "0.0.2",
@@ -86,8 +147,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-dramaticdoors/releases/download/v0.0.2/dramaticdoors-assets-2cb8fe75.zip"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1018107b9f8bdee574f66ecb8788a1ea33d3cfc63d330c0d0f1da65ede41aa09",
+          "size": 1479808,
+          "sdk_schema_hash": "0x9EF6883C411F7AA9",
+          "sdk_op_counts": [
+            44,
+            28,
+            4,
+            22,
+            6,
+            177,
+            116,
+            228,
+            247,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.18",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.2-9ef6883c411f/dramaticdoors-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9EF6883C411F7AA9"
     }
   ]
 }
