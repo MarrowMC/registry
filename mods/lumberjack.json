@@ -573,6 +573,32 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2026-12-28",
+      "notes": "When a log drops below his reach he looks for a lower place to pick it up, and he no longer wears out a tool where his hand is just as fast.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Input",
+        "InputWrite",
+        "MenuWrite",
+        "Render",
+        "WorldRead"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "0c41d0e9430495f33a75b16300d9a413ff9b1b744f3820f52edd83b1a8c409cd",
+          "size": 138520,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.5/lumberjack-0.0.5.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
