@@ -3296,6 +3296,167 @@ export function validateReleaseNotes(notes: unknown, ctx: string, errs: string[]
   }
 }
 
+export const SHOT_ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+export const MAX_MOD_SHOTS = 12;
+export const MAX_SHOT_TITLE_LEN = 160;
+export const MAX_SHOT_LABEL_LEN = 32;
+export const MAX_MOD_ABOUT_ITEMS = 16;
+export const MAX_MOD_ABOUT_LEN = 500;
+export const MAX_MOD_ABOUT_BLOCKS = 24;
+const MAX_MOD_ART_URL_LEN = 400;
+const TRUSTED_RAW_GITHUB_PREFIX = "https://raw.githubusercontent.com/";
+const TRUSTED_MARROW_MEDIA_PREFIX = "https://marrowmc.com/media/";
+const TRUSTED_RAW_GITHUB_PATH_RE = /^[A-Za-z0-9\-_./%]+$/;
+const TRUSTED_MARROW_MEDIA_NAME_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+const ALLOWED_SHOT_KEYS = new Set([
+  "id",
+  "art",
+  "title",
+  "same_spot",
+  "before",
+  "before_label",
+  "after_label",
+]);
+// Control chars, DEL/C1, and invisible line-break/bidi formatting characters.
+const UNSAFE_TEXT_RE = /[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
+
+/**
+ * Matches the launcher's trusted mod-page image allowlist (marrowmc.com/media/<id>.webp
+ * and raw.githubusercontent.com static raster images with no query, fragment, or traversal).
+ */
+export function isTrustedModArtUrl(raw: unknown): boolean {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > MAX_MOD_ART_URL_LEN) return false;
+  if (raw.includes("..")) return false;
+  if (raw.startsWith(TRUSTED_MARROW_MEDIA_PREFIX)) {
+    if (!raw.endsWith(".webp")) return false;
+    const name = raw.slice(TRUSTED_MARROW_MEDIA_PREFIX.length, -".webp".length);
+    return TRUSTED_MARROW_MEDIA_NAME_RE.test(name);
+  }
+  if (raw.startsWith(TRUSTED_RAW_GITHUB_PREFIX)) {
+    const rest = raw.slice(TRUSTED_RAW_GITHUB_PREFIX.length);
+    if (!rest || !TRUSTED_RAW_GITHUB_PATH_RE.test(rest)) return false;
+    return (
+      rest.endsWith(".png") ||
+      rest.endsWith(".webp") ||
+      rest.endsWith(".jpg") ||
+      rest.endsWith(".jpeg")
+    );
+  }
+  return false;
+}
+
+function validateModMediaAndAbout(obj: any, ctx: string, errs: string[]): void {
+  // Keep top-level `before` a string (never null) so older launcher clients decoding `before: str` stay compatible.
+  if (obj.before !== undefined) {
+    if (typeof obj.before !== "string" || !isTrustedModArtUrl(obj.before)) {
+      errs.push(
+        `${ctx}: before must be a trusted HTTPS image URL on raw.githubusercontent.com (.png/.webp/.jpg/.jpeg) or marrowmc.com/media/<id>.webp (omit when unused)`
+      );
+    }
+  }
+
+  const shotIds = new Set<string>();
+  if (obj.shots !== undefined) {
+    if (!Array.isArray(obj.shots) || obj.shots.length > MAX_MOD_SHOTS) {
+      errs.push(`${ctx}: shots must be an array of at most ${MAX_MOD_SHOTS} entries`);
+    } else {
+      for (let i = 0; i < obj.shots.length; i++) {
+        const s = obj.shots[i];
+        const sc = `${ctx}: shots[${i}]`;
+        if (!s || typeof s !== "object" || Array.isArray(s)) {
+          errs.push(`${sc} must be an object`);
+          continue;
+        }
+        for (const key of Object.keys(s)) {
+          if (!ALLOWED_SHOT_KEYS.has(key)) {
+            errs.push(`${sc} has unknown field '${key}'`);
+          }
+        }
+        if (!isTrustedModArtUrl(s.art)) {
+          errs.push(
+            `${sc}.art must be a trusted HTTPS image URL on raw.githubusercontent.com (.png/.webp/.jpg/.jpeg) or marrowmc.com/media/<id>.webp`
+          );
+        }
+        if (s.id !== undefined) {
+          if (typeof s.id !== "string" || !SHOT_ID_RE.test(s.id)) {
+            errs.push(`${sc}.id must match ${SHOT_ID_RE}`);
+          } else if (shotIds.has(s.id)) {
+            errs.push(`${sc}.id duplicates '${s.id}'`);
+          } else {
+            shotIds.add(s.id);
+          }
+        }
+        if (s.title !== undefined) {
+          if (typeof s.title !== "string" || s.title.length > MAX_SHOT_TITLE_LEN || UNSAFE_TEXT_RE.test(s.title)) {
+            errs.push(`${sc}.title must be a string of at most ${MAX_SHOT_TITLE_LEN} chars with no control characters`);
+          }
+        }
+        if (s.same_spot !== undefined && typeof s.same_spot !== "boolean") {
+          errs.push(`${sc}.same_spot must be a boolean`);
+        }
+        if (s.before !== undefined && !isTrustedModArtUrl(s.before)) {
+          errs.push(
+            `${sc}.before must be a trusted HTTPS image URL on raw.githubusercontent.com (.png/.webp/.jpg/.jpeg) or marrowmc.com/media/<id>.webp`
+          );
+        }
+        for (const lf of ["before_label", "after_label"] as const) {
+          if (s[lf] !== undefined) {
+            if (
+              typeof s[lf] !== "string" ||
+              s[lf].trim().length < 1 ||
+              s[lf].length > MAX_SHOT_LABEL_LEN ||
+              UNSAFE_TEXT_RE.test(s[lf])
+            ) {
+              errs.push(`${sc}.${lf} must be 1..${MAX_SHOT_LABEL_LEN} plain-text chars with no control characters`);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // `about` remains strictly string[] so older launcher clients decoding `Vec<str>` never fail on a mod page.
+  if (obj.about !== undefined) {
+    if (!Array.isArray(obj.about) || obj.about.length > MAX_MOD_ABOUT_ITEMS) {
+      errs.push(`${ctx}: about must be an array of at most ${MAX_MOD_ABOUT_ITEMS} strings`);
+    } else {
+      for (let i = 0; i < obj.about.length; i++) {
+        const p = obj.about[i];
+        if (typeof p !== "string" || p.trim().length === 0 || p.length > MAX_MOD_ABOUT_LEN || UNSAFE_TEXT_RE.test(p)) {
+          errs.push(`${ctx}: about[${i}] must be 1..${MAX_MOD_ABOUT_LEN} chars with no control characters`);
+        }
+      }
+    }
+  }
+
+  if (obj.about_blocks !== undefined) {
+    if (!Array.isArray(obj.about_blocks) || obj.about_blocks.length > MAX_MOD_ABOUT_BLOCKS) {
+      errs.push(`${ctx}: about_blocks must be an array of at most ${MAX_MOD_ABOUT_BLOCKS} entries`);
+    } else {
+      for (let i = 0; i < obj.about_blocks.length; i++) {
+        const b = obj.about_blocks[i];
+        const bc = `${ctx}: about_blocks[${i}]`;
+        if (typeof b === "string") {
+          if (b.trim().length === 0 || b.length > MAX_MOD_ABOUT_LEN || UNSAFE_TEXT_RE.test(b)) {
+            errs.push(`${bc} must be 1..${MAX_MOD_ABOUT_LEN} chars with no control characters`);
+          }
+        } else if (b && typeof b === "object" && !Array.isArray(b)) {
+          const keys = Object.keys(b);
+          if (keys.length !== 1 || keys[0] !== "shot") {
+            errs.push(`${bc} object must contain only the 'shot' key`);
+          } else if (typeof b.shot !== "string" || !SHOT_ID_RE.test(b.shot)) {
+            errs.push(`${bc}.shot must match ${SHOT_ID_RE}`);
+          } else if (!shotIds.has(b.shot)) {
+            errs.push(`${bc}.shot references unknown shot id '${b.shot}'`);
+          }
+        } else {
+          errs.push(`${bc} must be a plain-text paragraph string or { "shot": "<id>" }`);
+        }
+      }
+    }
+  }
+}
+
 export function validateMod(
   obj: any,
   fileId: string,
@@ -3346,6 +3507,7 @@ export function validateMod(
   if (obj.cover !== undefined && obj.cover !== null && !isHttpsUrl(obj.cover)) {
     errs.push(`${ctx}: cover must be an HTTPS URL or null`);
   }
+  validateModMediaAndAbout(obj, ctx, errs);
   if (obj.permissions !== undefined) {
     if (!Array.isArray(obj.permissions) || obj.permissions.length > MAX_PERMISSIONS) {
       errs.push(`${ctx}: permissions must be an array of at most ${MAX_PERMISSIONS} strings (or omitted to derive from caps)`);

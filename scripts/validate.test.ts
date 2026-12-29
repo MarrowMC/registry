@@ -3379,3 +3379,120 @@ describe("isValidSdkOpCounts (16-bit 0x00HH_SSLL cap)", () => {
     expect(isValidSdkOpCounts(Array(65).fill(1))).toBe(false);
   });
 });
+
+describe("validateMod shots, before, about, and about_blocks", () => {
+  const gh = (name: string) => `https://raw.githubusercontent.com/alice/demo/v0.0.1/media/${name}`;
+  const run = (extra: Record<string, unknown>) => {
+    const errs: string[] = [];
+    validateMod({ ...makeMod([makeVer()]), ...extra }, "demo", errs);
+    return errs;
+  };
+
+  test("accepts legacy top-level before + same_spot + string[] about and new per-shot + about_blocks fields", () => {
+    expect(
+      run({
+        before: "https://marrowmc.com/media/standalone-sunset-vanilla.webp",
+        about: ["Plain fallback paragraph for older launchers."],
+        shots: [
+          {
+            id: "sunset-1",
+            art: gh("sunset.webp"),
+            title: "Sunset lighting",
+            before: gh("sunset-van.png"),
+            before_label: "Vanilla",
+            after_label: "Demo",
+          },
+          {
+            id: "cave_2",
+            art: "https://marrowmc.com/media/bs-v2-solstice.webp",
+            same_spot: true,
+          },
+          {
+            art: gh("plain.jpg"),
+            title: "No id needed",
+          },
+        ],
+        about_blocks: [
+          "Intro paragraph.",
+          { shot: "sunset-1" },
+          "Second paragraph explaining caves.",
+          { shot: "cave_2" },
+        ],
+      })
+    ).toEqual([]);
+  });
+
+  test("rejects invalid and duplicate shot ids and unknown shot fields", () => {
+    for (const badId of ["", "Upper", "-lead", "_lead", "has space", "a".repeat(49), "a/b", "a.b"]) {
+      const errs = run({ shots: [{ id: badId, art: gh("a.png") }] });
+      expect(errs.some((e) => e.includes("shots[0].id"))).toBe(true);
+    }
+    const dup = run({
+      shots: [
+        { id: "same", art: gh("a.png") },
+        { id: "same", art: gh("b.png") },
+      ],
+    });
+    expect(dup.some((e) => e.includes("duplicates 'same'"))).toBe(true);
+
+    const extra = run({ shots: [{ art: gh("a.png"), caption: "wrong key" }] });
+    expect(extra.some((e) => e.includes("unknown field 'caption'"))).toBe(true);
+
+    const tooMany = run({
+      shots: Array.from({ length: 13 }, (_, i) => ({ art: gh(`${i}.webp`) })),
+    });
+    expect(tooMany.some((e) => e.includes("at most 12"))).toBe(true);
+  });
+
+  test("rejects untrusted hosts, traversal, query strings, non-raster extensions, and null before", () => {
+    const badUrls = [
+      "https://evil.example/a.png",
+      "http://raw.githubusercontent.com/a/b/c.png",
+      "https://raw.githubusercontent.com@evil.example/a.png",
+      "https://raw.githubusercontent.com/a/../b.png",
+      "https://raw.githubusercontent.com/a/b/c.png?token=1",
+      "https://raw.githubusercontent.com/a/b/c.svg",
+      "https://github.com/a/b/releases/download/v1/c.png",
+      "https://marrowmc.com/media/../../x.webp",
+      "https://marrowmc.com/media/sub/x.webp",
+      "https://marrowmc.com/media/x.png",
+      "",
+    ];
+    for (const u of badUrls) {
+      expect(run({ before: u }).some((e) => e.includes("before must be a trusted"))).toBe(true);
+      expect(run({ shots: [{ art: u }] }).some((e) => e.includes("shots[0].art"))).toBe(true);
+      expect(run({ shots: [{ art: gh("ok.png"), before: u }] }).some((e) => e.includes("shots[0].before"))).toBe(true);
+    }
+    expect(run({ before: null }).some((e) => e.includes("before must be a trusted"))).toBe(true);
+  });
+
+  test("enforces before_label and after_label bounds and rejects control chars", () => {
+    for (const bad of ["", "   ", "x".repeat(33), "With\nout", "With\u202eout", 42]) {
+      expect(run({ shots: [{ art: gh("a.png"), before_label: bad }] }).some((e) => e.includes("before_label"))).toBe(true);
+      expect(run({ shots: [{ art: gh("a.png"), after_label: bad }] }).some((e) => e.includes("after_label"))).toBe(true);
+    }
+    expect(
+      run({ shots: [{ art: gh("a.png"), before_label: "A", after_label: "x".repeat(32) }] })
+    ).toEqual([]);
+  });
+
+  test("keeps about strictly string[] and rejects dangling or malformed about_blocks", () => {
+    expect(run({ about: [{ shot: "a" }] }).some((e) => e.includes("about[0]"))).toBe(true);
+    expect(
+      run({
+        shots: [{ id: "ok", art: gh("a.png") }],
+        about_blocks: [{ shot: "missing" }],
+      }).some((e) => e.includes("unknown shot id 'missing'"))
+    ).toBe(true);
+    expect(
+      run({
+        shots: [{ id: "ok", art: gh("a.png") }],
+        about_blocks: [{ shot: "ok", extra: true }],
+      }).some((e) => e.includes("only the 'shot' key"))
+    ).toBe(true);
+    expect(run({ about_blocks: ["   "] }).some((e) => e.includes("about_blocks[0]"))).toBe(true);
+    expect(run({ about_blocks: ["line1\nline2"] }).some((e) => e.includes("about_blocks[0]"))).toBe(true);
+    expect(run({ about_blocks: [123] }).some((e) => e.includes("about_blocks[0]"))).toBe(true);
+    expect(run({ about_blocks: Array.from({ length: 25 }, () => "ok") }).some((e) => e.includes("at most 24"))).toBe(true);
+  });
+});
