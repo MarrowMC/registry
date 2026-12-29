@@ -57,8 +57,69 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-galerig/releases/download/v0.12.0/galerig-assets-5c190bd7.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "172cca0d1df1d08923d2cf7492783cfb82476fb1ec7534a2c090761aad7318af",
+          "size": 33885568,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-galerig-0.12.0-518a3d684d6a/galerig-0.12.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a6973861c44e3b93c7004f287079d4861762107ec24d012d4124df6eb2202a70",
+          "size": 33827200,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-galerig-0.12.0-518a3d684d6a/galerig-0.12.0-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }
