@@ -1841,6 +1841,42 @@
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"
+    },
+    {
+      "version": "0.0.6",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Vanilla slot R/U/A/T and enchanted book lookup, [+] recipe transfer into vanilla crafting grids (adds MenuWrite), search modes and completion popup, persistent layout/sorting/hidden-item options, post-1.21.1 vanilla recipes, 1024-slot ghost-item transfer, and Blood 0.0.26 ai dependency; requires Marrow v0.3.13+ (sdk ^0.3.13).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "MenuWrite",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "99516325b564c9b57060076c89dc8a530c32ac5e3ac073ab11ddbfd1e94530da",
+          "size": 761653,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.6/jei-0.0.6.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "f25497512e2e8ea17bdf3098e3bc1b6fc8d4805115b16ed9031da75d01414cb4",
+          "size": 161518,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.6/jei-assets-f2549751.zip"
+          ]
+        }
+      ]
     }
   ]
 }

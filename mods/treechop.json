@@ -764,6 +764,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Invert chop indicator colors behind the crosshair using SPRITE_BLEND_INVERT; requires Marrow v0.3.16+ (sdk ^0.3.16).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f93c0a950473edb70b3701f98770872ba7046dd357d8d2878d8ca472e6f67811",
+          "size": 150591,
+          "urls": [
+            "https://github.com/MarrowMC/treechop/releases/download/v0.0.3/treechop-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "970ab276c7ceed0fad4aa67cc987193a59b42e7573fcc9fbe66d3b230f995da5",
+          "size": 224587,
+          "urls": [
+            "https://github.com/MarrowMC/treechop/releases/download/v0.0.3/treechop-assets-970ab276.zip"
+          ]
+        }
+      ]
     }
   ]
 }

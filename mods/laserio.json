@@ -1927,6 +1927,42 @@
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"
+    },
+    {
+      "version": "0.0.7",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Sided redstone and comparator support, held card/filter safety, additive glowing and textured flow particles, mixed-access energy and v2 port ops, runtime config screen, standalone Chemical Card recipe, and Blood 0.0.26 ai dependency; requires Marrow v0.3.16+ (sdk ^0.3.16).",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "26fdd552878e8ad0f2088b1352b2908dca773dd492235e80962fd5528485510a",
+          "size": 677159,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.7/laserio-0.0.7.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "f07b01c158d13f61b507a8cfac4f5c8c565427bfa41226ad5c64729e411e8097",
+          "size": 92098,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.7/laserio-assets-f07b01c1.zip"
+          ]
+        }
+      ]
     }
   ]
 }
