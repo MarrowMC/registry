@@ -1035,6 +1035,31 @@
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Updates bundled module IDs for Marrow 0.3.23+ and adds lighting and worldgen accelerator toggles. Also fixes dedicated-server startup, entity culling races, and simulation tick scheduling.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Input",
+        "Hud",
+        "Assets",
+        "Gen"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "0235865e5fdd41a482f0298c395fc6896625dd1f9528d04cb617012712b1b81c",
+          "size": 553977,
+          "urls": [
+            "https://github.com/MarrowMC/vessel/releases/download/v0.0.3/vessel-0.0.3.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
