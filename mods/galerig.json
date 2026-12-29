@@ -117,6 +117,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-galerig-0.12.0-518a3d684d6a/galerig-0.12.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "30882058793aff7cd20587a8d8778e3d97142845c813f7ff7edca47ea4921ee4",
+          "size": 33566976,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-galerig-0.12.0-518a3d684d6a/galerig-0.12.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
