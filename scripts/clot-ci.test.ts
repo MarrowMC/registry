@@ -488,6 +488,9 @@ describe("build-clot-target.yml security invariants", () => {
       ["blood-0.0.25-linux-x86_64.tar.gz", "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84"],
       ["blood-0.0.25-macos-arm64.tar.gz", "d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566"],
       ["blood-0.0.25-windows-x86_64.zip", "5a1b0c39c73243f5371d05e60f9f9880255f1d8e3b5069a86c4c77f4bf81b914"],
+      ["blood-0.0.26-linux-x86_64.tar.gz", "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6"],
+      ["blood-0.0.26-macos-arm64.tar.gz", "d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028"],
+      ["blood-0.0.26-windows-x86_64.zip", "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb"],
     ]) {
       expect(dlStep.run).toContain(`'${asset}'`);
       expect(dlStep.run).toContain(`'${sha}'`);
@@ -1093,6 +1096,7 @@ describe("external deps support on Marrow >= 0.3.10 (#106)", () => {
       expect(typeof rel.blood).toBe("string");
       expect(resolveRuntimeTarget(realRt, rel.version).blood_version).toBe(rel.blood);
     }
+    expect(resolveRuntimeTarget(realRt, "0.3.23").blood_version).toBe("0.0.26");
     expect(resolveRuntimeTarget(realRt, "0.3.22").blood_version).toBe("0.0.25");
     expect(resolveRuntimeTarget(realRt, "0.3.21").blood_version).toBe("0.0.25");
     expect(resolveRuntimeTarget(realRt, "0.3.20").blood_version).toBe("0.0.25");
