@@ -114,6 +114,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-eastersdelight-0.0.1-518a3d684d6a/eastersdelight-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "371c7b01382c370e2976cbdcba8909254919a14074f411438c37154cfed379bf",
+          "size": 485184,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-eastersdelight-0.0.1-518a3d684d6a/eastersdelight-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

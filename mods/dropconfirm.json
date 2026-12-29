@@ -172,6 +172,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dropconfirm-0.0.1-a7db21794f97/dropconfirm-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "7302d72450e3488f837aae5d862e46a1eb31ddc2d42f403d753caccdf4be1cf7",
+          "size": 529472,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dropconfirm-0.0.1-518a3d684d6a/dropconfirm-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
