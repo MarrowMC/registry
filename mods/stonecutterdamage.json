@@ -45,8 +45,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-stonecutterdamage/releases/download/v0.0.1/stonecutterdamage-assets-3f34ce7b.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "25af7026018d98090d4c68abaf5f85546bc69a4dc398ec29037a6c7f7adc2da9",
+          "size": 98880,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-stonecutterdamage-0.0.1-518a3d684d6a/stonecutterdamage-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

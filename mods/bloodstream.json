@@ -1780,6 +1780,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.3-a7db21794f97/bloodstream-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2e87d9e5f3e629c73a84fa293365ddbc7b0f4ccfccf82a4d572107ba851c28b5",
+          "size": 414528,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.3-518a3d684d6a/bloodstream-0.0.3-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"

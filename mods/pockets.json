@@ -54,8 +54,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-pockets/releases/download/v0.0.1/pockets-assets-e7201f66.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a9afa7dc61c1d2db36b1b9aad44b6514b49b357f2890f60b9beb565f7805619d",
+          "size": 182400,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pockets-0.0.1-518a3d684d6a/pockets-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

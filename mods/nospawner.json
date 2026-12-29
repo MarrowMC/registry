@@ -49,8 +49,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-nospawner/releases/download/v0.0.1/nospawner-assets-7bc19965.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c779216a2646d87e244bd3ebf6019d6a61f19e1baaf3066817e9caf9137b4ac7",
+          "size": 260992,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-nospawner-0.0.1-518a3d684d6a/nospawner-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

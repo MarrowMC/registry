@@ -52,8 +52,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-explosiveenhancement/releases/download/v0.0.1/explosiveenhancement-assets-b3ad6f54.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "73fee374c371d82bcc89acd7bd323baa41a61902f32d2020d15d5e6f3dc67820",
+          "size": 637696,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-explosiveenhancement-0.0.1-518a3d684d6a/explosiveenhancement-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

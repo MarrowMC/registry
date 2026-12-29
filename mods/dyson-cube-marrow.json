@@ -66,6 +66,36 @@
           "urls": [
             "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.2/dyson-cube-marrow-assets-112127ec.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4419799f9b1cdaf01ad62e38c6c2231c64d8cb7c16506d476da0b8fa1c93bb1d",
+          "size": 1268864,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.2-518a3d684d6a/dyson-cube-marrow-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     },

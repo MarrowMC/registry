@@ -49,8 +49,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-lavaglass/releases/download/v0.0.1/lavaglass-assets-661311a2.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "772e3d17411eab3d536776874e9bb2fc5e7da7261f91471f5259c0aa9f35545c",
+          "size": 217856,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lavaglass-0.0.1-518a3d684d6a/lavaglass-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

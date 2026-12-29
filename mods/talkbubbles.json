@@ -56,8 +56,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-talkbubbles/releases/download/v0.0.1/talkbubbles-assets-16efb1df.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "918c2e11ff725e4c5035150ad979f1b4c07b0d4abe10bb65aff1225695f39f9f",
+          "size": 409920,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-talkbubbles-0.0.1-518a3d684d6a/talkbubbles-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

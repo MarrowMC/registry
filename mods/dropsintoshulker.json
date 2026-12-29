@@ -48,8 +48,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-dropsintoshulker/releases/download/v0.0.1/dropsintoshulker-assets-b0aeaff0.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8f879104edc3cdbd2bdc0f37f3e99dc9c5414dd6cf66cef31aeab6693737187c",
+          "size": 156800,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dropsintoshulker-0.0.1-518a3d684d6a/dropsintoshulker-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }

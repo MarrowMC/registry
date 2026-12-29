@@ -57,8 +57,39 @@
           "urls": [
             "https://github.com/G9Pedro/marrow-eclipsebackpacks/releases/download/v0.0.1/eclipsebackpacks-assets-b265ab68.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "896ace5e4dc40314e95389c00592d6e8eeb55242d9e8b2c39941280434275c00",
+          "size": 457344,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-eclipsebackpacks-0.0.1-518a3d684d6a/eclipsebackpacks-0.0.1-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x518A3D684D6AA68D"
     }
   ]
 }
