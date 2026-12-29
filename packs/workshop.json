@@ -898,6 +898,288 @@
           "version": "0.0.1"
         }
       ]
+    },
+    {
+      "version": "0.0.12",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Update jei 0.0.6, refinedstorage 0.0.6, laserio 0.0.7 and treechop 0.0.3 (prebuilt .clot layers available on Windows, Linux, and macOS ARM64 for Marrow 0.3.23+).",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.3"
+        },
+        {
+          "id": "alternatecurrent",
+          "version": "0.0.1"
+        },
+        {
+          "id": "clumps",
+          "version": "0.0.2"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.3"
+        },
+        {
+          "id": "fallingleaves",
+          "version": "0.0.1"
+        },
+        {
+          "id": "particlerain",
+          "version": "0.0.2"
+        },
+        {
+          "id": "visuality",
+          "version": "0.0.1"
+        },
+        {
+          "id": "eatinganimation",
+          "version": "0.0.1"
+        },
+        {
+          "id": "elytraphysics",
+          "version": "0.0.1"
+        },
+        {
+          "id": "explosiveenhancement",
+          "version": "0.0.1"
+        },
+        {
+          "id": "foggyborder",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.6"
+        },
+        {
+          "id": "modmenu",
+          "version": "0.0.2"
+        },
+        {
+          "id": "controlling",
+          "version": "0.0.2"
+        },
+        {
+          "id": "mousetweaks",
+          "version": "0.0.2"
+        },
+        {
+          "id": "clientsort",
+          "version": "0.0.2"
+        },
+        {
+          "id": "appleskin",
+          "version": "0.0.2"
+        },
+        {
+          "id": "shulkerboxtooltip",
+          "version": "0.0.2"
+        },
+        {
+          "id": "betterf3",
+          "version": "0.0.2"
+        },
+        {
+          "id": "logicalzoom",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ukusarmorhud",
+          "version": "0.0.2"
+        },
+        {
+          "id": "detailarmorbar",
+          "version": "0.0.2"
+        },
+        {
+          "id": "durabilityplus",
+          "version": "0.0.1"
+        },
+        {
+          "id": "witheredhearts",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tradeuses",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dropconfirm",
+          "version": "0.0.1"
+        },
+        {
+          "id": "optimaleat",
+          "version": "0.0.1"
+        },
+        {
+          "id": "musiccontrol",
+          "version": "0.0.1"
+        },
+        {
+          "id": "pingwheel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "rightclickharvest",
+          "version": "0.0.2"
+        },
+        {
+          "id": "theoneprobe",
+          "version": "0.0.2"
+        },
+        {
+          "id": "echo",
+          "version": "0.0.1"
+        },
+        {
+          "id": "buildinggadgets2",
+          "version": "0.0.2"
+        },
+        {
+          "id": "constructionwand",
+          "version": "0.0.2"
+        },
+        {
+          "id": "freecam",
+          "version": "0.0.1"
+        },
+        {
+          "id": "decorativeblocks",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dramaticdoors",
+          "version": "0.0.2"
+        },
+        {
+          "id": "armorposer",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ceilingtorch",
+          "version": "0.0.1"
+        },
+        {
+          "id": "itemsigns",
+          "version": "0.0.1"
+        },
+        {
+          "id": "improvedsigns",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dyedend",
+          "version": "0.0.1"
+        },
+        {
+          "id": "compressedblocks",
+          "version": "0.0.1"
+        },
+        {
+          "id": "elevatorid",
+          "version": "0.0.1"
+        },
+        {
+          "id": "torchmaster",
+          "version": "0.0.2"
+        },
+        {
+          "id": "trofers",
+          "version": "0.0.1"
+        },
+        {
+          "id": "customizableelytra",
+          "version": "0.0.2"
+        },
+        {
+          "id": "exposure",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tomsstorage",
+          "version": "0.0.2"
+        },
+        {
+          "id": "storagedrawers",
+          "version": "0.0.2"
+        },
+        {
+          "id": "refinedstorage",
+          "version": "0.0.6"
+        },
+        {
+          "id": "laserio",
+          "version": "0.0.7"
+        },
+        {
+          "id": "quicksort",
+          "version": "0.0.1"
+        },
+        {
+          "id": "inmis",
+          "version": "0.0.1"
+        },
+        {
+          "id": "farmersdelight",
+          "version": "0.0.4"
+        },
+        {
+          "id": "kacchi",
+          "version": "0.0.1"
+        },
+        {
+          "id": "milletdelight",
+          "version": "0.0.1"
+        },
+        {
+          "id": "eastersdelight",
+          "version": "0.0.1"
+        },
+        {
+          "id": "farm3x3",
+          "version": "0.0.1"
+        },
+        {
+          "id": "treechop",
+          "version": "0.0.3"
+        },
+        {
+          "id": "frogpetting",
+          "version": "0.0.1"
+        },
+        {
+          "id": "sagebrush",
+          "version": "0.0.1"
+        },
+        {
+          "id": "delightfulfroge",
+          "version": "0.0.1"
+        },
+        {
+          "id": "doorknocking",
+          "version": "0.0.1"
+        },
+        {
+          "id": "smartvillagers",
+          "version": "0.0.1"
+        },
+        {
+          "id": "fwaystones",
+          "version": "0.0.2"
+        },
+        {
+          "id": "betterlushcaves",
+          "version": "0.0.1"
+        },
+        {
+          "id": "stitchedsnow",
+          "version": "0.0.1"
+        }
+      ]
     }
   ]
 }

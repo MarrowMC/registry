@@ -322,6 +322,136 @@
           "version": "0.0.2"
         }
       ]
+    },
+    {
+      "version": "0.0.10",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Update jei 0.0.6 (prebuilt .clot layers available on Windows, Linux, and macOS ARM64 for Marrow 0.3.23+).",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.3"
+        },
+        {
+          "id": "alternatecurrent",
+          "version": "0.0.1"
+        },
+        {
+          "id": "clumps",
+          "version": "0.0.2"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.3"
+        },
+        {
+          "id": "fallingleaves",
+          "version": "0.0.1"
+        },
+        {
+          "id": "particlerain",
+          "version": "0.0.2"
+        },
+        {
+          "id": "visuality",
+          "version": "0.0.1"
+        },
+        {
+          "id": "eatinganimation",
+          "version": "0.0.1"
+        },
+        {
+          "id": "elytraphysics",
+          "version": "0.0.1"
+        },
+        {
+          "id": "explosiveenhancement",
+          "version": "0.0.1"
+        },
+        {
+          "id": "foggyborder",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.6"
+        },
+        {
+          "id": "modmenu",
+          "version": "0.0.2"
+        },
+        {
+          "id": "controlling",
+          "version": "0.0.2"
+        },
+        {
+          "id": "mousetweaks",
+          "version": "0.0.2"
+        },
+        {
+          "id": "clientsort",
+          "version": "0.0.2"
+        },
+        {
+          "id": "appleskin",
+          "version": "0.0.2"
+        },
+        {
+          "id": "shulkerboxtooltip",
+          "version": "0.0.2"
+        },
+        {
+          "id": "betterf3",
+          "version": "0.0.2"
+        },
+        {
+          "id": "logicalzoom",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ukusarmorhud",
+          "version": "0.0.2"
+        },
+        {
+          "id": "detailarmorbar",
+          "version": "0.0.2"
+        },
+        {
+          "id": "durabilityplus",
+          "version": "0.0.1"
+        },
+        {
+          "id": "witheredhearts",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tradeuses",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dropconfirm",
+          "version": "0.0.1"
+        },
+        {
+          "id": "optimaleat",
+          "version": "0.0.1"
+        },
+        {
+          "id": "musiccontrol",
+          "version": "0.0.1"
+        },
+        {
+          "id": "pingwheel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "rightclickharvest",
+          "version": "0.0.2"
+        }
+      ]
     }
   ]
 }
