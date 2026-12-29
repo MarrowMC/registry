@@ -36,7 +36,7 @@ jobs:
     # Individual steps keep default success() so any failed check stops the job.
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       actions: read
       contents: write
