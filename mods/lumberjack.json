@@ -599,6 +599,32 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.6",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Built on Sinew 0.0.6. A loading screen on the way to another dimension no longer pauses him.",
+      "yanked": false,
+      "caps": [
+        "Hud",
+        "Input",
+        "InputWrite",
+        "MenuWrite",
+        "Render",
+        "WorldRead"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "6dc09a81059826694c4b8379baf3b58fe504db74dfa1e866af22dc1d4f01d388",
+          "size": 150866,
+          "urls": [
+            "https://github.com/OneNoted/sinew/releases/download/v0.0.6/lumberjack-0.0.6.marrow"
+          ]
+        }
+      ]
     }
   ]
 }
