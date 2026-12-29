@@ -610,6 +610,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-synapse-0.2.3-518a3d684d6a/synapse-0.2.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "317b5a34c32de57eb8f90c9a537e2eeb42f505f91214563ba3a5b20a67ea09a5",
+          "size": 671168,
+          "sdk_schema_hash": "0x518A3D684D6AA68D",
+          "sdk_op_counts": [
+            48,
+            28,
+            4,
+            22,
+            6,
+            180,
+            125,
+            250,
+            262,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            8
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.23",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-synapse-0.2.3-518a3d684d6a/synapse-0.2.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
