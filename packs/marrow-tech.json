@@ -2,7 +2,12 @@
   "schema": 1,
   "id": "marrow-tech",
   "name": "Marrow Tech",
-  "summary": "Every core automation and storage mod, wired together and ready to play.",
+  "summary": "Every tech, automation, and storage mod in the registry, with performance mods and shaders.",
+  "about": [
+    "The full Marrow automation pack. Includes every tech, logistics, and storage mod in the registry, from Mekanism, Modern Industrialization, Ender IO, and Industrial Foregoing to Refined Storage, XNet, LaserIO, Integrated Dynamics, Modular Routers, and drawer networks.",
+    "Also brings in Tinkers' Construct, RFTools Builder, Actually Additions, Just Dire Things, Iron Jetpacks, Dyson Cube (unofficial alpha), and ProjectE (unofficial port, EMC transmutation), plus The One Probe and factory-building tools like Building Gadgets 2, Construction Wand, Torchmaster, and Elevators.",
+    "Built on the full 30-mod Marrow Starter base for performance, Bloodstream shaders (Crisp Horizon recommended), JEI recipe search, and everyday inventory QoL."
+  ],
   "owners": [
     "Hona"
   ],
@@ -10,6 +15,7 @@
   "official": true,
   "mc": "26.4.1",
   "banner": "https://marrowmc.com/media/factory-cross-mod-poster.webp",
+  "recommended_shader": "crisp-horizon",
   "versions": [
     {
       "version": "0.0.1",
@@ -279,6 +285,280 @@
         },
         {
           "id": "vessel",
+          "version": "0.0.2"
+        }
+      ]
+    },
+    {
+      "version": "0.0.9",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Expand to 66 mods: all 21 registry tech mods (including Alternate Current, Dyson Cube 0.0.2, and ProjectE), Tinkers' Construct, The One Probe, factory-building utilities, and the full 30-mod Marrow Starter performance, shader, and QoL base.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.3"
+        },
+        {
+          "id": "alternatecurrent",
+          "version": "0.0.1"
+        },
+        {
+          "id": "clumps",
+          "version": "0.0.2"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.3"
+        },
+        {
+          "id": "fallingleaves",
+          "version": "0.0.1"
+        },
+        {
+          "id": "particlerain",
+          "version": "0.0.2"
+        },
+        {
+          "id": "visuality",
+          "version": "0.0.1"
+        },
+        {
+          "id": "eatinganimation",
+          "version": "0.0.1"
+        },
+        {
+          "id": "elytraphysics",
+          "version": "0.0.1"
+        },
+        {
+          "id": "explosiveenhancement",
+          "version": "0.0.1"
+        },
+        {
+          "id": "foggyborder",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.5"
+        },
+        {
+          "id": "modmenu",
+          "version": "0.0.2"
+        },
+        {
+          "id": "controlling",
+          "version": "0.0.2"
+        },
+        {
+          "id": "mousetweaks",
+          "version": "0.0.2"
+        },
+        {
+          "id": "clientsort",
+          "version": "0.0.2"
+        },
+        {
+          "id": "appleskin",
+          "version": "0.0.2"
+        },
+        {
+          "id": "shulkerboxtooltip",
+          "version": "0.0.2"
+        },
+        {
+          "id": "betterf3",
+          "version": "0.0.2"
+        },
+        {
+          "id": "logicalzoom",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ukusarmorhud",
+          "version": "0.0.2"
+        },
+        {
+          "id": "detailarmorbar",
+          "version": "0.0.2"
+        },
+        {
+          "id": "durabilityplus",
+          "version": "0.0.1"
+        },
+        {
+          "id": "witheredhearts",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tradeuses",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dropconfirm",
+          "version": "0.0.1"
+        },
+        {
+          "id": "optimaleat",
+          "version": "0.0.1"
+        },
+        {
+          "id": "musiccontrol",
+          "version": "0.0.1"
+        },
+        {
+          "id": "pingwheel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "rightclickharvest",
+          "version": "0.0.2"
+        },
+        {
+          "id": "theoneprobe",
+          "version": "0.0.2"
+        },
+        {
+          "id": "mekanism",
+          "version": "0.0.6"
+        },
+        {
+          "id": "enderio",
+          "version": "0.0.6"
+        },
+        {
+          "id": "refinedstorage",
+          "version": "0.0.5"
+        },
+        {
+          "id": "laserio",
+          "version": "0.0.5"
+        },
+        {
+          "id": "modernindustrialization",
+          "version": "0.0.2"
+        },
+        {
+          "id": "industrialforegoing",
+          "version": "0.0.2"
+        },
+        {
+          "id": "actuallyadditions",
+          "version": "0.0.1"
+        },
+        {
+          "id": "justdirethings",
+          "version": "0.0.2"
+        },
+        {
+          "id": "integrateddynamics",
+          "version": "0.0.1"
+        },
+        {
+          "id": "modularrouters",
+          "version": "0.0.1"
+        },
+        {
+          "id": "xnet",
+          "version": "0.0.3"
+        },
+        {
+          "id": "rftoolsbuilder",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ironjetpacks",
+          "version": "0.0.1"
+        },
+        {
+          "id": "functionalstorage",
+          "version": "0.0.2"
+        },
+        {
+          "id": "storagedrawers",
+          "version": "0.0.2"
+        },
+        {
+          "id": "extendeddrawers",
+          "version": "0.0.3"
+        },
+        {
+          "id": "tomsstorage",
+          "version": "0.0.2"
+        },
+        {
+          "id": "egggenerator",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dyson-cube-marrow",
+          "version": "0.0.2"
+        },
+        {
+          "id": "projecte-blood",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tinkersconstruct",
+          "version": "0.0.2"
+        },
+        {
+          "id": "buildinggadgets2",
+          "version": "0.0.2"
+        },
+        {
+          "id": "constructionwand",
+          "version": "0.0.2"
+        },
+        {
+          "id": "torchmaster",
+          "version": "0.0.2"
+        },
+        {
+          "id": "elevatorid",
+          "version": "0.0.1"
+        },
+        {
+          "id": "compressedblocks",
+          "version": "0.0.1"
+        },
+        {
+          "id": "mobcapturingtool",
+          "version": "0.0.1"
+        },
+        {
+          "id": "highspeedrail",
+          "version": "0.0.1"
+        },
+        {
+          "id": "inmis",
+          "version": "0.0.1"
+        },
+        {
+          "id": "fwaystones",
+          "version": "0.0.2"
+        },
+        {
+          "id": "xptome",
+          "version": "0.0.3"
+        },
+        {
+          "id": "yigd",
+          "version": "0.0.2"
+        },
+        {
+          "id": "treechop",
+          "version": "0.0.2"
+        },
+        {
+          "id": "echo",
+          "version": "0.0.1"
+        },
+        {
+          "id": "accessories",
           "version": "0.0.2"
         }
       ]

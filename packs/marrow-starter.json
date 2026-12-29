@@ -2,7 +2,12 @@
   "schema": 1,
   "id": "marrow-starter",
   "name": "Marrow Starter",
-  "summary": "Vanilla Minecraft, faster, with recipe search and optional shaders.",
+  "summary": "Vanilla Minecraft, faster, with shaders, Mouse Tweaks, recipe search, and everyday QoL.",
+  "about": [
+    "The cleanest way to play vanilla Minecraft on Marrow. Adds Vessel, Alternate Current, and Clumps for speed, plus Bloodstream shaders (press B) and subtle ambient visuals like Falling Leaves, Particle Rain, and Visuality.",
+    "Includes everyday inventory, HUD, and quality-of-life mods: JEI, Mod Menu, Controlling, Mouse Tweaks, Client Sort, AppleSkin, Shulker Box Tooltip, BetterF3, Logical Zoom, armor HUDs, and right-click crop harvesting.",
+    "Adds no new blocks, items, or world generation, so your vanilla worlds stay clean. Every other official pack builds on this same base, so shared mods download only once."
+  ],
   "owners": [
     "Hona"
   ],
@@ -10,7 +15,7 @@
   "official": true,
   "mc": "26.4.1",
   "banner": "https://marrowmc.com/media/standalone-sunset-solas.webp",
-  "recommended_shader": "violet-glow",
+  "recommended_shader": "daylight",
   "versions": [
     {
       "version": "0.0.1",
@@ -185,6 +190,136 @@
         {
           "id": "bloodstream",
           "version": "0.0.3"
+        }
+      ]
+    },
+    {
+      "version": "0.0.9",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Expand into a 30-mod Vanilla+ base with performance mods, Bloodstream shaders, subtle ambient visuals, Mouse Tweaks, Client Sort, and everyday HUD and inventory QoL. Switch recommended shader to Daylight.",
+      "yanked": false,
+      "allow_caps": [],
+      "mods": [
+        {
+          "id": "vessel",
+          "version": "0.0.3"
+        },
+        {
+          "id": "alternatecurrent",
+          "version": "0.0.1"
+        },
+        {
+          "id": "clumps",
+          "version": "0.0.2"
+        },
+        {
+          "id": "bloodstream",
+          "version": "0.0.3"
+        },
+        {
+          "id": "fallingleaves",
+          "version": "0.0.1"
+        },
+        {
+          "id": "particlerain",
+          "version": "0.0.2"
+        },
+        {
+          "id": "visuality",
+          "version": "0.0.1"
+        },
+        {
+          "id": "eatinganimation",
+          "version": "0.0.1"
+        },
+        {
+          "id": "elytraphysics",
+          "version": "0.0.1"
+        },
+        {
+          "id": "explosiveenhancement",
+          "version": "0.0.1"
+        },
+        {
+          "id": "foggyborder",
+          "version": "0.0.1"
+        },
+        {
+          "id": "jei",
+          "version": "0.0.5"
+        },
+        {
+          "id": "modmenu",
+          "version": "0.0.2"
+        },
+        {
+          "id": "controlling",
+          "version": "0.0.2"
+        },
+        {
+          "id": "mousetweaks",
+          "version": "0.0.2"
+        },
+        {
+          "id": "clientsort",
+          "version": "0.0.2"
+        },
+        {
+          "id": "appleskin",
+          "version": "0.0.2"
+        },
+        {
+          "id": "shulkerboxtooltip",
+          "version": "0.0.2"
+        },
+        {
+          "id": "betterf3",
+          "version": "0.0.2"
+        },
+        {
+          "id": "logicalzoom",
+          "version": "0.0.2"
+        },
+        {
+          "id": "ukusarmorhud",
+          "version": "0.0.2"
+        },
+        {
+          "id": "detailarmorbar",
+          "version": "0.0.2"
+        },
+        {
+          "id": "durabilityplus",
+          "version": "0.0.1"
+        },
+        {
+          "id": "witheredhearts",
+          "version": "0.0.1"
+        },
+        {
+          "id": "tradeuses",
+          "version": "0.0.1"
+        },
+        {
+          "id": "dropconfirm",
+          "version": "0.0.1"
+        },
+        {
+          "id": "optimaleat",
+          "version": "0.0.1"
+        },
+        {
+          "id": "musiccontrol",
+          "version": "0.0.1"
+        },
+        {
+          "id": "pingwheel",
+          "version": "0.0.1"
+        },
+        {
+          "id": "rightclickharvest",
+          "version": "0.0.2"
         }
       ]
     }
