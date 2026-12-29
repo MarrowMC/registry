@@ -26,7 +26,8 @@
     "Graphics & effects",
     "On-screen UI",
     "Keyboard & mouse input",
-    "Read mod assets"
+    "Read mod assets",
+    "Interact with open menus"
   ],
   "needs_pc_access": false,
   "versions": [
