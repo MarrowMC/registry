@@ -281,6 +281,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-29",
+      "notes": "Improved 26.1 gameplay parity for crop growth, altar crafting, XP capsules, and spawner placement; reduced repeated farm and machine lookups; server-owned menus reject stale clicks and refund cursor items on disconnect; layered item-tag replacements affect recipe matching; Essence Vessel colors sync on datapack reload. Use matching client and server builds; requires Marrow v0.3.22+ (sdk ^0.3.22).",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "b7df9d8324682af9931cafddd0c27240d2c6c2b44f151331ffad530df4ebef23",
+          "size": 438838,
+          "urls": [
+            "https://github.com/MarrowMC/mysticalagriculture/releases/download/v0.0.3/mysticalagriculture-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "fd3788ef04f9dc32f8ffea5622a20472969d1d435bfef899c2c3cecac5b01f4f",
+          "size": 1425356,
+          "urls": [
+            "https://github.com/MarrowMC/mysticalagriculture/releases/download/v0.0.3/mysticalagriculture-assets-fd3788ef.zip"
+          ]
+        }
+      ]
     }
   ]
 }
