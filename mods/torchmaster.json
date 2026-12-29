@@ -455,6 +455,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-a7db21794f97/torchmaster-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "80b5b318d15e388bf29f71f93034e2cce944535023c381df1b4d575d3039de6b",
+          "size": 1545664,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.1-e67f81e5cad7/torchmaster-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -761,6 +791,36 @@
           "marrow_version": "0.3.23",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-518a3d684d6a/torchmaster-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1f85c66124023c4e47908b42d2b77ddfebf1625dcd9d17dc229a54de1efb3281",
+          "size": 1545664,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchmaster-0.0.2-e67f81e5cad7/torchmaster-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

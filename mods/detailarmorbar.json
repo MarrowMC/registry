@@ -115,6 +115,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.1-a7db21794f97/detailarmorbar-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c1f2585185a6f711bf5e093be531c5c9a02625226fdebd6d60d481899f2a44cb",
+          "size": 636288,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.1-e67f81e5cad7/detailarmorbar-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"
@@ -208,6 +238,36 @@
           "marrow_version": "0.3.23",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.2-518a3d684d6a/detailarmorbar-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "baf049f906ee59c2446bffebb44c5072c60780163f8bba63e2399bcf2263ddcb",
+          "size": 634752,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.2-e67f81e5cad7/detailarmorbar-0.0.2-windows-x86_64.clot"
           ]
         }
       ],

@@ -539,6 +539,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-a7db21794f97/mousetweaks-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a3020233415ca886d3e06a092028c24bbc95ff444bd6710179ec937fd48e8f03",
+          "size": 234944,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-e67f81e5cad7/mousetweaks-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -842,6 +872,36 @@
           "marrow_version": "0.3.19",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-a7db21794f97/mousetweaks-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "433e770673e3d13d0ea998478bac298cc38f2afd943ff6e9881d054396c22195",
+          "size": 239168,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-e67f81e5cad7/mousetweaks-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

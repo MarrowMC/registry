@@ -109,6 +109,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-passivemobs-0.0.1-518a3d684d6a/passivemobs-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "fd1509b03877226c6cd1b7492306ad9339ea2e9d1392518a10ae0e2e94d5cb1f",
+          "size": 227648,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-passivemobs-0.0.1-e67f81e5cad7/passivemobs-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

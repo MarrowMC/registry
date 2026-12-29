@@ -112,6 +112,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fishingoverhaul-0.0.1-518a3d684d6a/fishingoverhaul-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f1df8b4cd7a73168f5b06615a999e1a471c42230ad6c308902ce2e1c809a95be",
+          "size": 183040,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fishingoverhaul-0.0.1-e67f81e5cad7/fishingoverhaul-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

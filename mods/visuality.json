@@ -421,6 +421,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-visuality-0.0.1-a7db21794f97/visuality-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f094ccdd0188c0918d4fbc52679b312b11790381a0117cce42ea6a62b3128e3a",
+          "size": 1502720,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-visuality-0.0.1-e67f81e5cad7/visuality-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

@@ -339,6 +339,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-actuallyadditions-0.0.1-518a3d684d6a/actuallyadditions-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "32d7b351700b6f2deab273775041dc0bb28fa9664997d9700c760af5acbbd0b0",
+          "size": 5177280,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-actuallyadditions-0.0.1-e67f81e5cad7/actuallyadditions-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

@@ -451,6 +451,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fallingleaves-0.0.1-a7db21794f97/fallingleaves-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5d7606a22dd8291448b5dc14820f0c9fcf2782c5e9a1bbef57c6840be1a65a70",
+          "size": 1867200,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fallingleaves-0.0.1-e67f81e5cad7/fallingleaves-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

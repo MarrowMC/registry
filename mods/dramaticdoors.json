@@ -172,6 +172,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-a7db21794f97/dramaticdoors-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "fb263eaab9051e18f41159788bdd5bd3c7dd7e9b739990fc11fc0112a4096678",
+          "size": 1128768,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-e67f81e5cad7/dramaticdoors-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
@@ -296,6 +326,36 @@
           "marrow_version": "0.3.19",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.2-a7db21794f97/dramaticdoors-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4a8500dd9cc51d5f23b0f206d127538fddf1d55723bc5a87838cf41454f29e6a",
+          "size": 1508992,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.2-e67f81e5cad7/dramaticdoors-0.0.2-windows-x86_64.clot"
           ]
         }
       ],

@@ -109,6 +109,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-unrestrictedenchanting-0.0.1-518a3d684d6a/unrestrictedenchanting-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "50662387beca40b7440f445b8739cc2e23bbf51ad1e6893ecf06a21bab797cda",
+          "size": 253632,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-unrestrictedenchanting-0.0.1-e67f81e5cad7/unrestrictedenchanting-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
