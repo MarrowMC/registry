@@ -543,6 +543,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.1-e67f81e5cad7/rightclickharvest-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "beb8dfe16f46ab31e79712244c1402e7854d536c94738ec038b1ef8482eed18c",
+          "size": 552128,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.1-e67f81e5cad7/rightclickharvest-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -878,6 +908,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-e67f81e5cad7/rightclickharvest-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3a1f39e90e3f76a6878b764a206a83746a563e111519bfc1dda11d35b29087ab",
+          "size": 555648,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rightclickharvest-0.0.2-e67f81e5cad7/rightclickharvest-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

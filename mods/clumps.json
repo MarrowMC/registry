@@ -525,6 +525,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-e67f81e5cad7/clumps-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e5f736a184a275adef20952b55f1f887e31499ffa0917237f43779b59955a4eb",
+          "size": 197952,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.1-e67f81e5cad7/clumps-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -855,6 +885,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.2-e67f81e5cad7/clumps-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7220d922d287f47f7c8ad4e81ea05eb0f35fb5df941555af5c89095863600232",
+          "size": 200192,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clumps-0.0.2-e67f81e5cad7/clumps-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

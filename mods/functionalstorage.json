@@ -455,6 +455,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.1-e67f81e5cad7/functionalstorage-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8438f00912d75b3052cb73d69fd215886d5d1bcb32a88d0808c89a5add15d386",
+          "size": 3293632,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.1-e67f81e5cad7/functionalstorage-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -791,6 +821,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-e67f81e5cad7/functionalstorage-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3ebfd37e1c01964846856a28ad6e7fcd0699a60fb68d20ff0d661e074f1a5e82",
+          "size": 3317504,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.2-e67f81e5cad7/functionalstorage-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

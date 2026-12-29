@@ -509,6 +509,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-e67f81e5cad7/ukusarmorhud-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "81b4cda78abb958a9155051aa7c12912dce619d73344b6ca5af976f85ac678da",
+          "size": 1219072,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-e67f81e5cad7/ukusarmorhud-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -842,6 +872,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-e67f81e5cad7/ukusarmorhud-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e27a896768304fd18ea83e2197e50c02f9ae9f8103b142fd789e3db5e5a0d3eb",
+          "size": 1225536,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-e67f81e5cad7/ukusarmorhud-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

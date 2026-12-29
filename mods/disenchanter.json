@@ -173,6 +173,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-disenchanter-0.0.1-e67f81e5cad7/disenchanter-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "60db2d3fed849954f552b118533f8cc45846d375ea882dea2477532c25eaa577",
+          "size": 332096,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-disenchanter-0.0.1-e67f81e5cad7/disenchanter-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

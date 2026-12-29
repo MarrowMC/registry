@@ -139,6 +139,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-smartvillagers-0.0.1-e67f81e5cad7/smartvillagers-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "480ac145162cf584d27658b7a748521a8d3b02173a4907537f5d14a9dd433c7c",
+          "size": 270784,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-smartvillagers-0.0.1-e67f81e5cad7/smartvillagers-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

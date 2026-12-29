@@ -443,6 +443,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-e67f81e5cad7/logicalzoom-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0a1de81b4457144e1fb85f646e6dd6b0e717182dcd4c3c26aebb8efa176f3e60",
+          "size": 1019200,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-e67f81e5cad7/logicalzoom-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -773,6 +803,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-e67f81e5cad7/logicalzoom-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2cabd53ba2b10b0cdb6e899e16f0a03da5aa78dc70b5a3fa8fbba9af6842a61f",
+          "size": 1020160,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-e67f81e5cad7/logicalzoom-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

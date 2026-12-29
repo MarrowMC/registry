@@ -2806,6 +2806,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.36-e67f81e5cad7/jade-marrow-0.0.36-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c448055228fb4656ce154c8d16ce27e27e98bdc61677ecd326ec0e87b1abe688",
+          "size": 1889344,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.36-e67f81e5cad7/jade-marrow-0.0.36-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
@@ -2990,6 +3020,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.37-e67f81e5cad7/jade-marrow-0.0.37-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0ea8c2b96027f348a2f9e2443ab75093aad78661b32f29ae2b30ffd6e9f78487",
+          "size": 1895552,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.37-e67f81e5cad7/jade-marrow-0.0.37-linux-x86_64.clot"
           ]
         }
       ],
@@ -3206,6 +3266,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.51-e67f81e5cad7/jade-marrow-0.0.51-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "18e28d4dd5340861d5da205f4a13ef1275eb9137ab33221daa615a3f8de4bdb6",
+          "size": 2055552,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.51-e67f81e5cad7/jade-marrow-0.0.51-linux-x86_64.clot"
           ]
         }
       ],

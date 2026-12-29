@@ -156,6 +156,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.2-e67f81e5cad7/dyson-cube-marrow-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "be819509fd7774f7b58aed4fd626829646e1f4a15824a47db362978bebad60c2",
+          "size": 1272640,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.2-e67f81e5cad7/dyson-cube-marrow-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -343,6 +373,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.1-e67f81e5cad7/dyson-cube-marrow-0.0.1-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "514c3ecdddecca2989fbbb19d850f10eec28948fb22c8c92265ce8818d3310f5",
+          "size": 1221376,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.1-e67f81e5cad7/dyson-cube-marrow-0.0.1-linux-x86_64.clot"
           ]
         }
       ]

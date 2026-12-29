@@ -198,6 +198,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-creepydecorations-0.0.1-e67f81e5cad7/creepydecorations-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "29e860e87838bfbd191147010e0448b30db89a3f1890a445621acfcdbcbd2b73",
+          "size": 463424,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-creepydecorations-0.0.1-e67f81e5cad7/creepydecorations-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

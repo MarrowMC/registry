@@ -140,6 +140,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tradeuses-0.0.1-e67f81e5cad7/tradeuses-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "74241a4596f68482536fc933437e637bd6f32516fe9673be5e10f929d85cbd0b",
+          "size": 233280,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tradeuses-0.0.1-e67f81e5cad7/tradeuses-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

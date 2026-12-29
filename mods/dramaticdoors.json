@@ -202,6 +202,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-e67f81e5cad7/dramaticdoors-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "476068c61a3f41fe53866312a86701e83dc95fd22b68c68d4fce6d11054279be",
+          "size": 1147328,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.1-e67f81e5cad7/dramaticdoors-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
@@ -356,6 +386,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.2-e67f81e5cad7/dramaticdoors-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6f5266c99f16f9325b5e34411916d4edbcbcc14fbc7078149da5cf91ed2c8be5",
+          "size": 1527552,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dramaticdoors-0.0.2-e67f81e5cad7/dramaticdoors-0.0.2-linux-x86_64.clot"
           ]
         }
       ],

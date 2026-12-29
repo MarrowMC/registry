@@ -144,6 +144,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enchantmentdisabler-0.0.1-e67f81e5cad7/enchantmentdisabler-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e6aa2b8ca8a8802cb3fdfaa21f7fe9264aedfdd6de4794cf8848ad3c50905eed",
+          "size": 328000,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enchantmentdisabler-0.0.1-e67f81e5cad7/enchantmentdisabler-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

@@ -195,6 +195,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dyedend-0.0.1-e67f81e5cad7/dyedend-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4bd3f92b25cfd0ec7ec0b93180e6651cd51ecf4f8c0176a63c61abe3b8d3d983",
+          "size": 484416,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyedend-0.0.1-e67f81e5cad7/dyedend-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

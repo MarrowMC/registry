@@ -143,6 +143,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-musiccontrol-0.0.1-e67f81e5cad7/musiccontrol-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "00e5dcafe8338b491b316c972765f8c9ca15c3b3f7c9caf9c4e3403beebd1a38",
+          "size": 557888,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-musiccontrol-0.0.1-e67f81e5cad7/musiccontrol-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
