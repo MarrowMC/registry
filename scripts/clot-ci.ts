@@ -70,7 +70,107 @@ const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?
 const SAFE_TAG_VER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
 const EXTRACT_LAYER_KINDS = new Set(["code", "assets", "lang", "audio"]);
 const MAX_TOTAL_UNCOMP = 256 * 1024 * 1024;
-const MAX_MATRIX_JOBS = 256;
+/** GitHub Actions hard limit on jobs per strategy matrix. */
+export const MAX_MATRIX_JOBS = 256;
+
+/** Parses an optional `max_jobs` cap (`1..=MAX_MATRIX_JOBS`), defaulting to `MAX_MATRIX_JOBS`. */
+export function parseMaxJobs(raw: string | undefined): number {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return MAX_MATRIX_JOBS;
+  if (!/^[0-9]+$/.test(trimmed)) {
+    throw new Error(`invalid max_jobs '${trimmed}' (expected integer 1..${MAX_MATRIX_JOBS})`);
+  }
+  const n = Number(trimmed);
+  if (!Number.isSafeInteger(n) || n < 1 || n > MAX_MATRIX_JOBS) {
+    throw new Error(`invalid max_jobs '${trimmed}' (expected integer 1..${MAX_MATRIX_JOBS})`);
+  }
+  return n;
+}
+
+function compareVersionDesc(a: string, b: string): number {
+  const sv = compareSemver(a, b);
+  if (sv !== null && sv !== 0) return -sv;
+  if (a === b) return 0;
+  return a > b ? -1 : 1;
+}
+
+function findLatestBuildableVersion(mod: any): string | null {
+  let best: string | null = null;
+  for (const v of mod?.versions ?? []) {
+    if (v?.yanked) continue;
+    if (typeof v?.version !== "string" || !SAFE_TAG_VER_RE.test(v.version)) continue;
+    const layers: any[] = Array.isArray(v.layers) ? v.layers : [];
+    if (!layers.some((l) => l?.kind === "code")) continue;
+    if (best === null) {
+      best = v.version;
+    } else {
+      const sv = compareSemver(v.version, best);
+      if (sv !== null ? sv > 0 : true) {
+        best = v.version;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Collects `"<mod_id>@<version>"` keys pinned by the latest non-yanked version of every
+ * `official: true` pack so `buildPlan` can prioritize unlocking official packs first.
+ */
+export function collectOfficialPackPinnedKeys(packs: any[]): Set<string> {
+  const pinned = new Set<string>();
+  for (const pack of packs ?? []) {
+    if (!pack || typeof pack !== "object" || pack.official !== true) continue;
+    let latest: any = null;
+    for (const v of pack.versions ?? []) {
+      if (v?.yanked) continue;
+      if (typeof v?.version !== "string" || !SAFE_TAG_VER_RE.test(v.version)) continue;
+      if (latest === null) {
+        latest = v;
+      } else {
+        const sv = compareSemver(v.version, latest.version);
+        if (sv !== null ? sv > 0 : true) {
+          latest = v;
+        }
+      }
+    }
+    if (!latest || !Array.isArray(latest.mods)) continue;
+    for (const m of latest.mods) {
+      if (
+        m &&
+        typeof m.id === "string" &&
+        ID_RE.test(m.id) &&
+        typeof m.version === "string" &&
+        SAFE_TAG_VER_RE.test(m.version)
+      ) {
+        pinned.add(`${m.id}@${m.version}`);
+      }
+    }
+  }
+  return pinned;
+}
+
+function loadRegistryPacks(packsDir = "packs"): any[] {
+  if (!existsSync(packsDir)) return [];
+  const files = readdirSync(packsDir).filter((f) => f.endsWith(".json")).sort();
+  return files.map((f) => JSON.parse(readFileSync(join(packsDir, f), "utf8")));
+}
+
+function planPriorityTier(
+  isPackPinned: boolean,
+  isLatest: boolean,
+  hasCompatClot: boolean,
+  isOfficial: boolean
+): number {
+  // Tier 0: pinned by the latest non-yanked version of an official pack with zero compatible .clot on this target.
+  if (isPackPinned && !hasCompatClot) return 0;
+  // Tiers 1-2: other latest non-yanked versions with zero compatible .clot on this target (official first).
+  if (isLatest && !hasCompatClot) return isOfficial ? 1 : 2;
+  // Tiers 3-4: latest non-yanked versions missing the current runtime.json .clot (official first).
+  if (isLatest) return isOfficial ? 3 : 4;
+  // Tiers 5-6: older non-yanked versions (official first).
+  return isOfficial ? 5 : 6;
+}
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const ZERO_SDK_HASH = "0x0000000000000000";
 const MAX_CLOT_REDIRECT_HOPS = 5;
@@ -1173,7 +1273,9 @@ export function buildPlan(
   rt: RuntimeTarget,
   filterModId: string,
   filterVersion: string,
-  filterTarget = ""
+  filterTarget = "",
+  maxJobs = MAX_MATRIX_JOBS,
+  packPinned: ReadonlySet<string> = new Set()
 ) {
   if (filterModId && !ID_RE.test(filterModId)) {
     throw new Error(`invalid mod_id '${filterModId}'`);
@@ -1184,15 +1286,20 @@ export function buildPlan(
   if (filterTarget && !VALID_TARGETS.has(filterTarget)) {
     throw new Error(`invalid target '${filterTarget}' (expected linux-x86_64, windows-x86_64, or macos-arm64)`);
   }
+  if (!Number.isSafeInteger(maxJobs) || maxJobs < 1 || maxJobs > MAX_MATRIX_JOBS) {
+    throw new Error(`invalid max_jobs '${maxJobs}' (expected integer 1..${MAX_MATRIX_JOBS})`);
+  }
   const activeTargets = filterTarget ? TARGETS.filter((t) => t.target === filterTarget) : TARGETS;
   const wantHashLower = rt.sdk_schema_hash.toLowerCase();
   const canExternalDeps = supportsExternalDeps(rt.marrow_version);
   const modsById = buildModsById(mods);
-  const include: any[] = [];
+  const candidates: Array<{ tier: number; job: any }> = [];
   const skippedDeps: SkippedDepEntry[] = [];
   for (const mod of mods) {
     if (!mod || typeof mod.id !== "string" || !ID_RE.test(mod.id)) continue;
     if (filterModId && mod.id !== filterModId) continue;
+    const latestVersion = findLatestBuildableVersion(mod);
+    const isOfficial = mod.official === true;
     for (const v of mod.versions ?? []) {
       if (v?.yanked) continue;
       if (typeof v?.version !== "string" || !SAFE_TAG_VER_RE.test(v.version)) continue;
@@ -1253,34 +1360,62 @@ export function buildPlan(
             }
           }
         }
-        include.push({
-          mod_id: mod.id,
-          version: v.version,
-          mc: typeof v.mc === "string" && v.mc.trim() ? v.mc.trim() : rt.mc,
-          target: t.target,
-          os: t.os,
-          ext: t.ext,
-          cli_name: t.cli_name,
-          marrow_version: rt.marrow_version,
-          sdk_schema_hash: rt.sdk_schema_hash,
-          blood_version: rt.blood_version,
-          allow_external_deps: extDeps.length > 0,
+        const hasCompat = selectCompatibleClotLayer(v, t.target, rt) !== null;
+        const isPackPinned = packPinned.has(`${mod.id}@${v.version}`);
+        const tier = planPriorityTier(isPackPinned, v.version === latestVersion, hasCompat, isOfficial);
+        candidates.push({
+          tier,
+          job: {
+            mod_id: mod.id,
+            version: v.version,
+            mc: typeof v.mc === "string" && v.mc.trim() ? v.mc.trim() : rt.mc,
+            target: t.target,
+            os: t.os,
+            ext: t.ext,
+            cli_name: t.cli_name,
+            marrow_version: rt.marrow_version,
+            sdk_schema_hash: rt.sdk_schema_hash,
+            blood_version: rt.blood_version,
+            allow_external_deps: extDeps.length > 0,
+          },
         });
       }
     }
   }
-  const linuxInclude = include.filter((x) => x.target === "linux-x86_64");
-  const windowsInclude = include.filter((x) => x.target === "windows-x86_64");
-  const macosInclude = include.filter((x) => x.target === "macos-arm64");
-  for (const [targetName, list] of [
-    ["linux-x86_64", linuxInclude],
-    ["windows-x86_64", windowsInclude],
-    ["macos-arm64", macosInclude],
-  ] as const) {
-    if (list.length > MAX_MATRIX_JOBS) {
-      throw new Error(`plan produced ${list.length} jobs for ${targetName} (max ${MAX_MATRIX_JOBS}); pass mod_id to scope the run`);
-    }
-  }
+  const selectForTarget = (targetName: string) => {
+    const sorted = candidates
+      .filter((c) => c.job.target === targetName)
+      .sort((a, b) => {
+        if (a.tier !== b.tier) return a.tier - b.tier;
+        if (a.job.mod_id !== b.job.mod_id) return a.job.mod_id < b.job.mod_id ? -1 : 1;
+        return compareVersionDesc(a.job.version, b.job.version);
+      });
+    const totalMissing = sorted.length;
+    const packBlocking = sorted.filter((c) => c.tier === 0).length;
+    const selected = sorted.slice(0, maxJobs).map((c) => c.job);
+    return {
+      selected,
+      count: {
+        selected: selected.length,
+        total_missing: totalMissing,
+        remaining: totalMissing - selected.length,
+        pack_blocking: packBlocking,
+      },
+    };
+  };
+  const lin = selectForTarget("linux-x86_64");
+  const win = selectForTarget("windows-x86_64");
+  const mac = selectForTarget("macos-arm64");
+  const linuxInclude = lin.selected;
+  const windowsInclude = win.selected;
+  const macosInclude = mac.selected;
+  const include = [...linuxInclude, ...windowsInclude, ...macosInclude];
+  const counts = {
+    "linux-x86_64": lin.count,
+    "windows-x86_64": win.count,
+    "macos-arm64": mac.count,
+  };
+  const truncated = lin.count.remaining > 0 || win.count.remaining > 0 || mac.count.remaining > 0;
   return {
     has_work: include.length > 0,
     has_work_linux: linuxInclude.length > 0,
@@ -1289,6 +1424,9 @@ export function buildPlan(
     marrow_version: rt.marrow_version,
     sdk_schema_hash: rt.sdk_schema_hash,
     blood_version: rt.blood_version,
+    max_jobs: maxJobs,
+    truncated,
+    counts,
     skipped_deps: skippedDeps,
     matrix: { include },
     matrix_linux: { include: linuxInclude },
@@ -2459,15 +2597,31 @@ async function main(): Promise<void> {
     return;
   }
   if (cmd === "plan") {
+    let maxJobsRaw: string | undefined = process.env.MAX_JOBS;
+    for (let i = 0; i < rest.length; i++) {
+      const arg = rest[i];
+      if (arg === "--max-jobs") {
+        if (i + 1 >= rest.length) throw new Error("usage: plan [--max-jobs <1..256>]");
+        maxJobsRaw = rest[++i];
+      } else if (arg.startsWith("--max-jobs=")) {
+        maxJobsRaw = arg.slice("--max-jobs=".length);
+      } else {
+        throw new Error(`unknown plan argument '${arg}' (usage: plan [--max-jobs <1..256>])`);
+      }
+    }
+    const maxJobs = parseMaxJobs(maxJobsRaw);
     const runtime = JSON.parse(readFileSync("runtime.json", "utf8"));
     const rt = resolveRuntimeTarget(runtime, process.env.MARROW_VERSION ?? "");
     const mods = loadRegistryMods("mods");
+    const packPinned = collectOfficialPackPinnedKeys(loadRegistryPacks("packs"));
     const plan = buildPlan(
       mods,
       rt,
       (process.env.MOD_ID ?? "").trim(),
       (process.env.MOD_VERSION ?? "").trim(),
-      (process.env.TARGET ?? "").trim()
+      (process.env.TARGET ?? "").trim(),
+      maxJobs,
+      packPinned
     );
     console.log(JSON.stringify(plan));
     return;

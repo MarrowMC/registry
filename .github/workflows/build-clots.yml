@@ -24,6 +24,11 @@ on:
         required: false
         type: string
         default: ""
+      max_jobs:
+        description: "Optional max matrix jobs per target OS (1..256, defaults to 256)"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -65,6 +70,7 @@ jobs:
           MOD_VERSION: ${{ github.event.inputs.version }}
           MARROW_VERSION: ${{ github.event.inputs.marrow_version }}
           TARGET: ${{ github.event.inputs.target }}
+          MAX_JOBS: ${{ github.event.inputs.max_jobs }}
         run: |
           set -euo pipefail
           PLAN_JSON="$(bun scripts/clot-ci.ts plan)"
@@ -94,7 +100,22 @@ jobs:
           N_WINDOWS="$(printf '%s' "$MATRIX_WINDOWS" | jq '.include | length')"
           N_MACOS="$(printf '%s' "$MATRIX_MACOS" | jq '.include | length')"
           N_SKIPPED_DEPS="$(printf '%s' "$PLAN_JSON" | jq '.skipped_deps | length')"
-          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} linux=${N_LINUX} windows=${N_WINDOWS} macos=${N_MACOS} skipped_deps=${N_SKIPPED_DEPS}"
+          MAX_J="$(printf '%s' "$PLAN_JSON" | jq -r '.max_jobs')"
+          echo "has_work=${HAS_WORK} marrow=${MVER} sdk_schema_hash=${SHASH} blood=${BVER} max_jobs=${MAX_J} linux=${N_LINUX} windows=${N_WINDOWS} macos=${N_MACOS} skipped_deps=${N_SKIPPED_DEPS}"
+          printf '%s' "$PLAN_JSON" | jq -r '
+            .counts | to_entries[]
+            | select(.value.remaining > 0)
+            | "::warning::Plan capped \(.key) at \(.value.selected)/\(.value.total_missing) missing .clot jobs (\(.value.remaining) remaining for a later run)"
+          '
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Planned .clot matrix (Marrow v${MVER}, max_jobs=${MAX_J})"
+              echo ""
+              echo "| Target | Selected | Pack-blocking (tier 0) | Total missing | Remaining |"
+              echo "| --- | ---: | ---: | ---: | ---: |"
+              printf '%s' "$PLAN_JSON" | jq -r '.counts | to_entries[] | "| `\(.key)` | \(.value.selected) | \(.value.pack_blocking) | \(.value.total_missing) | \(.value.remaining) |"'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$N_SKIPPED_DEPS" -gt 0 ]; then
             printf '%s' "$PLAN_JSON" | jq -r '
               .skipped_deps[]

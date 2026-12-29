@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   buildPlan,
+  collectOfficialPackPinnedKeys,
   compareSemver,
   evaluateFuzzReport,
   extractExternalRequiredDeps,
@@ -16,7 +17,9 @@ import {
   MAX_FUZZ_DEP_COUNT,
   MAX_FUZZ_DEP_DEPTH,
   MAX_FUZZ_DEPS_TOTAL_BYTES,
+  MAX_MATRIX_JOBS,
   MIN_EXTERNAL_DEPS_MARROW_VERSION,
+  parseMaxJobs,
   MIN_FUZZ_MARROW_VERSION,
   type ResolvedFuzzDep,
   resolveFusePolicy,
@@ -1395,6 +1398,142 @@ describe("external deps support on Marrow >= 0.3.10 (#106)", () => {
 
     // Missing mod entry and cycles fail closed in buildPlan.
     expect(() => buildPlan([art], rt0310, "artifacts", "0.0.2", "linux-x86_64")).toThrow(/not in mods\//);
+  });
+
+  test("buildPlan prioritizes playable latest versions, caps deterministically at maxJobs, and rejects bad caps", () => {
+    expect(MAX_MATRIX_JOBS).toBe(256);
+    expect(parseMaxJobs(undefined)).toBe(256);
+    expect(parseMaxJobs("")).toBe(256);
+    expect(parseMaxJobs(" 64 ")).toBe(64);
+    expect(parseMaxJobs("256")).toBe(256);
+    for (const bad of ["0", "-1", "257", "12.5", "abc", "1e2"]) {
+      expect(() => parseMaxJobs(bad)).toThrow(/invalid max_jobs/);
+    }
+
+    const compatLin = (id: string, ver: string) =>
+      mkClotLayer(id, ver, { sdk_schema_hash: HASH_039, marrow_version: "0.3.9" });
+    const mods = [
+      {
+        id: "z-off-unbuilt",
+        official: true,
+        side: "both",
+        versions: [
+          { version: "0.0.1", mc: "26.4.1", layers: [codeLayer] },
+          { version: "0.0.2", mc: "26.4.1", layers: [codeLayer] },
+        ],
+      },
+      {
+        id: "a-comm-unbuilt",
+        official: false,
+        side: "both",
+        versions: [
+          { version: "0.0.1", mc: "26.4.1", layers: [codeLayer] },
+          { version: "0.0.2", mc: "26.4.1", layers: [codeLayer] },
+        ],
+      },
+      {
+        id: "b-off-compat",
+        official: true,
+        side: "both",
+        versions: [{ version: "0.0.3", mc: "26.4.1", layers: [codeLayer, compatLin("b-off-compat", "0.0.3")] }],
+      },
+      {
+        id: "a-comm-compat",
+        official: false,
+        side: "both",
+        versions: [{ version: "0.0.4", mc: "26.4.1", layers: [codeLayer, compatLin("a-comm-compat", "0.0.4")] }],
+      },
+    ];
+    const full = buildPlan(mods, rt0310, "", "", "linux-x86_64");
+    expect(full.truncated).toBe(false);
+    expect(full.counts["linux-x86_64"]).toEqual({ selected: 6, total_missing: 6, remaining: 0, pack_blocking: 0 });
+    expect(full.matrix_linux.include.map((x: any) => `${x.mod_id}@${x.version}`)).toEqual([
+      "z-off-unbuilt@0.0.2",
+      "a-comm-unbuilt@0.0.2",
+      "b-off-compat@0.0.3",
+      "a-comm-compat@0.0.4",
+      "z-off-unbuilt@0.0.1",
+      "a-comm-unbuilt@0.0.1",
+    ]);
+
+    const capped = buildPlan(mods, rt0310, "", "", "linux-x86_64", 3);
+    expect(capped.truncated).toBe(true);
+    expect(capped.max_jobs).toBe(3);
+    expect(capped.counts["linux-x86_64"]).toEqual({ selected: 3, total_missing: 6, remaining: 3, pack_blocking: 0 });
+    expect(capped.matrix_linux.include.map((x: any) => `${x.mod_id}@${x.version}`)).toEqual([
+      "z-off-unbuilt@0.0.2",
+      "a-comm-unbuilt@0.0.2",
+      "b-off-compat@0.0.3",
+    ]);
+    expect(capped.matrix.include).toHaveLength(3);
+
+    // > 256 missing jobs truncates cleanly to 256 instead of throwing.
+    const many = Array.from({ length: 275 }, (_, i) => ({
+      id: `mod-${String(i).padStart(3, "0")}`,
+      official: i === 274,
+      side: "both",
+      versions: [{ version: "0.0.1", mc: "26.4.1", layers: [codeLayer] }],
+    }));
+    const big = buildPlan(many, rt0310, "", "", "linux-x86_64");
+    expect(big.truncated).toBe(true);
+    expect(big.counts["linux-x86_64"]).toEqual({ selected: 256, total_missing: 275, remaining: 19, pack_blocking: 0 });
+    expect(big.matrix_linux.include[0].mod_id).toBe("mod-274");
+
+    // Tier 0: mods pinned by the latest non-yanked version of an official pack with 0 compatible .clots
+    // jump ahead of all other 0-.clot mods (even if community or an older pinned version); already-compatible
+    // pinned mods and non-official/yanked pack versions are not promoted to tier 0.
+    const pinned = collectOfficialPackPinnedKeys([
+      {
+        id: "off-pack",
+        official: true,
+        versions: [
+          { version: "0.0.1", yanked: false, mods: [{ id: "z-off-unbuilt", version: "0.0.1" }] },
+          {
+            version: "0.0.2",
+            yanked: false,
+            mods: [
+              { id: "a-comm-unbuilt", version: "0.0.1" },
+              { id: "a-comm-compat", version: "0.0.4" },
+            ],
+          },
+          { version: "0.0.3", yanked: true, mods: [{ id: "z-off-unbuilt", version: "0.0.2" }] },
+        ],
+      },
+      {
+        id: "comm-pack",
+        official: false,
+        versions: [{ version: "0.0.1", yanked: false, mods: [{ id: "a-comm-unbuilt", version: "0.0.2" }] }],
+      },
+    ]);
+    expect([...pinned].sort()).toEqual(["a-comm-compat@0.0.4", "a-comm-unbuilt@0.0.1"]);
+    const withPack = buildPlan(mods, rt0310, "", "", "linux-x86_64", 2, pinned);
+    expect(withPack.counts["linux-x86_64"]).toEqual({ selected: 2, total_missing: 6, remaining: 4, pack_blocking: 1 });
+    expect(withPack.matrix_linux.include.map((x: any) => `${x.mod_id}@${x.version}`)).toEqual([
+      "a-comm-unbuilt@0.0.1",
+      "z-off-unbuilt@0.0.2",
+    ]);
+
+    // mod_id scoping still works cleanly alongside maxJobs.
+    const scoped = buildPlan(mods, rt0310, "z-off-unbuilt", "", "linux-x86_64", 1);
+    expect(scoped.matrix_linux.include.map((x: any) => `${x.mod_id}@${x.version}`)).toEqual(["z-off-unbuilt@0.0.2"]);
+    expect(scoped.counts["linux-x86_64"]).toEqual({ selected: 1, total_missing: 2, remaining: 1, pack_blocking: 0 });
+
+    // CLI --max-jobs flag works on the real registry and rejects invalid values.
+    const cliOk = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan", "--max-jobs", "5"], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, MOD_ID: "", MOD_VERSION: "", MARROW_VERSION: "", TARGET: "linux-x86_64", MAX_JOBS: "" },
+    });
+    expect(cliOk.exitCode).toBe(0);
+    const parsed = JSON.parse(cliOk.stdout.toString("utf8"));
+    expect(parsed.max_jobs).toBe(5);
+    expect(parsed.matrix_linux.include.length).toBeLessThanOrEqual(5);
+
+    const cliBad = Bun.spawnSync([process.execPath, "scripts/clot-ci.ts", "plan", "--max-jobs=257"], {
+      cwd: REPO_ROOT,
+    });
+    expect(cliBad.exitCode).toBe(1);
+    expect(() => buildPlan(mods, rt0310, "", "", "linux-x86_64", 0)).toThrow(/invalid max_jobs/);
+    expect(() => buildPlan(mods, rt0310, "", "", "linux-x86_64", 257)).toThrow(/invalid max_jobs/);
   });
 
   test("fetchTrustedClotBytes and fetchFuzzDeps enforce URL/redirect allowlist, exact size, BLAKE3, and scanClotBinary", async () => {
