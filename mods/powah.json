@@ -669,6 +669,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.5-8f404b6796d9/powah-0.1.5-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "981b4490f3a6b652dda3b52036f19c2bc43864730f5c16aa536d874574d7a09c",
+          "size": 2422528,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.5-8f404b6796d9/powah-0.1.5-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
