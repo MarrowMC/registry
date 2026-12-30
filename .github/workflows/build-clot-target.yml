@@ -138,6 +138,9 @@ jobs:
             'blood-0.0.26-linux-x86_64.tar.gz' = '48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6'
             'blood-0.0.26-macos-arm64.tar.gz'  = 'd057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028'
             'blood-0.0.26-windows-x86_64.zip'  = '99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
+            'blood-0.0.27-linux-x86_64.tar.gz' = 'cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a'
+            'blood-0.0.27-macos-arm64.tar.gz'  = 'cc95dee3f8a31e936fe7514a99278d6b0498cbb72079a117b37cb08515e1ce2a'
+            'blood-0.0.27-windows-x86_64.zip'  = '38552892462cdf22eb3e1cf50a91ad9946105e298c2b87b2864ae0acc6eb0051'
           }
           $bVer = $env:BLOOD_VERSION
           $bBase = "https://github.com/anomalyco/blood/releases/download/v$bVer"
