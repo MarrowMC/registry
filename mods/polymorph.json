@@ -82,6 +82,66 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-polymorph/releases/download/v0.1.0/polymorph-assets-0cb763e1.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a7b6da6e472dd3c3e938b7392648821bb20aa7140956047cb69cff89e5c52767",
+          "size": 211520,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-polymorph-0.1.0-0e7c79905cec/polymorph-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a566a8c130997f3876d6f64a072c7465eb881e089ff98beb20527c7213411df0",
+          "size": 179904,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-polymorph-0.1.0-0e7c79905cec/polymorph-0.1.0-windows-x86_64.clot"
+          ]
         }
       ]
     }
