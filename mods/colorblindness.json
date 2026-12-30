@@ -259,6 +259,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-colorblindness-0.0.1-e96abda45349/colorblindness-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ee08d11f56df1e9ac747e508a0b0e5ff507c79ce32125c4ff2c4fb741b72a326",
+          "size": 128064,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-colorblindness-0.0.1-8f404b6796d9/colorblindness-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

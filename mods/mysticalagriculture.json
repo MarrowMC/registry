@@ -429,6 +429,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-e96abda45349/mysticalagriculture-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1f02ff4ea73ab2a6b3a7b4283c242300f2d4a2f52d733ae0a64d814e26fef457",
+          "size": 7915392,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-8f404b6796d9/mysticalagriculture-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -646,6 +676,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-e96abda45349/mysticalagriculture-0.0.3-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "57eb1a693c7b431b0bf5a36db42a3de3d462767de80cd8b41e84e81570d0b79e",
+          "size": 7578816,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-8f404b6796d9/mysticalagriculture-0.0.3-windows-x86_64.clot"
           ]
         }
       ],

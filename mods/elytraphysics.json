@@ -262,6 +262,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-elytraphysics-0.0.1-e96abda45349/elytraphysics-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c58c8d6cb955b91acda839a00c7645fa96b160da4c80a7b8de9d8d66790cc13e",
+          "size": 362240,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-elytraphysics-0.0.1-8f404b6796d9/elytraphysics-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
