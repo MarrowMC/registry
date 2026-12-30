@@ -1425,6 +1425,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.3-8f404b6796d9/xptome-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "171d00e4070b2f95bbb051dc83daa1e282435710be543164a931717e75228faa",
+          "size": 1221312,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.3-8f404b6796d9/xptome-0.0.3-linux-x86_64.clot"
+          ]
         }
       ]
     }

@@ -190,6 +190,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-weather-changer-0.1.0-8f404b6796d9/weather-changer-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0a657c3ceb146ba410d433ec9b203f934f440e6359857b72009c019b8cf6d3fd",
+          "size": 365952,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-weather-changer-0.1.0-8f404b6796d9/weather-changer-0.1.0-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
