@@ -130,6 +130,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-simply-light-0.1.1-0e7c79905cec/simply-light-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "ec16a6e6b3b501c8b536a1a928ccc823217b9ebc8b103766ec874c8b7439c405",
+          "size": 1423424,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-simply-light-0.1.1-0e7c79905cec/simply-light-0.1.1-macos-arm64.clot"
+          ]
         }
       ]
     }
