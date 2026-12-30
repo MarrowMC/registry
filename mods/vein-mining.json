@@ -170,8 +170,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-vein-mining/releases/download/v0.1.1/vein-mining-assets-ba815162.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "af4eb15233965688a7c97ae6f7230fd178a8c0542749af163250c10cefb2036c",
+          "size": 609920,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vein-mining-0.1.1-e96abda45349/vein-mining-0.1.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3767e695e4f3a29e2dc4d083fd59d38a8c463748b5477b6e674adcf47386c8bd",
+          "size": 558912,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vein-mining-0.1.1-e96abda45349/vein-mining-0.1.1-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xE96ABDA453490C51"
     }
   ]
 }
