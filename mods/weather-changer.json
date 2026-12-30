@@ -70,8 +70,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-weather-changer/releases/download/v0.1.0/weather-changer-assets-0bf590c4.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7985c89058b79312d8a3987c64ff425c99697a62efef9a266c83fe2989a4ae61",
+          "size": 361920,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-weather-changer-0.1.0-e96abda45349/weather-changer-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "632fe2497b23a76e2966b8a98ab1f055e7c4ebcbdc70dd01c3e8952ebcd35a97",
+          "size": 306176,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-weather-changer-0.1.0-e96abda45349/weather-changer-0.1.0-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xE96ABDA453490C51"
     }
   ]
 }

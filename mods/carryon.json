@@ -106,8 +106,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-carry-on/releases/download/v0.1.0/carryon-assets-7abc7329.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "04e5fda2d7cdff53ed0b8895fc5e696b2580d22b77a9e4758aa72f374c0cdce2",
+          "size": 394688,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.0-e96abda45349/carryon-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "c30601e237100b22b18d2c41d2884353fe23b91ad7199482101d916064fa41e1",
+          "size": 372288,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.0-e96abda45349/carryon-0.1.0-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xE96ABDA453490C51"
     }
   ]
 }
