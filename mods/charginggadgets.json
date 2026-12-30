@@ -392,8 +392,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-charging-gadgets/releases/download/v0.2.3/charginggadgets-assets-a3729770.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6fd6548e60c8e8123489c8404522ea624028fe70d73f307440234dbd1e1a157b",
+          "size": 782336,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-e96abda45349/charginggadgets-0.2.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "259a7388c0d4b7f852020d9a1a5e9ba623dfda13a555eb66542ccb418857f37e",
+          "size": 651904,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-e96abda45349/charginggadgets-0.2.3-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xE96ABDA453490C51"
     }
   ]
 }
