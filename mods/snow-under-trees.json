@@ -62,6 +62,66 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-snow-under-trees/releases/download/v0.1.1/snow-under-trees-0.1.1.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "52249f114ada44f705fd9f67f3ea78b8f5ee492a81cf2d975f5963dae63e496b",
+          "size": 217984,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.1-0e7c79905cec/snow-under-trees-0.1.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1efeb152ff53d1706f06aba0060677ba69df8479236fcbdb5049fe18303a3f85",
+          "size": 185408,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.1-0e7c79905cec/snow-under-trees-0.1.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

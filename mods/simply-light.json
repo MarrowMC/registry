@@ -70,6 +70,66 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-simply-light/releases/download/v0.1.1/simply-light-assets-cf06c828.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3b5614acab08034829a893ae20a6756ce6209ddf95aa6d4e6bf7b875a0228c01",
+          "size": 1390528,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-simply-light-0.1.1-0e7c79905cec/simply-light-0.1.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "cf3593b3eee802215cc7922570c0fdeb7bde54a9f9d59da46ebcf7841e0b9619",
+          "size": 1352896,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-simply-light-0.1.1-0e7c79905cec/simply-light-0.1.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

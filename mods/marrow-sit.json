@@ -52,6 +52,96 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-sit/releases/download/v0.1.0/marrow-sit-0.1.0.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "491903a4f13190f632a69e45f528713a19b60839bfcf2956e0e14ae33fbe5b56",
+          "size": 186240,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-0e7c79905cec/marrow-sit-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4f88acc5cbf90f2bd53c08bd069ba83415b7fa82af0ea40cd6dcb0093ac47b8c",
+          "size": 220352,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-0e7c79905cec/marrow-sit-0.1.0-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "2c0af4f03ab00fbc6b99d2032aba54079e4d25ccf3457d5314689abc721df1da",
+          "size": 149952,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-0e7c79905cec/marrow-sit-0.1.0-windows-x86_64.clot"
+          ]
         }
       ]
     }

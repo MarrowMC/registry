@@ -67,6 +67,66 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-ranged-pumps/releases/download/v0.1.2/ranged-pumps-assets-41229d2c.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4f246551ec2014913bd3fc8994c952978ebb1f642aeddc2da9b509ac6e5c7f2a",
+          "size": 501504,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.2-0e7c79905cec/ranged-pumps-0.1.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "22d4a02b26ae13db1d1030152cfadda6758b655dca01ae2293b18b17b08bf7d9",
+          "size": 445888,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.2-0e7c79905cec/ranged-pumps-0.1.2-windows-x86_64.clot"
+          ]
         }
       ]
     }
