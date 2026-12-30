@@ -577,6 +577,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.1-e96abda45349/clientsort-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "65b852f681caf387d711c89995d514b5afe2573b48b4c8d889c257c1bd3dfcca",
+          "size": 1904960,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.1-e96abda45349/clientsort-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -974,6 +1004,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-e96abda45349/clientsort-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "59976b92e8b1052c76b26f1bc099b43e2a1783a77d9cac683b0045dd3b550657",
+          "size": 1913984,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-clientsort-0.0.2-e96abda45349/clientsort-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

@@ -277,6 +277,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.1-e67f81e5cad7/extendeddrawers-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "96380eb11e9eca87084f2521923f2f305de47e28787da731b73d1f0a083a2f82",
+          "size": 2292672,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.1-e96abda45349/extendeddrawers-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -705,6 +735,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.2-e96abda45349/extendeddrawers-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3de7bfb93ce57af633500eb26fd5ebb1aeaabbf8a78cdcdfce3fcfd70f016514",
+          "size": 2303936,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.2-e96abda45349/extendeddrawers-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1132,6 +1192,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.3-e96abda45349/extendeddrawers-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "bacd78b3ec5f58498833e82b2064dcfc0b9b6d63100f0e6b5006f8d8783c07da",
+          "size": 2300864,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.3-e96abda45349/extendeddrawers-0.0.3-windows-x86_64.clot"
           ]
         }
       ]

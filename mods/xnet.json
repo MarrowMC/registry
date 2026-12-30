@@ -307,6 +307,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.1-e67f81e5cad7/xnet-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9d611334f326ecea6f62363bf6ca02139e9e5147de40c02d93a4e97e88412dde",
+          "size": 3736064,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.1-e96abda45349/xnet-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -704,6 +734,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.2-e96abda45349/xnet-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f767352bbe6436e847be6de1195b9b8bf6d8de5dac23bb0d9ca84052bcb83fd0",
+          "size": 3767808,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.2-e96abda45349/xnet-0.0.2-windows-x86_64.clot"
           ]
         }
       ]
@@ -1132,6 +1192,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.3-e96abda45349/xnet-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4d0a4cf88a616e055254d8b7b60c4706b83154677473f0a7661af013604a77c5",
+          "size": 3769856,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.3-e96abda45349/xnet-0.0.3-windows-x86_64.clot"
           ]
         }
       ]

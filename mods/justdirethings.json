@@ -367,6 +367,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-justdirethings-0.0.2-e96abda45349/justdirethings-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8cb3d11dac0cb4152b4a00902a51a0acea8e48bee6cbf92520ccc6a09aa16447",
+          "size": 4189760,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-justdirethings-0.0.2-e96abda45349/justdirethings-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     }

@@ -229,6 +229,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-perfectaccuracy-0.0.1-e96abda45349/perfectaccuracy-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "50d1a37b95e0f25aecc76880c8a08dc5a61c330e0ad28a1d99a1630a069418b9",
+          "size": 164864,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-perfectaccuracy-0.0.1-e96abda45349/perfectaccuracy-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

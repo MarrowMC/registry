@@ -660,6 +660,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.6-e96abda45349/sinew-0.0.6-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d1931bbd3db7ba699e8ec5321661905a23460fa940779d09ee7d1d48eb4bf2c8",
+          "size": 69312,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-sinew-0.0.6-e96abda45349/sinew-0.0.6-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

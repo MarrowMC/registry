@@ -187,6 +187,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.2-e96abda45349/ranged-pumps-0.1.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a658e8f5037ba524e8547cb053c6a75a13c328a738efe2a0a3d7522fd9ebc1d7",
+          "size": 434112,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.2-e96abda45349/ranged-pumps-0.1.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
