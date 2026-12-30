@@ -228,6 +228,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-disarmtripwire-0.0.1-e96abda45349/disarmtripwire-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0f07629c03cc86b07d5b60d168dfc660844585b4ebbb769b0e3a62179bfe5690",
+          "size": 126272,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-disarmtripwire-0.0.1-e96abda45349/disarmtripwire-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

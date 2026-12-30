@@ -1518,6 +1518,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.2-e96abda45349/bloodstream-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a656d793411909d740df9c39e152c7495c2c91782eddae00e458676cc47b8c3f",
+          "size": 418176,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.2-e96abda45349/bloodstream-0.0.2-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -2289,6 +2319,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.3-e96abda45349/bloodstream-0.0.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "7e2f854a689099b2ebf9d8f0f4985f4ca1bc328c690404a76f9b21a3adf68be3",
+          "size": 418176,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodstream-0.0.3-e96abda45349/bloodstream-0.0.3-macos-arm64.clot"
           ]
         }
       ],

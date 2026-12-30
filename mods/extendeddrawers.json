@@ -307,6 +307,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.1-e96abda45349/extendeddrawers-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "5643b92a6bb14c378e47ae9b307e5c9acb7f3f45307a2b61d4b296cb09e6b64a",
+          "size": 1896320,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.1-e96abda45349/extendeddrawers-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -764,6 +794,36 @@
           "marrow_version": "0.3.27",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.2-e96abda45349/extendeddrawers-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d90e19c2357e511d6a9a051cdcc2afef517524593f8eabb48c557b06bc3bd3cd",
+          "size": 1912832,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-extendeddrawers-0.0.2-e96abda45349/extendeddrawers-0.0.2-macos-arm64.clot"
           ]
         }
       ]

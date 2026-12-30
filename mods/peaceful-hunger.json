@@ -215,6 +215,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-peaceful-hunger-0.1.0-e96abda45349/peaceful-hunger-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4c94dafc1583f8313ed1a111d6cb516d4c967eb2431959787eb8e0e93970fb84",
+          "size": 203328,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-peaceful-hunger-0.1.0-e96abda45349/peaceful-hunger-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"

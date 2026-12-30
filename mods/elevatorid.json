@@ -328,6 +328,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-elevatorid-0.0.1-e96abda45349/elevatorid-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d11aabcac23df54eb606f9c329e6e565baecdbf07f9ce3683b47e9517c778586",
+          "size": 744640,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-elevatorid-0.0.1-e96abda45349/elevatorid-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

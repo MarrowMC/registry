@@ -200,6 +200,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-guitime-0.0.1-e96abda45349/guitime-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c65288c3779d6e71ad34cdf3a5f2c51a751cbbb3125c4d29f79ccf1569ee02a3",
+          "size": 311296,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-guitime-0.0.1-e96abda45349/guitime-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
