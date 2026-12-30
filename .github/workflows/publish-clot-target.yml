@@ -176,20 +176,36 @@ jobs:
             MOD_ID="$(jq -r ".releases[$i].mod_id" "$MANIFEST")"
             MOD_VER="$(jq -r ".releases[$i].version" "$MANIFEST")"
             mapfile -t FILES < <(jq -r ".releases[$i].assets[].path" "$MANIFEST")
-            if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-              upload_missing_assets "$TAG" "${FILES[@]}"
-            elif ! gh release create "$TAG" "${FILES[@]}" \
-              --repo "$REPO" \
-              --title "${MOD_ID} ${MOD_VER} .clot (Marrow v${MARROW_VERSION})" \
-              --notes-file "$NOTES" \
-              --latest=false; then
-              # Another target OS may have just created the same release tag.
+            created=0
+            for attempt in 1 2 3 4 5; do
               if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-                upload_missing_assets "$TAG" "${FILES[@]}"
-              else
-                echo "::error::Failed to create release $TAG and tag does not exist."
-                exit 1
+                if upload_missing_assets "$TAG" "${FILES[@]}"; then
+                  created=1
+                  break
+                fi
+              elif gh release create "$TAG" "${FILES[@]}" \
+                --repo "$REPO" \
+                --title "${MOD_ID} ${MOD_VER} .clot (Marrow v${MARROW_VERSION})" \
+                --notes-file "$NOTES" \
+                --latest=false; then
+                created=1
+                break
+              elif gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+                # Another target OS may have just created the same release tag.
+                if upload_missing_assets "$TAG" "${FILES[@]}"; then
+                  created=1
+                  break
+                fi
               fi
+              if [ "$attempt" -lt 5 ]; then
+                delay=$((2 ** attempt))
+                echo "::warning::Transient failure publishing $TAG (attempt $attempt/5); retrying in ${delay}s."
+                sleep "$delay"
+              fi
+            done
+            if [ "$created" -ne 1 ]; then
+              echo "::error::Failed to create release $TAG and tag does not exist."
+              exit 1
             fi
           done
 
