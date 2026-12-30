@@ -509,6 +509,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.1-e67f81e5cad7/betterf3-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "fe5ffd33ce32cb469afeb8deb7329746b2872ab7c7f724a10ecae898f51ae8dd",
+          "size": 4222848,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.1-e96abda45349/betterf3-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -902,6 +932,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.2-e67f81e5cad7/betterf3-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f7e81546586c1add851abd4b1e75072cf44c72c13defccdd05aa2b21cb7af54e",
+          "size": 4226176,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.2-e96abda45349/betterf3-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

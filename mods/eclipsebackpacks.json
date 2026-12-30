@@ -177,6 +177,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-eclipsebackpacks-0.0.1-e67f81e5cad7/eclipsebackpacks-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "26dbf6f6e3c9262a2c60d500ba38bab7801c2b0bb1d13fd740d2e89806468845",
+          "size": 460800,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-eclipsebackpacks-0.0.1-e96abda45349/eclipsebackpacks-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

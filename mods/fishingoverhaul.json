@@ -202,6 +202,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-fishingoverhaul-0.0.1-e67f81e5cad7/fishingoverhaul-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6bf46468bfe3ae8a0c988a85d1133d26e4470dd6598303ff7bee04036892ff3b",
+          "size": 221184,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-fishingoverhaul-0.0.1-e96abda45349/fishingoverhaul-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

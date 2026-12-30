@@ -333,6 +333,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-e67f81e5cad7/regionsunexplored-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "092af6949d3ef2e0584d8578a1df215e168a495e169cf5d235d491489ff060f8",
+          "size": 11068544,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-regionsunexplored-0.0.1-e96abda45349/regionsunexplored-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     }

@@ -198,6 +198,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-milletdelight-0.0.1-e67f81e5cad7/milletdelight-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "5f66d5c16ca40690ba66ca6fc783bf5e2e4464804532aa4e245557b5bb8b6fc7",
+          "size": 406208,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-milletdelight-0.0.1-e96abda45349/milletdelight-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

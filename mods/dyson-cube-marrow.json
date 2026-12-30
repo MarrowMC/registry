@@ -156,6 +156,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.3-0e7c79905cec/dyson-cube-marrow-0.0.3-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "228e1d2b1fa8ce8abeea4c6cfbf007d28a188a83a63532dd3868c0735acb1304",
+          "size": 1289856,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.3-e96abda45349/dyson-cube-marrow-0.0.3-linux-x86_64.clot"
+          ]
         }
       ]
     },

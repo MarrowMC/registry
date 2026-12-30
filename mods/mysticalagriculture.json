@@ -339,6 +339,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-e67f81e5cad7/mysticalagriculture-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d7bbdbdc308c94136c306c79ba9ea6dc79af9e49a7b630f2c147375562c76459",
+          "size": 7548160,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-e96abda45349/mysticalagriculture-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -466,6 +496,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-e67f81e5cad7/mysticalagriculture-0.0.3-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "bc7e31afcc4415561cf595bfd94124887add640f85fedc41c8eb6695cb9afdbd",
+          "size": 7149696,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-e96abda45349/mysticalagriculture-0.0.3-linux-x86_64.clot"
           ]
         }
       ],

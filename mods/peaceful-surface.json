@@ -150,8 +150,39 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-peaceful-surface-0.1.0-0e7c79905cec/peaceful-surface-0.1.0-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "469faa175d3caf4e9ffbbbe5e46435e7aec4b199d83ca2ab192985564b131cfa",
+          "size": 282688,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-peaceful-surface-0.1.0-e96abda45349/peaceful-surface-0.1.0-linux-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xE96ABDA453490C51"
     }
   ]
 }

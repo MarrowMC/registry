@@ -259,6 +259,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-damagevignette-0.0.1-e67f81e5cad7/damagevignette-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "cbaeb0ab554d0b00b97f5eb39736fcb07ec6107349b4cc407ac8c7e7c3de0fc7",
+          "size": 211904,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-damagevignette-0.0.1-e96abda45349/damagevignette-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

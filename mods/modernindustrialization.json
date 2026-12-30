@@ -341,6 +341,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-e67f81e5cad7/modernindustrialization-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "265846e35ef5f6922769b4938f57335284dcaed2963376fdaa686981a1ad2d71",
+          "size": 9305472,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modernindustrialization-0.0.2-e96abda45349/modernindustrialization-0.0.2-linux-x86_64.clot"
+          ]
         }
       ]
     }

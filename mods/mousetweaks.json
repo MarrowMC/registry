@@ -599,6 +599,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-e67f81e5cad7/mousetweaks-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "9ab936fbfe891f098ce71321b74e66e046b9b9c7b6c711dfda58384980ca37b8",
+          "size": 254528,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.1-e96abda45349/mousetweaks-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -962,6 +992,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-e67f81e5cad7/mousetweaks-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e0cdb94b3e71b99110a11303ca09790e378377c139b095432878746795c37858",
+          "size": 258624,
+          "sdk_schema_hash": "0xE96ABDA453490C51",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            129,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.27",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mousetweaks-0.0.2-e96abda45349/mousetweaks-0.0.2-linux-x86_64.clot"
           ]
         }
       ]
