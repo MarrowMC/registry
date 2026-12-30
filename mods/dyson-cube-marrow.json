@@ -32,6 +32,44 @@
   "needs_pc_access": false,
   "versions": [
     {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2026-12-30",
+      "notes": "Larger item stacks with custom data now survive storage and recovery. Improved machine synchronization, daylight checks, item drops and localized readouts. Alpha for Marrow 0.3.26. Back up worlds and update clients and servers together.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Files",
+        "Hud",
+        "Net",
+        "Assets",
+        "Input",
+        "Render"
+      ],
+      "needs_pc_access": false,
+      "sdk_schema_hash": "0x0E7C79905CECE7B2",
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "102f7ad18b8580647f0f1d73048a41a89eb123d3f34ade30bd4bc7809313c5eb",
+          "size": 103396,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.3/dyson-cube-marrow-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "112127ec2e2b2809d4f3c23cfa120f9b30bd80ee88a4625af8a521b75d865d84",
+          "size": 443182,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.3/dyson-cube-marrow-assets-112127ec.zip"
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.0.2",
       "mc": "26.4.1",
       "released": "2026-12-28",
