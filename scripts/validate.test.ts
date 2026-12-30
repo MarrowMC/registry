@@ -1210,6 +1210,12 @@ describe("verifyCodeArchive (#40)", () => {
     mdv.setUint32(352, 0x4344494d, true);
     expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
 
+    // MBSA v1 (0x4153424D) and MBHO v1 (0x4F48424D) block shape alias and held outline are allowed MEXT tags.
+    mdv.setUint32(352, 0x4153424d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+    mdv.setUint32(352, 0x4f48424d, true);
+    expect(scanMcntBinary(signMcnt(unkMext)).errs).toEqual([]);
+
     expect(scanMcntBinary(new Uint8Array(MAX_CONTENT_MCNT_BYTES + 1)).errs[0]).toContain("exceeds maximum size");
     expect(isAllowedContentMcntPath("content.mcnt")).toBe(true);
     expect(isAllowedContentMcntPath("mods/x/content.mcnt")).toBe(true);
