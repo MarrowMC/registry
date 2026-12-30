@@ -77,6 +77,66 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-inventory-tweaks/releases/download/v0.1.0/inventory-tweaks-assets-818447fa.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "4e48c5298a8cb69e737091f87d1ee18865ee92c6b8c7b9af7f39360b2d8837ca",
+          "size": 478848,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inventory-tweaks-0.1.0-0e7c79905cec/inventory-tweaks-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5394f813a78e9cbad5603eafafe2ec7066aa5d6c3951198c9d14f2cbd4fd9c53",
+          "size": 446912,
+          "sdk_schema_hash": "0x0E7C79905CECE7B2",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            8,
+            182,
+            128,
+            257,
+            274,
+            6,
+            24,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.26",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inventory-tweaks-0.1.0-0e7c79905cec/inventory-tweaks-0.1.0-windows-x86_64.clot"
+          ]
         }
       ]
     }
