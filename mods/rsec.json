@@ -139,6 +139,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rsec-0.0.1-e67f81e5cad7/rsec-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "8eb4c26a54085716c76ea569e155640a7d32fa7dc768f1ea26c0a30d8bd10cb2",
+          "size": 310784,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rsec-0.0.1-e67f81e5cad7/rsec-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

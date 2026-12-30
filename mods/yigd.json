@@ -515,6 +515,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.1-e67f81e5cad7/yigd-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a38efc763807e9f179554b929fdbc364f2d96f79866a695b56ada82522b67f0c",
+          "size": 2073024,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.1-e67f81e5cad7/yigd-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -881,6 +911,36 @@
           "marrow_version": "0.3.25",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-e67f81e5cad7/yigd-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "1e387f52239fa9832df5c6ac366502730694c1ee1b7c034245e045b4f0b5a6e3",
+          "size": 2073024,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-yigd-0.0.2-e67f81e5cad7/yigd-0.0.2-macos-arm64.clot"
           ]
         }
       ]

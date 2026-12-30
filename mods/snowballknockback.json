@@ -169,6 +169,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-snowballknockback-0.0.1-e67f81e5cad7/snowballknockback-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c215fff64e0f5efbf22999f91f30beb976c9b2746c7af87c1465df2a7367c643",
+          "size": 343104,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-snowballknockback-0.0.1-e67f81e5cad7/snowballknockback-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

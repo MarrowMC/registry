@@ -169,6 +169,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-colorblindness-0.0.1-e67f81e5cad7/colorblindness-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "bce788713992f9c64ea902f5857bdb63d57a0ecd17a47ea2bcf1ac2cdb53d59b",
+          "size": 183552,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-colorblindness-0.0.1-e67f81e5cad7/colorblindness-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

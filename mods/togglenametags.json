@@ -175,6 +175,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-togglenametags-0.0.1-e67f81e5cad7/togglenametags-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "3dbd3b81f5f2931993bc0440b8a4dd72895fa3ed2a2e3623510965efd0c59d33",
+          "size": 408960,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-togglenametags-0.0.1-e67f81e5cad7/togglenametags-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

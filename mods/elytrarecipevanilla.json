@@ -164,6 +164,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-elytrarecipevanilla-0.0.1-e67f81e5cad7/elytrarecipevanilla-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "3a6a5c0119969257e1e61478532a56b0b7710b23b71eddb7b995613e3882ce70",
+          "size": 124480,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-elytrarecipevanilla-0.0.1-e67f81e5cad7/elytrarecipevanilla-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

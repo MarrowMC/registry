@@ -307,6 +307,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-lostcities-0.0.1-e67f81e5cad7/lostcities-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "60ca28cb20455509e8a7ca85dfaf292c78f9a904b6576e2101a04cd7d6786d00",
+          "size": 2348608,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lostcities-0.0.1-e67f81e5cad7/lostcities-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     }

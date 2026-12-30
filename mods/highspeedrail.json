@@ -203,6 +203,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-highspeedrail-0.0.1-e67f81e5cad7/highspeedrail-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d49582436f06aad4cd4c885b73effed58205596c067b0226ee6ac6c9f8c34c1f",
+          "size": 345792,
+          "sdk_schema_hash": "0xE67F81E5CAD711B6",
+          "sdk_op_counts": [
+            49,
+            29,
+            4,
+            22,
+            6,
+            181,
+            128,
+            253,
+            263,
+            6,
+            23,
+            22,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.25",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-highspeedrail-0.0.1-e67f81e5cad7/highspeedrail-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
