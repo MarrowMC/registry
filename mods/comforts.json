@@ -182,6 +182,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.0-e96abda45349/comforts-0.1.0-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3e8b36063fbf92cd31c071b71ed07d9e79da21d33148c114a0621feab27ab0a0",
+          "size": 744384,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.0-8f404b6796d9/comforts-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "b143787a535a406b2df2717e8f544f8abeb7405974b62db03e36af6513f7ad39",
+          "size": 776640,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.0-8f404b6796d9/comforts-0.1.0-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7bc67f4c913bc24c85688d2bea297a40e50d5caa38530e54f8eff9993be53cc5",
+          "size": 713024,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.0-8f404b6796d9/comforts-0.1.0-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -365,6 +455,36 @@
           "marrow_version": "0.3.28",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.1-8f404b6796d9/comforts-0.1.1-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "90b8ae8a0016c2af6f07631f8142631f59e55d0e2193bfaab0126baaa9a566e6",
+          "size": 713024,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.1-8f404b6796d9/comforts-0.1.1-windows-x86_64.clot"
           ]
         }
       ],

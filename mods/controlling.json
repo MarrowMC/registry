@@ -1110,6 +1110,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-8f404b6796d9/controlling-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "49ddfe85edf301c0ce2fe9966c49fbdd29bbe19da556a13c8a80ecaf1ae67041",
+          "size": 502272,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-controlling-0.0.2-8f404b6796d9/controlling-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     }
