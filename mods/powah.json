@@ -736,8 +736,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-powah/releases/download/v0.1.6/powah-assets-b57166fc.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "513f7b93ab9b5d87236e94d62a27b26e6de52a3dd4769acb2830fa5d9ac16c07",
+          "size": 2538432,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.6-8f404b6796d9/powah-0.1.6-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "853d4e2fb53f1f71000b53964a0a9c1b85bc2b059593f4fc50e918ad2e268b81",
+          "size": 2275072,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.6-8f404b6796d9/powah-0.1.6-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8F404B6796D99DF1"
     }
   ]
 }
