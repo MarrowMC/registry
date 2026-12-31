@@ -319,6 +319,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-husksdropsand-0.0.1-8f404b6796d9/husksdropsand-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "207f39f1af2c4a0c4c5baff4f810cd267b6a058f6e549801e517c940ab9dd8ba",
+          "size": 269120,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-husksdropsand-0.0.1-9b81e7c2a305/husksdropsand-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "e070edff6d097db73cb806dee945301bc153778e4be8dbd3afbb2cb758bbb45e",
+          "size": 234880,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-husksdropsand-0.0.1-9b81e7c2a305/husksdropsand-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

@@ -409,6 +409,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ramel-0.0.1-8f404b6796d9/ramel-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c68ef1399f66f4a38223fb8346237e970af477895cdabd8fa4ebdf5e8ab8f037",
+          "size": 285888,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ramel-0.0.1-9b81e7c2a305/ramel-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f5e8dbc2abdc139c0be9a2525f24c32bbb0c72541ce2a5c944b966355e5ef0d2",
+          "size": 252032,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ramel-0.0.1-9b81e7c2a305/ramel-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

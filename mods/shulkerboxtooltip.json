@@ -783,6 +783,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-8f404b6796d9/shulkerboxtooltip-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c4ab318e53f6f4010f1408c487c95d5e4e8afbf906f0eceb68d1d6b38a871dec",
+          "size": 887168,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-9b81e7c2a305/shulkerboxtooltip-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7a3f49a62129074678bf8a12377ae632aefc2f7d340d0d192ef74ca99c82b954",
+          "size": 863296,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-9b81e7c2a305/shulkerboxtooltip-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1298,6 +1358,66 @@
           "marrow_version": "0.3.28",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.2-8f404b6796d9/shulkerboxtooltip-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d1a04f08acaa2099c80eff6bd35adfe889fcf6eff0e9ce45465629490c7d5a7b",
+          "size": 892928,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.2-9b81e7c2a305/shulkerboxtooltip-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d079698af68640d87a155c4b4c77f02be31164852d934a953883494a213ea13b",
+          "size": 869440,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.2-9b81e7c2a305/shulkerboxtooltip-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

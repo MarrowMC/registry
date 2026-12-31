@@ -445,6 +445,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-beeings-0.1.1-8f404b6796d9/beeings-0.1.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "490063997d18d3db9862cd9bc1f83bff7341f8163f3b2cd70c30908da7197f67",
+          "size": 14780672,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-beeings-0.1.1-9b81e7c2a305/beeings-0.1.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "18ef2652ad1f1502dcfbc9774c85b4c42573a9fcb71ce89380063327461c3f30",
+          "size": 14759040,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-beeings-0.1.1-9b81e7c2a305/beeings-0.1.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

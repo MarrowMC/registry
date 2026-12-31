@@ -693,6 +693,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-8f404b6796d9/constructionwand-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "1b8a1ef1027602d403f361142ef134d9f761c03d8e0dccf879657595ef3251b3",
+          "size": 1432896,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-9b81e7c2a305/constructionwand-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "b205171a1a1216618ef53be4fda86458f2c229feb7e43f9786128dbcb416c567",
+          "size": 1797568,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-9b81e7c2a305/constructionwand-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1238,6 +1298,66 @@
           "marrow_version": "0.3.28",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-8f404b6796d9/constructionwand-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "c9f8481b67735a15c65b2fbb3f3a4222f4b9a4b2c89feba53239b5b208ddf0ef",
+          "size": 1432896,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-9b81e7c2a305/constructionwand-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "13b8d1e50b5a4a7787b4833b5c95a6fe3b332d0662710aa40b3af6504a57728e",
+          "size": 1797568,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-9b81e7c2a305/constructionwand-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

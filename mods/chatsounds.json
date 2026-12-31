@@ -383,6 +383,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-chatsounds-0.0.1-8f404b6796d9/chatsounds-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6cdefb25b7eaef73482f6bf322fc04dbe2d5ba6fe76a3c3b6ba2b4592a111aa3",
+          "size": 285696,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-chatsounds-0.0.1-9b81e7c2a305/chatsounds-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "382e0ab44d64afd6f8ec89db4a50f1b1d5ad59e47399fe0b56dee5c38c4f47b7",
+          "size": 256320,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-chatsounds-0.0.1-9b81e7c2a305/chatsounds-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

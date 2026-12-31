@@ -515,6 +515,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-spartanweaponry-0.0.2-8f404b6796d9/spartanweaponry-0.0.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "6069e77bd4d6ab4e98ce6362940a88da6f2f7e2a7a3f27095e890c40c8bbef76",
+          "size": 5952000,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-spartanweaponry-0.0.2-9b81e7c2a305/spartanweaponry-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "cdfd09f348b92bf11622527f322562661e2bbf4b5e79b16cb03d51d3587a2f39",
+          "size": 6342912,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-spartanweaponry-0.0.2-9b81e7c2a305/spartanweaponry-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     }

@@ -487,6 +487,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.2-8f404b6796d9/industrialforegoing-0.0.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a395d4b16b3f653b1a17d690d9c481fda681459d2ce30410210ccf8170f12537",
+          "size": 5171776,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.2-9b81e7c2a305/industrialforegoing-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "2f2b64da0280ffd9461228e09646b23b19ed4848e4c06c6f0bad708615ce6d83",
+          "size": 5569024,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.2-9b81e7c2a305/industrialforegoing-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     }

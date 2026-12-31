@@ -725,6 +725,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-8f404b6796d9/storagedrawers-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "87518b6b81a951cb2568b97e325700220f14fbe282f0119409e79319c3711c09",
+          "size": 3230144,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-9b81e7c2a305/storagedrawers-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7fcd57d63a44982d13029fb6e44d979923c5f8de2c83216e8d92d649329c4241",
+          "size": 3611008,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-9b81e7c2a305/storagedrawers-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1301,6 +1361,66 @@
           "marrow_version": "0.3.28",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-8f404b6796d9/storagedrawers-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "74351325ae4d1a262aa4e0d4f3ca06984865d50bf5e738aefc8c3e6be33db433",
+          "size": 3239040,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-9b81e7c2a305/storagedrawers-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "70e4108add30e074c10b64e59892db76145892a122aa2e4be17bccd6189e757e",
+          "size": 3623296,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-9b81e7c2a305/storagedrawers-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

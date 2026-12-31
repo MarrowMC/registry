@@ -348,6 +348,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-burnablecobwebs-0.0.1-8f404b6796d9/burnablecobwebs-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "81af6cf76bfe2335286eefe0fdd96bd307213e307a6ca65dfcf8a96f6a78dcc4",
+          "size": 142976,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-burnablecobwebs-0.0.1-9b81e7c2a305/burnablecobwebs-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "48f3878171e9e5268f3543cc6f872eb4e398285d7bd906cbbd73ff2e8146eafc",
+          "size": 106304,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-burnablecobwebs-0.0.1-9b81e7c2a305/burnablecobwebs-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

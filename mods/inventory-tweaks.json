@@ -648,6 +648,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-inventory-tweaks-0.1.2-8f404b6796d9/inventory-tweaks-0.1.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ae35e6b020fd3eff45b76d9c85156bf285d03cc0a0dcea9a00e446027e5e2ead",
+          "size": 513792,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inventory-tweaks-0.1.2-9b81e7c2a305/inventory-tweaks-0.1.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8d54b4199acec261bed393bf829c6b6ddb3079085c43d449b7a99c2ba347e406",
+          "size": 456384,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-inventory-tweaks-0.1.2-9b81e7c2a305/inventory-tweaks-0.1.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
