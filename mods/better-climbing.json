@@ -185,8 +185,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-better-climbing/releases/download/v0.2.0/better-climbing-0.2.0.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "75dab30130c00f5ebee7a5888cc128f50be220c6b9cdd53b2d030a28c26fcfa6",
+          "size": 153280,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-better-climbing-0.2.0-9b81e7c2a305/better-climbing-0.2.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "495a4f00efd670597a4562828d4afda9173f052356eebf53bdbe8346c26c3aa2",
+          "size": 115904,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-better-climbing-0.2.0-9b81e7c2a305/better-climbing-0.2.0-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x9B81E7C2A305F701"
     }
   ]
 }
