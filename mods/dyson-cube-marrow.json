@@ -1327,6 +1327,96 @@
           "urls": [
             "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.5/dyson-cube-marrow-assets-5a9012bc.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "746db531813e28b89d78dcc8bf2fe1b24974a4a57cf44e0b870e426958434b17",
+          "size": 1336320,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.5-9b81e7c2a305/dyson-cube-marrow-0.0.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "29d3a6d8669ffa81cfddbab282df03aae836f406150b16ab9ad445fc1cc52d44",
+          "size": 1345152,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.5-9b81e7c2a305/dyson-cube-marrow-0.0.5-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "34220c94cf52f47f660ee827c724ecac6f26d6cae47776dff065050067c44592",
+          "size": 1289536,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.5-9b81e7c2a305/dyson-cube-marrow-0.0.5-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9B81E7C2A305F701"
