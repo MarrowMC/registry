@@ -713,6 +713,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-9b81e7c2a305/logicalzoom-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0be979ef766e170413601a208a4732cd5f81e30a8fb70b37ac6277c5625524f4",
+          "size": 1012352,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-9b81e7c2a305/logicalzoom-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1343,6 +1373,36 @@
           "marrow_version": "0.3.29",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-9b81e7c2a305/logicalzoom-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "521b84b519df358d4cf1aab0bda974e08c18977d33603f21d813e1b8b40dee7c",
+          "size": 1013376,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-9b81e7c2a305/logicalzoom-0.0.2-macos-arm64.clot"
           ]
         }
       ]

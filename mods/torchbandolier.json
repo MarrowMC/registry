@@ -445,6 +445,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-torchbandolier-0.0.1-9b81e7c2a305/torchbandolier-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6b8c4fed05c50bb3b942f86cf000087afff363f8aaabf5cb88bf903a4d3cde4b",
+          "size": 454592,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-torchbandolier-0.0.1-9b81e7c2a305/torchbandolier-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

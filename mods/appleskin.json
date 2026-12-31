@@ -781,6 +781,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.1-9b81e7c2a305/appleskin-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "17f2e96b30e2ecd76bbaf7287cbe368a99914df781135a36ba13fe54887d204e",
+          "size": 612288,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.1-9b81e7c2a305/appleskin-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1415,6 +1445,36 @@
           "marrow_version": "0.3.29",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.2-9b81e7c2a305/appleskin-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "8959c852e58f81a7f731bfae816a2cf4c730bee846ed5d771e1ea7e918305911",
+          "size": 613248,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-appleskin-0.0.2-9b81e7c2a305/appleskin-0.0.2-macos-arm64.clot"
           ]
         }
       ]

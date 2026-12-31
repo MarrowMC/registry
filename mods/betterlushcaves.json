@@ -405,6 +405,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-betterlushcaves-0.0.1-9b81e7c2a305/betterlushcaves-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "066c9420b5fbc5270ceb0c17b3fc8af81deb44013eb38ab22f96e5be303a7f1c",
+          "size": 156800,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterlushcaves-0.0.1-9b81e7c2a305/betterlushcaves-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

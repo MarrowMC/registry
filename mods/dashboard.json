@@ -411,6 +411,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dashboard-0.0.1-9b81e7c2a305/dashboard-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "37beff8dc0c033bdc118df339fcd87a278129147e180581693d4ee16213a9b02",
+          "size": 359808,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-dashboard-0.0.1-9b81e7c2a305/dashboard-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
