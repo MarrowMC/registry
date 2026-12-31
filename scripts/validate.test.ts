@@ -23,6 +23,11 @@ import {
   evaluateEntryDiff,
   evaluateModDiff,
   fetchAndVerifyLayer,
+  fetchAndVerifyModVideo,
+  isTrustedModVideoUrl,
+  MAX_MOD_VIDEO_BYTES,
+  MAX_MOD_VIDEO_SHOTS,
+  sniffModVideo,
   findReleaseNotesBuildDetails,
   findZipEocd,
   formatContentMcntNotice,
@@ -3519,5 +3524,215 @@ describe("validateMod shots, before, about, and about_blocks", () => {
     expect(run({ about_blocks: ["line1\nline2"] }).some((e) => e.includes("about_blocks[0]"))).toBe(true);
     expect(run({ about_blocks: [123] }).some((e) => e.includes("about_blocks[0]"))).toBe(true);
     expect(run({ about_blocks: Array.from({ length: 25 }, () => "ok") }).some((e) => e.includes("at most 24"))).toBe(true);
+  });
+
+  test("validates optional shots[].video URLs, poster requirement, cap, and comparison exclusion", () => {
+    const validWebm = gh("clip.webm");
+    const validMp4 = "https://raw.githubusercontent.com/alice/demo/0123456789abcdef/media/clip.mp4";
+    const validTagRef = "https://raw.githubusercontent.com/alice/demo/refs/tags/v0.0.1/media/clip.webm";
+    expect(isTrustedModVideoUrl(validWebm)).toBe(true);
+    expect(isTrustedModVideoUrl(validMp4)).toBe(true);
+    expect(isTrustedModVideoUrl(validTagRef)).toBe(true);
+    expect(isTrustedModVideoUrl("https://marrowmc.com/media/laserio-beams-loop.webm")).toBe(true);
+    expect(isTrustedModVideoUrl("https://marrowmc.com/media/laserio-beams-loop.mp4")).toBe(true);
+
+    expect(
+      run({
+        shots: [
+          { id: "c1", art: gh("1.webp"), video: validWebm, title: "Fence jump" },
+          { id: "c2", art: gh("2.webp"), video: validMp4 },
+          { id: "c3", art: gh("3.webp"), video: validTagRef },
+          { id: "c4", art: gh("4.webp"), video: "https://marrowmc.com/media/demo-loop.webm" },
+          { id: "s5", art: gh("5.webp"), title: "Static still" },
+        ],
+      })
+    ).toEqual([]);
+
+    const tooManyVideos = run({
+      shots: Array.from({ length: MAX_MOD_VIDEO_SHOTS + 1 }, (_, i) => ({
+        art: gh(`${i}.webp`),
+        video: gh(`${i}.webm`),
+      })),
+    });
+    expect(tooManyVideos.some((e) => e.includes(`at most ${MAX_MOD_VIDEO_SHOTS} video`))).toBe(true);
+
+    // Static art poster remains strictly required.
+    expect(run({ shots: [{ video: validWebm }] }).some((e) => e.includes("shots[0].art"))).toBe(true);
+
+    // Cannot combine video with comparison slider fields.
+    expect(
+      run({ shots: [{ art: gh("a.webp"), before: gh("b.webp"), video: validWebm }] }).some((e) =>
+        e.includes("cannot be combined")
+      )
+    ).toBe(true);
+    expect(
+      run({ shots: [{ art: gh("a.webp"), same_spot: true, video: validWebm }] }).some((e) =>
+        e.includes("cannot be combined")
+      )
+    ).toBe(true);
+
+    const badVideos: unknown[] = [
+      "https://evil.example/a.webm",
+      "http://raw.githubusercontent.com/a/b/v1/c.webm",
+      "https://raw.githubusercontent.com@evil.example/a/b/v1/c.webm",
+      "https://raw.githubusercontent.com/a/b/v1/../c.webm",
+      "https://raw.githubusercontent.com/a/b/v1/%2e%2e/c.webm",
+      "https://raw.githubusercontent.com/a/b/v1//c.webm",
+      "https://raw.githubusercontent.com/a/b/v1/c.webm?token=1",
+      "https://raw.githubusercontent.com/a/b/v1/c.webm#t=1",
+      "https://raw.githubusercontent.com/a/b/c.webm",
+      "https://raw.githubusercontent.com/a/b/main/c.webm",
+      "https://raw.githubusercontent.com/a/b/master/c.mp4",
+      "https://raw.githubusercontent.com/a/b/HEAD/c.webm",
+      "https://raw.githubusercontent.com/a/b/refs/heads/main/c.webm",
+      "https://raw.githubusercontent.com/a/b/v1/c.gif",
+      "https://raw.githubusercontent.com/a/b/v1/c.webp",
+      "https://raw.githubusercontent.com/a/b/v1/c.mkv",
+      "https://raw.githubusercontent.com/a/b/v1/c.mov",
+      "https://github.com/a/b/releases/download/v1/c.webm",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://marrowmc.com/media/sub/x.webm",
+      "https://marrowmc.com/media/../../x.mp4",
+      "https://marrowmc.com/media/x.gif",
+      "",
+      null,
+    ];
+    for (const u of badVideos) {
+      expect(isTrustedModVideoUrl(u)).toBe(false);
+      expect(run({ shots: [{ art: gh("ok.webp"), video: u }] }).some((e) => e.includes("shots[0].video"))).toBe(true);
+    }
+  });
+
+  test("sniffModVideo verifies WebM EBML DocType and MP4 ftyp brands", () => {
+    const mkWebm = (doctype: string) => {
+      const dt = Buffer.from(doctype, "ascii");
+      return new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x80 | dt.length, ...dt, 0x00]);
+    };
+    const mkMp4 = (brand: string, size = 20, total = 24) => {
+      const buf = new Uint8Array(total);
+      buf[0] = (size >>> 24) & 0xff;
+      buf[1] = (size >>> 16) & 0xff;
+      buf[2] = (size >>> 8) & 0xff;
+      buf[3] = size & 0xff;
+      buf.set(Buffer.from("ftyp", "ascii"), 4);
+      buf.set(Buffer.from(brand, "ascii"), 8);
+      return buf;
+    };
+
+    expect(sniffModVideo(mkWebm("webm"))).toBe("webm");
+    expect(sniffModVideo(mkWebm("matroska"))).toBeNull();
+    for (const b of ["isom", "mp41", "mp42", "avc1", "M4V "]) {
+      expect(sniffModVideo(mkMp4(b))).toBe("mp4");
+    }
+    for (const b of ["qt  ", "avif", "heic", "M4A "]) {
+      expect(sniffModVideo(mkMp4(b))).toBeNull();
+    }
+    expect(sniffModVideo(mkMp4("isom", 8, 24))).toBeNull();
+    expect(sniffModVideo(mkMp4("isom", 64, 24))).toBeNull();
+    expect(sniffModVideo(new Uint8Array(Buffer.from("GIF89a123456")))).toBeNull();
+    expect(sniffModVideo(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]))).toBeNull();
+  });
+
+  test("fetchAndVerifyModVideo enforces redirects, 8 MiB streaming cap, and container match", async () => {
+    const webmBytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x93, 0x42, 0x82, 0x84, 0x77, 0x65, 0x62, 0x6d, 0x00, 0x00]);
+    const mp4Bytes = new Uint8Array(20);
+    mp4Bytes[3] = 20;
+    mp4Bytes.set(Buffer.from("ftypisom", "ascii"), 4);
+    const noRetry = { retryDelaysMs: [] };
+
+    const check = async (url: string, fn: typeof fetch) => {
+      const errs: string[] = [];
+      await fetchAndVerifyModVideo(url, "mods/demo.json: shots[0].video", errs, { ...noRetry, fetchFn: fn });
+      return errs;
+    };
+
+    expect(await check(gh("ok.webm"), (async () => new Response(webmBytes, { status: 200 })) as any)).toEqual([]);
+    expect(await check(gh("ok.mp4"), (async () => new Response(mp4Bytes, { status: 200 })) as any)).toEqual([]);
+
+    // Trusted redirect allowed; untrusted redirect and loop rejected.
+    expect(
+      await check(gh("r.webm"), (async (u: string) =>
+        u.endsWith("r.webm")
+          ? new Response(null, { status: 302, headers: { location: gh("ok.webm") } })
+          : new Response(webmBytes, { status: 200 })) as any)
+    ).toEqual([]);
+    expect(
+      (await check(gh("r.webm"), (async () =>
+        new Response(null, { status: 302, headers: { location: "https://evil.example/x.webm" } })) as any)).some((e) =>
+        e.includes("untrusted")
+      )
+    ).toBe(true);
+    expect(
+      (await check(gh("loop.webm"), (async () =>
+        new Response(null, { status: 302, headers: { location: gh("loop.webm") } })) as any)).some((e) =>
+        e.includes("too many redirects")
+      )
+    ).toBe(true);
+
+    // Content-Length and streaming size caps.
+    expect(
+      (await check(gh("big.webm"), (async () =>
+        new Response(webmBytes, { status: 200, headers: { "content-length": String(MAX_MOD_VIDEO_BYTES + 1) } })) as any)).some(
+        (e) => e.includes("exceeds")
+      )
+    ).toBe(true);
+    const overStream = () =>
+      new ReadableStream<Uint8Array>({
+        start(ctrl) {
+          ctrl.enqueue(webmBytes);
+          ctrl.enqueue(new Uint8Array(MAX_MOD_VIDEO_BYTES));
+          ctrl.close();
+        },
+      });
+    expect(
+      (await check(gh("stream.webm"), (async () => new Response(overStream(), { status: 200 })) as any)).some((e) =>
+        e.includes("exceeds")
+      )
+    ).toBe(true);
+
+    // Empty, HTTP error, and extension/container mismatch.
+    expect(
+      (await check(gh("empty.webm"), (async () => new Response(new Uint8Array(0), { status: 200 })) as any)).some((e) =>
+        e.includes("empty")
+      )
+    ).toBe(true);
+    expect(
+      (await check(gh("missing.webm"), (async () => new Response(null, { status: 404 })) as any)).some((e) =>
+        e.includes("HTTP 404")
+      )
+    ).toBe(true);
+    expect(
+      (await check(gh("wrong.webm"), (async () => new Response(mp4Bytes, { status: 200 })) as any)).some((e) =>
+        e.includes("expected webm")
+      )
+    ).toBe(true);
+    expect(
+      (await check(gh("wrong.mp4"), (async () => new Response(webmBytes, { status: 200 })) as any)).some((e) =>
+        e.includes("expected mp4")
+      )
+    ).toBe(true);
+  });
+
+  test("evaluateModDiff requires manual review for new or changed shots[].video and allows unchanged or removed", () => {
+    const base = { ...makeMod([makeVer()]), shots: [{ art: gh("a.webp") }] };
+    const withV1 = { ...makeMod([makeVer()]), shots: [{ art: gh("a.webp"), video: gh("v1.webm") }] };
+    const withV2 = { ...makeMod([makeVer()]), shots: [{ art: gh("a.webp"), video: gh("v2.webm") }] };
+
+    const added = evaluateModDiff(base, withV1, "mods/demo.json", "alice");
+    expect(added.autoMerge).toBe(false);
+    expect(added.reason).toContain("showcase video");
+    expect(added.videosToFetch).toEqual([{ url: gh("v1.webm"), ctx: "mods/demo.json: shots[0].video" }]);
+
+    const changed = evaluateModDiff(withV1, withV2, "mods/demo.json", "alice");
+    expect(changed.autoMerge).toBe(false);
+    expect(changed.videosToFetch).toEqual([{ url: gh("v2.webm"), ctx: "mods/demo.json: shots[0].video" }]);
+
+    const unchanged = evaluateModDiff(withV1, withV1, "mods/demo.json", "alice");
+    expect(unchanged.autoMerge).toBe(true);
+    expect(unchanged.videosToFetch).toEqual([]);
+
+    const removed = evaluateModDiff(withV1, base, "mods/demo.json", "alice");
+    expect(removed.autoMerge).toBe(true);
+    expect(removed.videosToFetch).toEqual([]);
   });
 });

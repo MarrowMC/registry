@@ -3324,6 +3324,7 @@ const TRUSTED_MARROW_MEDIA_NAME_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 const ALLOWED_SHOT_KEYS = new Set([
   "id",
   "art",
+  "video",
   "title",
   "same_spot",
   "before",
@@ -3358,6 +3359,87 @@ export function isTrustedModArtUrl(raw: unknown): boolean {
   return false;
 }
 
+export const MAX_MOD_VIDEO_SHOTS = 4;
+export const MAX_MOD_VIDEO_BYTES = 8 * 1024 * 1024;
+export type ModVideoFormat = "webm" | "mp4";
+const ALLOWED_MP4_BRANDS = new Set(["isom", "mp41", "mp42", "avc1", "M4V "]);
+const MUTABLE_GIT_REFS = new Set(["main", "master", "head"]);
+const MAX_MOD_VIDEO_REDIRECTS = 3;
+
+/**
+ * Trusted showcase video allowlist: `https://marrowmc.com/media/<id>.(webm|mp4)` and
+ * pinned tag/commit `.webm`/`.mp4` files on `raw.githubusercontent.com` (no query,
+ * fragment, traversal, or mutable default-branch refs).
+ */
+export function isTrustedModVideoUrl(raw: unknown): raw is string {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > MAX_MOD_ART_URL_LEN) return false;
+  if (raw.includes("..")) return false;
+  if (raw.startsWith(TRUSTED_MARROW_MEDIA_PREFIX)) {
+    const ext = raw.endsWith(".webm") ? ".webm" : raw.endsWith(".mp4") ? ".mp4" : null;
+    if (!ext) return false;
+    const name = raw.slice(TRUSTED_MARROW_MEDIA_PREFIX.length, -ext.length);
+    return TRUSTED_MARROW_MEDIA_NAME_RE.test(name);
+  }
+  if (raw.startsWith(TRUSTED_RAW_GITHUB_PREFIX)) {
+    const rest = raw.slice(TRUSTED_RAW_GITHUB_PREFIX.length);
+    if (!rest || !TRUSTED_RAW_GITHUB_PATH_RE.test(rest)) return false;
+    if (/%2e/i.test(rest) || rest.includes("//")) return false;
+    if (!rest.endsWith(".webm") && !rest.endsWith(".mp4")) return false;
+    const segs = rest.split("/");
+    if (segs.length < 4 || segs.some((p) => p.length === 0 || p === "." || p === "..")) return false;
+    const ref = segs[2].toLowerCase();
+    if (MUTABLE_GIT_REFS.has(ref)) return false;
+    if (ref === "refs" && (segs.length < 6 || segs[3].toLowerCase() !== "tags")) return false;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Verifies WebM (EBML header + `webm` DocType) or MP4 (`ftyp` box with an allowed
+ * major brand) container magic bytes without invoking external decoders.
+ */
+export function sniffModVideo(bytes: Uint8Array): ModVideoFormat | null {
+  if (bytes.byteLength < 12) return null;
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    const limit = Math.min(bytes.byteLength, 128);
+    for (let i = 4; i + 7 <= limit; i++) {
+      if (
+        bytes[i] === 0x42 &&
+        bytes[i + 1] === 0x82 &&
+        bytes[i + 2] === 0x84 &&
+        bytes[i + 3] === 0x77 &&
+        bytes[i + 4] === 0x65 &&
+        bytes[i + 5] === 0x62 &&
+        bytes[i + 6] === 0x6d
+      ) {
+        return "webm";
+      }
+    }
+    return null;
+  }
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+    const boxSize = ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+    if (boxSize < 12 || boxSize > bytes.byteLength) return null;
+    const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+    return ALLOWED_MP4_BRANDS.has(brand) ? "mp4" : null;
+  }
+  return null;
+}
+
+function collectTrustedModVideos(obj: any, file: string, skip?: ReadonlySet<string>): Array<{ url: string; ctx: string }> {
+  if (!Array.isArray(obj?.shots)) return [];
+  const out: Array<{ url: string; ctx: string }> = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < obj.shots.length; i++) {
+    const v = obj.shots[i]?.video;
+    if (!isTrustedModVideoUrl(v) || seen.has(v) || skip?.has(v)) continue;
+    seen.add(v);
+    out.push({ url: v, ctx: `${file}: shots[${i}].video` });
+  }
+  return out;
+}
+
 function validateModMediaAndAbout(obj: any, ctx: string, errs: string[]): void {
   // Keep top-level `before` a string (never null) so older launcher clients decoding `before: str` stay compatible.
   if (obj.before !== undefined) {
@@ -3373,6 +3455,7 @@ function validateModMediaAndAbout(obj: any, ctx: string, errs: string[]): void {
     if (!Array.isArray(obj.shots) || obj.shots.length > MAX_MOD_SHOTS) {
       errs.push(`${ctx}: shots must be an array of at most ${MAX_MOD_SHOTS} entries`);
     } else {
+      let videoCount = 0;
       for (let i = 0; i < obj.shots.length; i++) {
         const s = obj.shots[i];
         const sc = `${ctx}: shots[${i}]`;
@@ -3407,6 +3490,18 @@ function validateModMediaAndAbout(obj: any, ctx: string, errs: string[]): void {
         if (s.same_spot !== undefined && typeof s.same_spot !== "boolean") {
           errs.push(`${sc}.same_spot must be a boolean`);
         }
+        if (s.video !== undefined) {
+          if (!isTrustedModVideoUrl(s.video)) {
+            errs.push(
+              `${sc}.video must be a trusted HTTPS video URL on raw.githubusercontent.com (pinned tag or commit, .webm/.mp4) or marrowmc.com/media/<id>.(webm|mp4)`
+            );
+          } else {
+            videoCount++;
+          }
+          if (s.before !== undefined || s.same_spot === true) {
+            errs.push(`${sc}.video cannot be combined with before or same_spot: true (comparison slider is for static stills)`);
+          }
+        }
         if (s.before !== undefined && !isTrustedModArtUrl(s.before)) {
           errs.push(
             `${sc}.before must be a trusted HTTPS image URL on raw.githubusercontent.com (.png/.webp/.jpg/.jpeg) or marrowmc.com/media/<id>.webp`
@@ -3424,6 +3519,9 @@ function validateModMediaAndAbout(obj: any, ctx: string, errs: string[]): void {
             }
           }
         }
+      }
+      if (videoCount > MAX_MOD_VIDEO_SHOTS) {
+        errs.push(`${ctx}: shots may include at most ${MAX_MOD_VIDEO_SHOTS} video entries`);
       }
     }
   }
@@ -4082,6 +4180,7 @@ export interface ModDiffResult {
   reason: string;
   errors: string[];
   layersToFetch: Array<{ layer: any; version: any; ctx: string }>;
+  videosToFetch: Array<{ url: string; ctx: string }>;
 }
 
 export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: string): ModDiffResult {
@@ -4247,10 +4346,21 @@ export function evaluateModDiff(prev: any, cur: any, file: string, prAuthor: str
     validateEntryPermissions(cur, file, errors);
   }
 
+  const prevVideos = new Set<string>(
+    Array.isArray(prev?.shots)
+      ? prev.shots.map((s: any) => s?.video).filter((v: unknown): v is string => typeof v === "string")
+      : []
+  );
+  const videosToFetch = collectTrustedModVideos(cur, file, prevVideos);
+  if (videosToFetch.length > 0) {
+    autoMerge = false;
+    reason = `${file} adds or changes showcase video URL(s) (manual review required)`;
+  }
+
   if (errors.length > 0) {
     autoMerge = false;
   }
-  return { autoMerge, reason, errors, layersToFetch };
+  return { autoMerge, reason, errors, layersToFetch, videosToFetch };
 }
 
 export interface EntryDiffResult {
@@ -4639,6 +4749,114 @@ export async function readResponseBytesBounded(
     off += c.byteLength;
   }
   return { ok: true, bytes: out };
+}
+
+/**
+ * Fetches a trusted `shots[].video` URL with manual redirect checks, a strict
+ * streaming byte limit (`MAX_MOD_VIDEO_BYTES`), and container magic-byte
+ * verification matching the URL extension. Never shells out to `ffmpeg`.
+ */
+export async function fetchAndVerifyModVideo(
+  url: string,
+  ctx: string,
+  errs: string[],
+  fetchOpts: FetchRetryOptions = {}
+): Promise<void> {
+  if (!isTrustedModVideoUrl(url)) {
+    errs.push(`${ctx}: refusing disallowed video URL ${url}`);
+    return;
+  }
+  const expected: ModVideoFormat = url.endsWith(".mp4") ? "mp4" : "webm";
+  const fetchFn = fetchOpts.fetchFn ?? fetch;
+
+  let res: Response | null;
+  try {
+    res = await fetchWithRetry(async () => {
+      let current = url;
+      for (let hop = 0; hop <= MAX_MOD_VIDEO_REDIRECTS; hop++) {
+        if (!isTrustedModVideoUrl(current)) {
+          errs.push(`${ctx}: refusing redirect to untrusted video URL ${current}`);
+          return null;
+        }
+        const r = await fetchFn(current, {
+          redirect: "manual",
+          signal: AbortSignal.timeout(20_000),
+          headers: { accept: "video/webm,video/mp4,application/octet-stream" },
+        });
+        if (r.status >= 300 && r.status < 400) {
+          const loc = r.headers.get("location");
+          await r.body?.cancel().catch(() => {});
+          if (!loc) {
+            errs.push(`${ctx}: redirect without Location header from ${current}`);
+            return null;
+          }
+          let next: string;
+          try {
+            next = new URL(loc, current).href;
+          } catch {
+            errs.push(`${ctx}: malformed redirect Location from ${current}`);
+            return null;
+          }
+          current = next;
+          continue;
+        }
+        return r;
+      }
+      errs.push(`${ctx}: too many redirects while fetching ${url}`);
+      return null;
+    }, fetchOpts);
+  } catch (e: any) {
+    errs.push(`${ctx}: failed to fetch ${url} (${e?.message ?? String(e)})`);
+    return;
+  }
+  if (!res) return;
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => {});
+    errs.push(`${ctx}: HTTP ${res.status} fetching ${url}`);
+    return;
+  }
+  const cl = Number(res.headers.get("content-length") ?? "0");
+  if (Number.isFinite(cl) && cl > MAX_MOD_VIDEO_BYTES) {
+    await res.body?.cancel().catch(() => {});
+    errs.push(`${ctx}: video exceeds ${MAX_MOD_VIDEO_BYTES} bytes (${cl})`);
+    return;
+  }
+  const reader = res.body?.getReader();
+  if (!reader) {
+    errs.push(`${ctx}: empty response body for ${url}`);
+    return;
+  }
+  const head = new Uint8Array(128);
+  let headLen = 0;
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_MOD_VIDEO_BYTES) {
+        await reader.cancel().catch(() => {});
+        errs.push(`${ctx}: video exceeds ${MAX_MOD_VIDEO_BYTES} bytes`);
+        return;
+      }
+      if (headLen < head.byteLength) {
+        const take = Math.min(head.byteLength - headLen, value.byteLength);
+        head.set(value.subarray(0, take), headLen);
+        headLen += take;
+      }
+    }
+  } catch (e: any) {
+    errs.push(`${ctx}: failed while reading ${url} (${e?.message ?? String(e)})`);
+    return;
+  }
+  if (total === 0) {
+    errs.push(`${ctx}: video is empty (0 bytes)`);
+    return;
+  }
+  const sniffed = sniffModVideo(head.subarray(0, headLen));
+  if (sniffed !== expected) {
+    errs.push(`${ctx}: expected ${expected} container header, got ${sniffed ?? "unknown"}`);
+  }
 }
 
 export async function fetchAndVerifyLayer(
@@ -5303,6 +5521,9 @@ async function main(): Promise<void> {
           if (!cur || typeof cur !== "object" || Array.isArray(cur)) continue;
           validateEntryPermissions(cur, file, errs);
           if (!fetchNew) continue;
+          for (const vid of collectTrustedModVideos(cur, file)) {
+            await fetchAndVerifyModVideo(vid.url, vid.ctx, errs);
+          }
           for (const v of cur.versions ?? []) {
             for (const l of v.layers ?? []) {
               await fetchAndVerifyLayer(l, `${file}@${v.version}`, errs, {
@@ -5350,6 +5571,9 @@ async function main(): Promise<void> {
           reason = md.reason;
         }
         if (fetchNew) {
+          for (const vid of md.videosToFetch) {
+            await fetchAndVerifyModVideo(vid.url, vid.ctx, errs);
+          }
           for (const item of md.layersToFetch) {
             await fetchAndVerifyLayer(item.layer, item.ctx, errs, {
               expectedModId: cur.id,
