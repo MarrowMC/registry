@@ -179,6 +179,7 @@ Mod {
     has_jobs: true
     terrain_preview: false
     parallel_terrain: false
+    restart_after_trap: false
     has_services: true
     description: "Proximity voice chat"
     icon: "assets/earshot/icon.png"

@@ -2123,6 +2123,7 @@ export function parseMarrowManifest(
         case "has_jobs":
         case "terrain_preview":
         case "parallel_terrain":
+        case "restart_after_trap":
         case "has_services":
         case "update_checker":
         case "has_config_screen":
