@@ -271,6 +271,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-crops-love-rain-0.1.1-8f404b6796d9/crops-love-rain-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0037680d9169c8fadf5d7e22da16f32a38acf63180c97c52ba8cc8021656b420",
+          "size": 278528,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-crops-love-rain-0.1.1-8f404b6796d9/crops-love-rain-0.1.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -294,8 +324,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-crops-love-rain/releases/download/v0.1.2/crops-love-rain-0.1.2.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d25ae6c3b0ea07c2c0a3434bf7569ad7ded4aa3d477642c02a36863471d5f436",
+          "size": 388672,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-crops-love-rain-0.1.2-8f404b6796d9/crops-love-rain-0.1.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "adab91438f3d8e8b7b24544a1f15c0dcaedd33d7968cead874c192233bb19f22",
+          "size": 358912,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-crops-love-rain-0.1.2-8f404b6796d9/crops-love-rain-0.1.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0x8F404B6796D99DF1"
     }
   ]
 }
