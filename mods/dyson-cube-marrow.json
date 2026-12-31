@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "dyson-cube-marrow",
-  "name": "Dyson Cube Project (Unofficial Marrow Edition)",
+  "name": "Dyson Cube Project",
   "summary": "Build a Dyson sphere with electromagnetic rail ejectors and collect energy with ray receivers. Unofficial alpha.",
   "category": "tech",
   "owners": [
@@ -891,6 +891,43 @@
           "marrow_version": "0.3.28",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-dyson-cube-marrow-0.0.3-8f404b6796d9/dyson-cube-marrow-0.0.3-linux-x86_64.clot"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2026-12-31",
+      "notes": "Alpha for Marrow 0.3.28. Open menus from any machine part. Improved receiver outlines, animated hex effects and cargo handling. Back up worlds and update both endpoints. Refused drops can cause item loss.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Files",
+        "Hud",
+        "Net",
+        "Assets",
+        "Input",
+        "Render"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "311227bdba251f494de4554e33b569a25c3fca18b5815d83d5c6b06754c13282",
+          "size": 111613,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.4/dyson-cube-marrow-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5a9012bcbc840ddf52cff4d1deaf43ca13431fe8ab06e4c2df18e4e0695f973a",
+          "size": 447749,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.4/dyson-cube-marrow-assets-5a9012bc.zip"
           ]
         }
       ]
