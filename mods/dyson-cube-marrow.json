@@ -1292,6 +1292,44 @@
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2026-12-31",
+      "notes": "Improves machine drop recovery, daylight checks and launch effects, and adds item tossing and creative drag-fill. This unofficial alpha needs matching client and server builds and remains untested in-game.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Save",
+        "Files",
+        "Hud",
+        "Net",
+        "Assets",
+        "Input",
+        "Render"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f4e61577665e5f74e51de4723138add2c9255d9e5a6bfc6f47bc9c151092b11f",
+          "size": 117855,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.5/dyson-cube-marrow-0.0.5.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "5a9012bcbc840ddf52cff4d1deaf43ca13431fe8ab06e4c2df18e4e0695f973a",
+          "size": 447749,
+          "urls": [
+            "https://github.com/dillyyss/dyson-cube-marrow/releases/download/v0.0.5/dyson-cube-marrow-assets-5a9012bc.zip"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0x9B81E7C2A305F701"
     }
   ]
 }
