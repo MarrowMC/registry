@@ -323,6 +323,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-improvedsigns-0.0.1-8f404b6796d9/improvedsigns-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "30a41d59d5568518bf1a2f1135da7cca97b5998092f4c477eb0a3e88ac1259ba",
+          "size": 398016,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-improvedsigns-0.0.1-8f404b6796d9/improvedsigns-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

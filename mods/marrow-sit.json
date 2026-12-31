@@ -262,6 +262,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-8f404b6796d9/marrow-sit-0.1.0-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a2a2609e88d8382278fda7708d22ca9d43a732bcfea0146eda38f8361b0b6cce",
+          "size": 220352,
+          "sdk_schema_hash": "0x8F404B6796D99DF1",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            259,
+            275,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.28",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-8f404b6796d9/marrow-sit-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
