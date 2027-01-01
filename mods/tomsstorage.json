@@ -935,6 +935,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-c0a1fc72fdba/tomsstorage-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "91a811e2d9525a404480c0b90f3a385d6981cf6368c849c3fe190f0a105e9868",
+          "size": 2231872,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-c0a1fc72fdba/tomsstorage-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1721,6 +1751,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-c0a1fc72fdba/tomsstorage-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e13e20461487147af30426b626995acb258120d0673aa446960dc3e16e53d2d5",
+          "size": 2248448,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-c0a1fc72fdba/tomsstorage-0.0.2-macos-arm64.clot"
           ]
         }
       ]

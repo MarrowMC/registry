@@ -496,6 +496,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.0-c0a1fc72fdba/carryon-0.1.0-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c56ea648f5aff78fd6a327be0b1d74f47357cd04647538c996ee125a7b3ae84d",
+          "size": 386624,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.0-c0a1fc72fdba/carryon-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -920,6 +950,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.1-c0a1fc72fdba/carryon-0.1.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "607143fc6a1a36c92e645497f234843906a5ab376d56586897e45b688db4deb6",
+          "size": 386624,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.1-c0a1fc72fdba/carryon-0.1.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1253,6 +1313,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.2-c0a1fc72fdba/carryon-0.1.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "ac56db7b7d967b3b3e3a769ddd15def0a25b0b4356557d249603d603765fc22e",
+          "size": 403776,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.2-c0a1fc72fdba/carryon-0.1.2-macos-arm64.clot"
           ]
         }
       ],

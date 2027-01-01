@@ -929,6 +929,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-c0a1fc72fdba/ukusarmorhud-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "58d7855f0b290362fe8c29b1e524339b4cf4f95023936cb35a77921b9c22d7ec",
+          "size": 1077440,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.1-c0a1fc72fdba/ukusarmorhud-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1742,6 +1772,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-c0a1fc72fdba/ukusarmorhud-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4341c670061e5b1497c72fa4f413660d191909fb461308d3bc17802d39ec5eec",
+          "size": 1095872,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ukusarmorhud-0.0.2-c0a1fc72fdba/ukusarmorhud-0.0.2-macos-arm64.clot"
           ]
         }
       ]

@@ -499,6 +499,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.1-c0a1fc72fdba/foodexpansion-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "3cc5df624ec956f5ff3e5f2015fb6062144bfff33d3acdd36853ca15e770cca8",
+          "size": 445824,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.1-c0a1fc72fdba/foodexpansion-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

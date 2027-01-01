@@ -530,6 +530,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.1-c0a1fc72fdba/charginggadgets-0.2.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "21e18d8c63b523399e286d7ec70627ad7bcfe62125f0b6d76c487b0d35e043de",
+          "size": 774592,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.1-c0a1fc72fdba/charginggadgets-0.2.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -955,6 +985,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.2-c0a1fc72fdba/charginggadgets-0.2.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "02e2c083c23580b3cfc6457d13b1f04c0553c3f04e84864ee15c4b7fba2ce7a8",
+          "size": 774656,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.2-c0a1fc72fdba/charginggadgets-0.2.2-macos-arm64.clot"
           ]
         }
       ],
@@ -1382,6 +1442,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-c0a1fc72fdba/charginggadgets-0.2.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "86ceae48b777e39c732a60599c38fb42e1540498f857d0000e8da24070557f10",
+          "size": 758080,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-c0a1fc72fdba/charginggadgets-0.2.3-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1717,6 +1807,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.4-c0a1fc72fdba/charginggadgets-0.2.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d232c8c84e78cdfad63da491bb61361dd45538f06fca0ea7f4f108e7e1ba17c5",
+          "size": 774656,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.4-c0a1fc72fdba/charginggadgets-0.2.4-macos-arm64.clot"
           ]
         }
       ],
@@ -2083,6 +2203,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.5-c0a1fc72fdba/charginggadgets-0.2.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a286268b7e8fae198259d68c3e3f71069adf37491b1bcc7c6bef3c09aac72209",
+          "size": 774656,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.5-c0a1fc72fdba/charginggadgets-0.2.5-macos-arm64.clot"
           ]
         }
       ],

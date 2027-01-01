@@ -965,6 +965,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-c0a1fc72fdba/storagedrawers-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2199add137c79de2aa59abfbd1d39009f94ab94ab9ca6175ef24fcb7b0ddd7ee",
+          "size": 3044416,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.1-c0a1fc72fdba/storagedrawers-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1781,6 +1811,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-c0a1fc72fdba/storagedrawers-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "70bab848584d7ad7e867bc8205971fbe37d108541e1eedd5d6f41b8e6bedd666",
+          "size": 3060928,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.2-c0a1fc72fdba/storagedrawers-0.0.2-macos-arm64.clot"
           ]
         }
       ]
