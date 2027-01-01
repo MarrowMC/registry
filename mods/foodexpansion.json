@@ -801,6 +801,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.2-d00194369bc0/foodexpansion-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0dcc6ec4e210a0b0ea9933e66a05a656dd1dd8782118ed12a43376a316e86a49",
+          "size": 433344,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-foodexpansion-0.0.2-d00194369bc0/foodexpansion-0.0.2-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

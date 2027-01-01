@@ -813,6 +813,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-d00194369bc0/constructionwand-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7911cc2e27ea974409a379d175d2e63f7f895ffe84c47e702136005337b636e2",
+          "size": 1432896,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.1-d00194369bc0/constructionwand-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1478,6 +1508,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-d00194369bc0/constructionwand-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0947990ade89310003238f692b3898d6f02a4c691e54bb576a82a16041b3eca2",
+          "size": 1432896,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-constructionwand-0.0.2-d00194369bc0/constructionwand-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

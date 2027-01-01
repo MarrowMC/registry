@@ -506,6 +506,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-duckies-2.1.0-d00194369bc0/duckies-2.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a8f868525e9a9d099976abc3dbc46bbebf0e53e83012567994b08fac7353178b",
+          "size": 490240,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-duckies-2.1.0-d00194369bc0/duckies-2.1.0-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

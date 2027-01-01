@@ -560,6 +560,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-combatlog-0.0.2-d00194369bc0/combatlog-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3a8d94f51ec5e66f5cf686c1e3a03f325e0ef29db91d879b959ccc60dba67a94",
+          "size": 382144,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-combatlog-0.0.2-d00194369bc0/combatlog-0.0.2-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

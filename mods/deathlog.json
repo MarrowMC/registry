@@ -474,6 +474,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-deathlog-0.0.1-d00194369bc0/deathlog-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "63347a5f0de653e5065b533fc58bde04e8b5a070dc5d21a6bba3179297f3dc2e",
+          "size": 490816,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-deathlog-0.0.1-d00194369bc0/deathlog-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
