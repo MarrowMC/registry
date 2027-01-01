@@ -1110,6 +1110,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.3-d00194369bc0/jei-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "cedc7174a30950ebd83234063b86deee0cdbe0985fc6d3839e593e24f5bd1650",
+          "size": 3657856,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.3-d00194369bc0/jei-0.0.3-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
@@ -2103,6 +2133,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.4-d00194369bc0/jei-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a32fa795fca5b355cc99f40ed46ccfd0a48da178fc1b10f989ba8d6211e42c5f",
+          "size": 3657856,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.4-d00194369bc0/jei-0.0.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -3009,6 +3069,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-d00194369bc0/jei-0.0.5-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "b24a675511bdfd129a3a453628877e4345a303870af5e6bc41a351626bf8358e",
+          "size": 3657856,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.5-d00194369bc0/jei-0.0.5-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"
@@ -3525,6 +3615,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.6-d00194369bc0/jei-0.0.6-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a6d9041fb96cdf580a06db82750a442f2129a14204ce34eb790dd97fde3c07e9",
+          "size": 3725056,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jei-0.0.6-d00194369bc0/jei-0.0.6-macos-arm64.clot"
           ]
         }
       ],

@@ -787,6 +787,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-d00194369bc0/buildinggadgets2-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a8e827477a369787066e7c89a4a7c0927d22919ffc3068168775ee37a03a8447",
+          "size": 2203648,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.1-d00194369bc0/buildinggadgets2-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1484,6 +1514,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-d00194369bc0/buildinggadgets2-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2a03bd224d0f154ea642732acde3448ec04a27f95a21f7fbecc47990d5271c31",
+          "size": 2203648,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-buildinggadgets2-0.0.2-d00194369bc0/buildinggadgets2-0.0.2-macos-arm64.clot"
           ]
         }
       ]

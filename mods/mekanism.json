@@ -1368,6 +1368,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.4-d00194369bc0/mekanism-0.0.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4e985541a671ec775f8c39d1d096332eced28bdeb32a0d3dc764772c36499cc8",
+          "size": 22501056,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.4-d00194369bc0/mekanism-0.0.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x57A83DF823EDF11F"
@@ -2362,6 +2392,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.5-d00194369bc0/mekanism-0.0.5-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "dc857e9eefc2e704f8c142589fdb19c060b1fe3a8c07b737631849d24da7a85c",
+          "size": 22518400,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.5-d00194369bc0/mekanism-0.0.5-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA4A286F2EE2BEE32"
@@ -3178,6 +3238,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.6-d00194369bc0/mekanism-0.0.6-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "05f5d3d1c26dd7c08d0622ef6d85522e90110f5f6a81e8a67d71d186be681a1e",
+          "size": 22568000,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.6-d00194369bc0/mekanism-0.0.6-macos-arm64.clot"
           ]
         }
       ],

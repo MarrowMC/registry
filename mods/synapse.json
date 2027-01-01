@@ -1419,6 +1419,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-synapse-0.2.4-d00194369bc0/synapse-0.2.4-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "46cf799c9f8dc67e4ea53f46c0cd8c502d20060ca189c56dd28fceb0003f6baf",
+          "size": 715968,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-synapse-0.2.4-d00194369bc0/synapse-0.2.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

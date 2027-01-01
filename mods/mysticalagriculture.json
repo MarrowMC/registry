@@ -669,6 +669,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-d00194369bc0/mysticalagriculture-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "07345520ca9ae440883ef831c21f0b3b0cbf477b4f544e2331e7fee9ee9ef13e",
+          "size": 7427904,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.1-d00194369bc0/mysticalagriculture-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1126,6 +1156,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-d00194369bc0/mysticalagriculture-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "469c5aad23557f4abbeb5a35fe4a56a75d2e1883c75d7398a608e73a0578818e",
+          "size": 7080384,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mysticalagriculture-0.0.3-d00194369bc0/mysticalagriculture-0.0.3-macos-arm64.clot"
           ]
         }
       ],

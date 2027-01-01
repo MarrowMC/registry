@@ -6207,6 +6207,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.51-d00194369bc0/jade-marrow-0.0.51-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2387612fce75eb6d8aab0c1b9c66305876cb86d18ec0d7a135be652e65ee696c",
+          "size": 1980928,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jade-marrow-0.0.51-d00194369bc0/jade-marrow-0.0.51-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

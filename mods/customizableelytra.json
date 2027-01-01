@@ -983,6 +983,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.2-d00194369bc0/customizableelytra-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "404b07893324b987521c6fa281173ba9490fde5f066dfa95c253c934f2f8440d",
+          "size": 352512,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-customizableelytra-0.0.2-d00194369bc0/customizableelytra-0.0.2-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

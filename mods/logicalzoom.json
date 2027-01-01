@@ -803,6 +803,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-d00194369bc0/logicalzoom-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "bff15458ec30f3af40d6c6f96bd601915cb55937170a6cc8a041ecc22be382b8",
+          "size": 1012352,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.1-d00194369bc0/logicalzoom-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1523,6 +1553,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-d00194369bc0/logicalzoom-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d858e0bd1bc2c0ddcfbcc656c51444df9b0b61f50df33c9fc5784b29fc9046e2",
+          "size": 1013376,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-d00194369bc0/logicalzoom-0.0.2-macos-arm64.clot"
           ]
         }
       ]

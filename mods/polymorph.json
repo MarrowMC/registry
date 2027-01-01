@@ -926,6 +926,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-polymorph-0.1.2-d00194369bc0/polymorph-0.1.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d1595ad5a8bf8e08f9b72ee9bfb6995047f61865dabb8563f480d36dc748c079",
+          "size": 254784,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-polymorph-0.1.2-d00194369bc0/polymorph-0.1.2-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

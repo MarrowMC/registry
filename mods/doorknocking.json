@@ -590,6 +590,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-doorknocking-0.0.1-d00194369bc0/doorknocking-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "04ad85a33f7af586e9177d8a58cecc4dee9d7c12f401fe6b7f771b73a267ea55",
+          "size": 225984,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-doorknocking-0.0.1-d00194369bc0/doorknocking-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

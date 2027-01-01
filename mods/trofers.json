@@ -508,6 +508,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-trofers-0.0.1-d00194369bc0/trofers-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "8731a036728ba27e9ab609384d5e469503b6d2102b6a4c353c3372e7530b11aa",
+          "size": 526272,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-trofers-0.0.1-d00194369bc0/trofers-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xA7DB21794F972705"

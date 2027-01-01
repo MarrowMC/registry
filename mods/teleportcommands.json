@@ -470,6 +470,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-teleportcommands-0.0.1-d00194369bc0/teleportcommands-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "d5830489c3827da783e553445189dc8b8d7fc5930685d29be69e8e50b8e4b7f0",
+          "size": 449472,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-teleportcommands-0.0.1-d00194369bc0/teleportcommands-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
