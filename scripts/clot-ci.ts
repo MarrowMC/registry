@@ -6,6 +6,8 @@
  *   plan             -> outputs JSON plan for missing clot-* layers (reads env: MOD_ID, MOD_VERSION, MARROW_VERSION, TARGET)
  *   fetch-extract    -> downloads, verifies (size + BLAKE3 + scanZipSafety), and safely extracts source layers
  *                       (args: <mod_id> <version> <out_dir>)
+ *   stage-lib-deps   -> resolves, verifies, and stages declared pure Library (caps: [], hooks: []) deps into a
+ *                       per-job Marrow SDK workspace copy for compile-time resolution (args: <mod_id> <version> <sdk_dir>)
  *   record           -> verifies a built .clot with scanClotBinary and writes <meta.json>
  *                       (args: <clot_path> <meta_path> <mod_id> <version> <target> <marrow_version> <sdk_schema_hash> [release_json])
  *   prepare-publish  -> re-verifies downloaded .clot artifacts, writes release notes + manifest.json
@@ -63,6 +65,7 @@ import {
   scanClotBinary,
   SDK_SCHEMA_HASH_RE,
   TRUSTED_CLOT_URL_PREFIX,
+  verifyCodeArchive,
 } from "./validate.ts";
 
 const ID_RE = /^[a-z][a-z0-9-]{1,62}$/;
@@ -188,6 +191,8 @@ export const MAX_FUZZ_DEP_DEPTH = 32;
 export const MAX_FUZZ_DEP_COUNT = 64;
 /** Maximum combined byte size of transitive dependency `.clot` files fetched for `marrow fuzz`. */
 export const MAX_FUZZ_DEPS_TOTAL_BYTES = 512 * 1024 * 1024;
+/** Maximum combined byte size of transitive pure Library source archives staged into the build SDK. */
+export const MAX_LIB_DEPS_TOTAL_BYTES = 64 * 1024 * 1024;
 
 interface TargetSpec {
   target: "linux-x86_64" | "windows-x86_64" | "macos-arm64";
@@ -1483,6 +1488,423 @@ export function extractZipSafe(
   return filesWritten;
 }
 
+async function fetchVerifiedLayerBytes(
+  layer: any,
+  label: string,
+  maxBytes: number,
+  fetchImpl: typeof fetch = fetch
+): Promise<Uint8Array> {
+  if (!Number.isSafeInteger(layer?.size) || layer.size <= 0 || layer.size > maxBytes) {
+    throw new Error(`invalid ${String(layer?.kind)} layer size: ${String(layer?.size)}`);
+  }
+  if (typeof layer?.blake3 !== "string" || !/^[0-9a-f]{64}$/.test(layer.blake3)) {
+    throw new Error(`invalid ${String(layer?.kind)} layer blake3 for ${label}`);
+  }
+  let lastErr = "no mirror URL";
+  for (const url of layer.urls ?? []) {
+    if (!isAllowedDownloadUrl(url)) {
+      lastErr = `disallowed URL ${url}`;
+      continue;
+    }
+    const fetchErrs: string[] = [];
+    const res = await fetchAllowedSource(url, label, fetchErrs, fetchImpl, 120_000);
+    if (!res) {
+      lastErr = fetchErrs.join("; ") || `failed to fetch ${url}`;
+      continue;
+    }
+    if (!res.ok) {
+      try {
+        await res.body?.cancel();
+      } catch {
+        // Ignore cancellation errors on error responses.
+      }
+      lastErr = `HTTP ${res.status} from ${url}`;
+      continue;
+    }
+    if (new URL(res.url || url).protocol !== "https:") {
+      try {
+        await res.body?.cancel();
+      } catch {
+        // Ignore cancellation errors.
+      }
+      lastErr = `redirect downgraded from HTTPS for ${url}`;
+      continue;
+    }
+    const readRes = await readResponseBytesBounded(res, maxBytes);
+    if (!readRes.ok) {
+      lastErr = `downloaded layer exceeds size cap (${readRes.observedBytes} > ${maxBytes})`;
+      continue;
+    }
+    const buf = readRes.bytes;
+    if (buf.length !== layer.size) {
+      lastErr = `size mismatch for ${url} (expected ${layer.size}, got ${buf.length})`;
+      continue;
+    }
+    const got = blake3Hex(buf);
+    if (got !== layer.blake3) {
+      lastErr = `blake3 mismatch for ${url} (expected ${layer.blake3}, got ${got})`;
+      continue;
+    }
+    return buf;
+  }
+  throw new Error(`failed to fetch ${String(layer?.kind)} layer: ${lastErr}`);
+}
+
+export interface ResolvedLibraryDep {
+  mod_id: string;
+  version: string;
+  mc: string;
+  side: string;
+  layer: { kind: "code"; blake3: string; size: number; urls: string[] };
+}
+
+export interface StagedLibraryDep {
+  mod_id: string;
+  version: string;
+  rel: string;
+  pkg_name: string;
+  blake3: string;
+  size: number;
+}
+
+function stripBloodComments(src: string): string {
+  return src.replace(/^\uFEFF/, "").replace(/\/\/[^\r\n]*/g, "");
+}
+
+/** Returns true when a marrow.blood manifest is a pure Library with no runtime hooks. */
+export function isPureLibraryManifest(marrowBlood: string): { isLibrary: boolean; error?: string } {
+  const clean = stripBloodComments(marrowBlood).trimStart();
+  const head = clean.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\{/);
+  if (!head) return { isLibrary: false, error: "missing manifest root keyword" };
+  if (head[1] !== "Library") return { isLibrary: false };
+  const hooksMatch = clean.match(/\bhooks\s*:\s*\[([^\]]*)\]/);
+  if (hooksMatch && hooksMatch[1].trim().length > 0) {
+    return { isLibrary: true, error: "Library manifest must not declare runtime hooks" };
+  }
+  return { isLibrary: true };
+}
+
+function parsePackageBloodName(pkgBlood: string): string {
+  const clean = stripBloodComments(pkgBlood);
+  const m = clean.match(/\bname\s*:\s*"([^"]+)"/);
+  return m ? m[1].trim() : "";
+}
+
+function parseWorkspaceMembers(wsText: string): string[] {
+  const clean = stripBloodComments(wsText);
+  const m = clean.match(/\bmembers\s*:\s*\[([\s\S]*?)\]/);
+  if (!m) throw new Error("workspace.blood is missing a members: [...] list");
+  return [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1].replace(/\\/g, "/"));
+}
+
+const LIB_MEMBER_REL_RE = /^packages\/[a-z][a-z0-9-]{1,62}$/;
+
+/**
+ * Appends validated `packages/<id>` entries to a Marrow SDK `workspace.blood`
+ * `members: [...]` list, preserving line endings and inserting a trailing comma
+ * after the previous last member if absent.
+ */
+export function appendSdkWorkspaceMembers(wsText: string, rels: readonly string[]): string {
+  if (rels.length === 0) return wsText;
+  const existing = new Set(parseWorkspaceMembers(wsText).map((r) => r.toLowerCase()));
+  const seen = new Set<string>();
+  for (const rel of rels) {
+    if (!LIB_MEMBER_REL_RE.test(rel)) {
+      throw new Error(`invalid SDK library member path '${rel}'`);
+    }
+    const lo = rel.toLowerCase();
+    if (existing.has(lo) || seen.has(lo)) {
+      throw new Error(`SDK workspace.blood already contains member '${rel}'`);
+    }
+    seen.add(lo);
+  }
+  const eol = wsText.includes("\r\n") ? "\r\n" : "\n";
+  const mIdx = wsText.search(/\bmembers\s*:\s*\[/);
+  if (mIdx < 0) throw new Error("workspace.blood is missing a members: [...] list");
+  const openIdx = wsText.indexOf("[", mIdx);
+  let closeIdx = -1;
+  let inStr = false;
+  for (let i = openIdx + 1; i < wsText.length; i++) {
+    const ch = wsText[i];
+    if (inStr) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === "/" && wsText[i + 1] === "/") {
+      while (i < wsText.length && wsText[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === '"') {
+      inStr = true;
+    } else if (ch === "]") {
+      closeIdx = i;
+      break;
+    }
+  }
+  if (closeIdx < 0) throw new Error("unterminated members: [...] list in workspace.blood");
+  let before = wsText.slice(0, closeIdx);
+  const after = wsText.slice(closeIdx);
+  // Ensure the preceding member has a trailing comma if the list is non-empty.
+  const trimmedEnd = before.replace(/[\s]+$/, "");
+  if (trimmedEnd.endsWith('"')) {
+    before = trimmedEnd + "," + before.slice(trimmedEnd.length);
+  }
+  const lineStart = before.lastIndexOf("\n") + 1;
+  const closeIndent = /^[ \t]*$/.test(before.slice(lineStart)) ? before.slice(lineStart) : "    ";
+  const prefix = /^[ \t]*$/.test(before.slice(lineStart)) ? before.slice(0, lineStart) : before + eol;
+  const added = rels.map((r) => `        "${r}",${eol}`).join("");
+  return prefix + added + closeIndent + after;
+}
+
+/**
+ * Resolves transitive candidate pure-library compile dependencies declared in
+ * `mods/<id>.json` (`category === "library"`, `caps: []`, `!needs_pc_access`).
+ * Runtime-only mod dependencies (non-library or non-empty `caps`, such as
+ * `accessories`) are skipped. Official root mods fail closed on non-official
+ * library dependencies so `content_exporter` never imports third-party code.
+ */
+export function resolveLibraryDeps(
+  modsById: ReadonlyMap<string, any>,
+  rootModId: string,
+  rootVersion: string
+): ResolvedLibraryDep[] {
+  if (!isValidDepId(rootModId) || isSdkDepId(rootModId)) {
+    throw new Error(`invalid root mod_id '${rootModId}'`);
+  }
+  if (!SAFE_TAG_VER_RE.test(rootVersion)) {
+    throw new Error(`invalid root version '${rootVersion}'`);
+  }
+  const rootMod = modsById.get(rootModId);
+  if (!rootMod || rootMod.id !== rootModId) {
+    throw new Error(`root mod '${rootModId}' not found in registry`);
+  }
+  const rootVer = Array.isArray(rootMod.versions)
+    ? rootMod.versions.find((x: any) => x?.version === rootVersion)
+    : undefined;
+  if (!rootVer) throw new Error(`${rootModId}@${rootVersion} not found in mod metadata`);
+  if (rootVer.yanked) throw new Error(`${rootModId}@${rootVersion} is yanked`);
+  const rootMc = typeof rootVer.mc === "string" ? rootVer.mc.trim() : "";
+  if (!rootMc) throw new Error(`${rootModId}@${rootVersion} is missing mc version`);
+  const rootOfficial = rootMod.official === true;
+
+  const rootDeps = extractExternalRequiredDeps(rootVer, `${rootModId}@${rootVersion}`);
+  if (rootDeps.length === 0) return [];
+
+  const selected = new Map<string, { dep: ResolvedLibraryDep | null; deps: ModDepSpec[] }>();
+  selected.set(rootModId, { dep: null, deps: rootDeps });
+  const adj = new Map<string, Set<string>>([[rootModId, new Set()]]);
+  const queue: Array<{ id: string; depth: number }> = [{ id: rootModId, depth: 0 }];
+  const out: ResolvedLibraryDep[] = [];
+  let totalBytes = 0;
+
+  for (let qi = 0; qi < queue.length; qi++) {
+    const cur = queue[qi];
+    const curNode = selected.get(cur.id)!;
+    const sortedDeps = [...curNode.deps].sort((a, b) => cmpAscii(a.id, b.id));
+    for (const dep of sortedDeps) {
+      if (dep.id === cur.id) {
+        throw new Error(`dependency cycle detected (${cur.id} -> ${dep.id})`);
+      }
+      const nextDepth = cur.depth + 1;
+      if (nextDepth > MAX_FUZZ_DEP_DEPTH) {
+        throw new Error(`library dependency depth exceeds max ${MAX_FUZZ_DEP_DEPTH} at ${cur.id} -> ${dep.id}`);
+      }
+      const existing = selected.get(dep.id);
+      if (existing) {
+        const cycle = findCyclePath(adj, dep.id, cur.id);
+        if (cycle) throw new Error(`dependency cycle detected (${cycle})`);
+        if (existing.dep && !matchesSemverReq(existing.dep.version, dep.req)) {
+          throw new Error(
+            `library dependency conflict for ${dep.id}: ${cur.id} requires ${dep.req}, already selected ${existing.dep.version}`
+          );
+        }
+        adj.get(cur.id)!.add(dep.id);
+        continue;
+      }
+      const depMod = modsById.get(dep.id);
+      if (!depMod || depMod.id !== dep.id) {
+        throw new Error(`required dependency '${dep.id}' (from ${cur.id}) is not in mods/`);
+      }
+      // Only pure library entries are candidates for compile-time SDK staging.
+      if (depMod.category !== "library" || depMod.needs_pc_access === true) {
+        continue;
+      }
+      const rawVers: any[] = Array.isArray(depMod.versions) ? depMod.versions : [];
+      const cands: Array<{ v: any; idx: number }> = [];
+      for (let i = 0; i < rawVers.length; i++) {
+        const cv = rawVers[i];
+        if (!cv || typeof cv !== "object" || cv.yanked) continue;
+        if (typeof cv.version !== "string" || !SAFE_TAG_VER_RE.test(cv.version)) continue;
+        if (!parseSemver(cv.version)) continue;
+        const cvMc = typeof cv.mc === "string" ? cv.mc.trim() : "";
+        if (cvMc !== rootMc) continue;
+        if (!matchesSemverReq(cv.version, dep.req)) continue;
+        cands.push({ v: cv, idx: i });
+      }
+      if (cands.length === 0) {
+        throw new Error(`required library dependency ${dep.id} (${dep.req}) has no non-yanked version for Minecraft ${rootMc}`);
+      }
+      cands.sort((a, b) => {
+        const c = compareSemver(b.v.version, a.v.version) ?? 0;
+        return c !== 0 ? c : b.idx - a.idx;
+      });
+      const chosen = cands[0].v;
+      const caps = Array.isArray(chosen.caps) ? chosen.caps : [];
+      // Runtime library mods with capabilities (e.g. accessories) are never staged as compile-time SDK libs.
+      if (caps.length > 0 || chosen.needs_pc_access === true) {
+        continue;
+      }
+      if (rootOfficial && depMod.official !== true) {
+        throw new Error(`refusing to stage non-official library dependency '${dep.id}' for official mod '${rootModId}'`);
+      }
+      if (out.length >= MAX_FUZZ_DEP_COUNT) {
+        throw new Error(`transitive library dependency count exceeds max ${MAX_FUZZ_DEP_COUNT}`);
+      }
+      const codeLayer = (chosen.layers ?? []).find((l: any) => l?.kind === "code");
+      if (!codeLayer) {
+        throw new Error(`library dependency ${dep.id}@${chosen.version} is missing a code layer`);
+      }
+      if (!Number.isSafeInteger(codeLayer.size) || codeLayer.size <= 0 || codeLayer.size > MAX_CODE_BYTES) {
+        throw new Error(`library dependency ${dep.id}@${chosen.version} has invalid code layer size`);
+      }
+      if (totalBytes + codeLayer.size > MAX_LIB_DEPS_TOTAL_BYTES) {
+        throw new Error(`transitive library dependency code size exceeds max ${MAX_LIB_DEPS_TOTAL_BYTES} bytes`);
+      }
+      const urls = Array.isArray(codeLayer.urls) ? codeLayer.urls.filter((u: unknown): u is string => typeof u === "string") : [];
+      if (urls.length === 0 || !urls.some((u) => isAllowedDownloadUrl(u))) {
+        throw new Error(`library dependency ${dep.id}@${chosen.version} has no allowed download URL`);
+      }
+      totalBytes += codeLayer.size;
+      const resolved: ResolvedLibraryDep = {
+        mod_id: dep.id,
+        version: chosen.version,
+        mc: rootMc,
+        side: typeof depMod.side === "string" ? depMod.side : "both",
+        layer: { kind: "code", blake3: String(codeLayer.blake3), size: codeLayer.size, urls },
+      };
+      const subDeps = extractExternalRequiredDeps(chosen, `${dep.id}@${chosen.version}`);
+      selected.set(dep.id, { dep: resolved, deps: subDeps });
+      adj.set(dep.id, new Set());
+      adj.get(cur.id)!.add(dep.id);
+      queue.push({ id: dep.id, depth: nextDepth });
+      out.push(resolved);
+    }
+  }
+  return out;
+}
+
+/**
+ * Downloads, verifies (allowlisted URL, HTTPS, exact size, BLAKE3-256,
+ * `verifyCodeArchive`, pure `Library` manifest with `caps: []` and no hooks,
+ * and zero collision with existing SDK workspace packages), and extracts each
+ * resolved library's `code` layer into `<sdkDir>/packages/<id>`, registering
+ * it in `<sdkDir>/workspace.blood`.
+ *
+ * Staging into the ephemeral per-job SDK workspace lets `marrow fuse` resolve
+ * compile-time `Dep { name: "<lib>" }` edges offline without bundling a second
+ * runtime mod slot into the consumer's `.clot`.
+ */
+export async function stageLibraryDeps(
+  deps: readonly ResolvedLibraryDep[],
+  sdkDir: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<StagedLibraryDep[]> {
+  if (deps.length === 0) return [];
+  const absSdk = resolve(sdkDir);
+  const wsPath = join(absSdk, "workspace.blood");
+  if (!existsSync(wsPath) || !existsSync(join(absSdk, "packages", "sdk", "package.blood"))) {
+    throw new Error(`invalid Marrow SDK directory '${sdkDir}'`);
+  }
+  const wsText = readFileSync(wsPath, "utf8");
+  const existingMembers = parseWorkspaceMembers(wsText);
+  const takenPkgNames = new Set<string>();
+  for (const mrel of existingMembers) {
+    const p = join(absSdk, mrel, "package.blood");
+    if (existsSync(p)) {
+      const n = parsePackageBloodName(readFileSync(p, "utf8"));
+      if (n) takenPkgNames.add(n.toLowerCase());
+    }
+  }
+
+  const pkgsRoot = resolve(absSdk, "packages");
+  const staged: StagedLibraryDep[] = [];
+  for (const dep of deps) {
+    if (!isValidDepId(dep.mod_id) || isSdkDepId(dep.mod_id)) {
+      throw new Error(`refusing to stage invalid or SDK-reserved library id '${dep.mod_id}'`);
+    }
+    const rel = `packages/${dep.mod_id}`;
+    const dstDir = resolve(pkgsRoot, dep.mod_id);
+    if (!dstDir.startsWith(pkgsRoot + sep)) {
+      throw new Error(`library destination escapes SDK packages directory: ${dep.mod_id}`);
+    }
+    if (existsSync(dstDir)) {
+      throw new Error(`SDK directory already contains '${rel}'; refusing to overwrite`);
+    }
+    const label = `${dep.mod_id}@${dep.version}`;
+    const bytes = await fetchVerifiedLayerBytes(dep.layer, label, MAX_CODE_BYTES, fetchImpl);
+    const codeErrs = verifyCodeArchive(bytes, {
+      id: dep.mod_id,
+      version: dep.version,
+      side: dep.side,
+      mc: dep.mc,
+      caps: [],
+      needsPcAccess: false,
+    });
+    if (codeErrs.length > 0) {
+      throw new Error(`library ${label} failed code archive verification: ${codeErrs.join("; ")}`);
+    }
+    const cd = inspectZipCentralDirectory(bytes, true, MAX_CODE_ZIP_ENTRIES);
+    if (cd.errs.length > 0) {
+      throw new Error(`library ${label} failed ZIP scan: ${cd.errs.join("; ")}`);
+    }
+    const mbEntry = cd.entries.find((e) => e.name === "marrow.blood");
+    if (!mbEntry) throw new Error(`library ${label} is missing root marrow.blood`);
+    const mbRes = readZipEntryBytesSafe(bytes, cd.cdOff, mbEntry, 256 * 1024);
+    if (!mbRes.ok) throw new Error(`library ${label}: ${mbRes.error}`);
+    const libCheck = isPureLibraryManifest(Buffer.from(mbRes.data).toString("utf8"));
+    if (libCheck.error) {
+      throw new Error(`library ${label}: ${libCheck.error}`);
+    }
+    if (!libCheck.isLibrary) {
+      // A caps: [] runtime Mod (not a Library manifest) is not a compile-time SDK library.
+      continue;
+    }
+    const pkgEntry = cd.entries.find((e) => e.name === "package.blood");
+    if (!pkgEntry) throw new Error(`library ${label} is missing root package.blood`);
+    const pkgRes = readZipEntryBytesSafe(bytes, cd.cdOff, pkgEntry, 256 * 1024);
+    if (!pkgRes.ok) throw new Error(`library ${label}: ${pkgRes.error}`);
+    const pkgName = parsePackageBloodName(Buffer.from(pkgRes.data).toString("utf8"));
+    if (!pkgName || isSdkDepId(pkgName.toLowerCase()) || takenPkgNames.has(pkgName.toLowerCase())) {
+      throw new Error(`library ${label} package name '${pkgName}' is empty or collides with an existing SDK package`);
+    }
+    takenPkgNames.add(pkgName.toLowerCase());
+    mkdirSync(dstDir, { recursive: true });
+    extractZipSafe(bytes, dstDir, true, maxZipEntriesForLayer("code"));
+    staged.push({
+      mod_id: dep.mod_id,
+      version: dep.version,
+      rel,
+      pkg_name: pkgName,
+      blake3: dep.layer.blake3,
+      size: bytes.length,
+    });
+  }
+
+  if (staged.length > 0) {
+    const nextWs = appendSdkWorkspaceMembers(wsText, staged.map((s) => s.rel));
+    writeFileSync(wsPath, nextWs, "utf8");
+  }
+  return staged;
+}
+
+async function cmdStageLibDeps(modId: string, version: string, sdkDir: string): Promise<void> {
+  const modsById = buildModsById(loadRegistryMods("mods"));
+  const deps = resolveLibraryDeps(modsById, modId, version);
+  const staged = await stageLibraryDeps(deps, sdkDir);
+  console.log(JSON.stringify({ staged }));
+}
+
 async function cmdFetchExtract(modId: string, version: string, outDir: string): Promise<void> {
   if (!ID_RE.test(modId) || !SAFE_TAG_VER_RE.test(version)) {
     throw new Error("invalid mod_id or version");
@@ -1506,56 +1928,7 @@ async function cmdFetchExtract(modId: string, version: string, outDir: string): 
     if (!Number.isSafeInteger(layer.size) || layer.size <= 0 || layer.size > maxBytes) {
       throw new Error(`invalid ${layer.kind} layer size: ${String(layer.size)}`);
     }
-    let bytes: Uint8Array | null = null;
-    let lastErr = "no mirror URL";
-    for (const url of layer.urls ?? []) {
-      if (!isAllowedDownloadUrl(url)) {
-        lastErr = `disallowed URL ${url}`;
-        continue;
-      }
-      const fetchErrs: string[] = [];
-      const res = await fetchAllowedSource(url, `${modId}@${version}`, fetchErrs, fetch, 120_000);
-      if (!res) {
-        lastErr = fetchErrs.join("; ") || `failed to fetch ${url}`;
-        continue;
-      }
-      if (!res.ok) {
-        try {
-          await res.body?.cancel();
-        } catch {
-          // Ignore cancellation errors on error responses.
-        }
-        lastErr = `HTTP ${res.status} from ${url}`;
-        continue;
-      }
-      if (new URL(res.url || url).protocol !== "https:") {
-        try {
-          await res.body?.cancel();
-        } catch {
-          // Ignore cancellation errors.
-        }
-        lastErr = `redirect downgraded from HTTPS for ${url}`;
-        continue;
-      }
-      const readRes = await readResponseBytesBounded(res, maxBytes);
-      if (!readRes.ok) {
-        lastErr = `downloaded layer exceeds size cap (${readRes.observedBytes} > ${maxBytes})`;
-        continue;
-      }
-      const buf = readRes.bytes;
-      if (buf.length !== layer.size) {
-        lastErr = `size mismatch for ${url} (expected ${layer.size}, got ${buf.length})`;
-        continue;
-      }
-      const got = blake3Hex(buf);
-      if (got !== layer.blake3) {
-        lastErr = `blake3 mismatch for ${url} (expected ${layer.blake3}, got ${got})`;
-        continue;
-      }
-      bytes = buf;
-      break;
-    }
-    if (!bytes) throw new Error(`failed to fetch ${layer.kind} layer: ${lastErr}`);
+    const bytes = await fetchVerifiedLayerBytes(layer, `${modId}@${version}`, maxBytes);
     // Restrict non-code layers to their allowed asset prefixes (assets/, data/, and
     // resourcepacks/ for assets layers) so they can never overwrite marrow.blood,
     // package.blood, mods/, src/, import.bcfg, or .blood sources from the code layer.
@@ -2629,6 +3002,11 @@ async function main(): Promise<void> {
   if (cmd === "fetch-extract") {
     if (rest.length !== 3) throw new Error("usage: fetch-extract <mod_id> <version> <out_dir>");
     await cmdFetchExtract(rest[0], rest[1], rest[2]);
+    return;
+  }
+  if (cmd === "stage-lib-deps") {
+    if (rest.length !== 3) throw new Error("usage: stage-lib-deps <mod_id> <version> <sdk_dir>");
+    await cmdStageLibDeps(rest[0], rest[1], rest[2]);
     return;
   }
   if (cmd === "record") {

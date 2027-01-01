@@ -4,8 +4,10 @@ import { deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  appendSdkWorkspaceMembers,
   buildPlan,
   collectOfficialPackPinnedKeys,
+  isPureLibraryManifest,
   compareSemver,
   evaluateFuzzReport,
   extractExternalRequiredDeps,
@@ -24,6 +26,8 @@ import {
   type ResolvedFuzzDep,
   resolveFusePolicy,
   resolveFuzzDeps,
+  resolveLibraryDeps,
+  stageLibraryDeps,
   resolveFuzzPolicy,
   resolveRuntimeTarget,
   runSelfTest,
@@ -2839,3 +2843,168 @@ describe("automerge.yml security invariants and script execution", () => {
     }
   }, 30_000);
 });
+
+describe("stage-lib-deps (pure Library compile-time SDK staging)", () => {
+  function mkStoredZip(files: Array<{ name: string; content: string }>): Uint8Array {
+    const locals: Buffer[] = [];
+    const cds: Buffer[] = [];
+    let offset = 0;
+    for (const f of files) {
+      const nameBuf = Buffer.from(f.name, "utf8");
+      const dataBuf = Buffer.from(f.content, "utf8");
+      const c = crc32(dataBuf);
+      const lh = Buffer.alloc(30 + nameBuf.length);
+      lh.writeUInt32LE(0x04034b50, 0);
+      lh.writeUInt16LE(20, 4);
+      lh.writeUInt16LE(0, 8);
+      lh.writeUInt32LE(c, 14);
+      lh.writeUInt32LE(dataBuf.length, 18);
+      lh.writeUInt32LE(dataBuf.length, 22);
+      lh.writeUInt16LE(nameBuf.length, 26);
+      nameBuf.copy(lh, 30);
+      locals.push(lh, dataBuf);
+
+      const cd = Buffer.alloc(46 + nameBuf.length);
+      cd.writeUInt32LE(0x02014b50, 0);
+      cd.writeUInt16LE(20, 4);
+      cd.writeUInt16LE(20, 6);
+      cd.writeUInt32LE(c, 16);
+      cd.writeUInt32LE(dataBuf.length, 20);
+      cd.writeUInt32LE(dataBuf.length, 24);
+      cd.writeUInt16LE(nameBuf.length, 28);
+      cd.writeUInt32LE(offset, 42);
+      nameBuf.copy(cd, 46);
+      cds.push(cd);
+      offset += lh.length + dataBuf.length;
+    }
+    const cdBuf = Buffer.concat(cds);
+    const eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054b50, 0);
+    eocd.writeUInt16LE(files.length, 8);
+    eocd.writeUInt16LE(files.length, 10);
+    eocd.writeUInt32LE(cdBuf.length, 12);
+    eocd.writeUInt32LE(offset, 16);
+    return new Uint8Array(Buffer.concat([...locals, cdBuf, eocd]));
+  }
+
+  function mkFakeSdk(dir: string): void {
+    mkdirSync(join(dir, "packages", "sdk"), { recursive: true });
+    writeFileSync(join(dir, "packages", "sdk", "package.blood"), 'Package { name: "marrow" caps: [] }\n');
+    writeFileSync(
+      join(dir, "workspace.blood"),
+      'Workspace {\n    members: [\n        "packages/sdk"\n    ]\n}\n'
+    );
+  }
+
+  test("isPureLibraryManifest accepts Library without hooks, skips Mod, rejects Library with hooks", () => {
+    expect(isPureLibraryManifest('// comment\nLibrary { id: "echo" caps: [] hooks: [] }')).toEqual({ isLibrary: true });
+    expect(isPureLibraryManifest('Mod { id: "foo" caps: [] }')).toEqual({ isLibrary: false });
+    expect(isPureLibraryManifest('Library { id: "bad" hooks: [.ServerTick] }').error).toContain("hooks");
+  });
+
+  test("appendSdkWorkspaceMembers adds trailing comma, preserves EOL, and rejects duplicates/traversal", () => {
+    const ws = 'Workspace {\n    members: [\n        "packages/sdk",\n        "examples/grapple"\n    ]\n}\n';
+    const next = appendSdkWorkspaceMembers(ws, ["packages/echo"]);
+    expect(next).toContain('"examples/grapple",\n        "packages/echo",\n    ]');
+    expect(() => appendSdkWorkspaceMembers(next, ["packages/echo"])).toThrow("already contains");
+    expect(() => appendSdkWorkspaceMembers(ws, ["../evil"])).toThrow("invalid SDK library member path");
+    expect(() => appendSdkWorkspaceMembers(ws, ["mods/echo"])).toThrow("invalid SDK library member path");
+  });
+
+  test("resolveLibraryDeps selects newest matching caps:[] library, skips runtime mods, and blocks non-official for official roots", () => {
+    const mods = new Map<string, any>([
+      ["echo", {
+        id: "echo", category: "library", official: true, side: "both", needs_pc_access: false,
+        versions: [
+          { version: "0.0.1", mc: "26.4.1", yanked: false, caps: [], needs_pc_access: false, layers: [{ kind: "code", size: 10, blake3: "a".repeat(64), urls: ["https://github.com/MarrowMC/echo/releases/download/v0.0.1/echo-0.0.1.marrow"] }] },
+          { version: "0.4.0", mc: "26.4.1", yanked: false, caps: [], needs_pc_access: false, layers: [{ kind: "code", size: 20, blake3: "b".repeat(64), urls: ["https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow"] }] },
+        ],
+      }],
+      ["accessories", {
+        id: "accessories", category: "library", official: true, side: "both", needs_pc_access: false,
+        versions: [
+          { version: "0.0.3", mc: "26.4.1", yanked: false, caps: ["WorldRead"], needs_pc_access: false, layers: [{ kind: "code", size: 10, blake3: "c".repeat(64), urls: ["https://github.com/MarrowMC/accessories/releases/download/v0.0.3/accessories-0.0.3.marrow"] }] },
+        ],
+      }],
+      ["thirdlib", {
+        id: "thirdlib", category: "library", official: false, side: "both", needs_pc_access: false,
+        versions: [
+          { version: "0.1.0", mc: "26.4.1", yanked: false, caps: [], needs_pc_access: false, layers: [{ kind: "code", size: 10, blake3: "d".repeat(64), urls: ["https://github.com/example/thirdlib/releases/download/v0.1.0/thirdlib-0.1.0.marrow"] }] },
+        ],
+      }],
+      ["bc", {
+        id: "bc", category: "gameplay", official: true, side: "both", needs_pc_access: false,
+        versions: [{ version: "0.0.3", mc: "26.4.1", yanked: false, caps: ["WorldRead"], deps: [{ id: "echo", req: "*" }, { id: "accessories", req: "~0.0.1" }] }],
+      }],
+      ["badroot", {
+        id: "badroot", category: "gameplay", official: true, side: "both", needs_pc_access: false,
+        versions: [{ version: "0.0.1", mc: "26.4.1", yanked: false, caps: [], deps: [{ id: "thirdlib", req: "*" }] }],
+      }],
+    ]);
+    const res = resolveLibraryDeps(mods, "bc", "0.0.3");
+    expect(res.map((d) => `${d.mod_id}@${d.version}`)).toEqual(["echo@0.4.0"]);
+    expect(() => resolveLibraryDeps(mods, "badroot", "0.0.1")).toThrow("non-official");
+  });
+
+  test("stageLibraryDeps verifies BLAKE3/manifest, stages pure Library, skips caps:[] Mod, and rejects SDK collision", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "clot-libdep-"));
+    try {
+      mkFakeSdk(dir);
+      const echoZip = mkStoredZip([
+        { name: "marrow.blood", content: 'Library {\n  id: "echo"\n  name: "Echo"\n  version: "0.4.0"\n  sdk: "^0.3.26"\n  side: .Both\n  mc: ["26.4.1"]\n  caps: []\n  hooks: []\n  deps: []\n}\n' },
+        { name: "package.blood", content: 'Package {\n  name: "echo"\n  caps: []\n  unloaded: ["marrow.blood"]\n}\n' },
+        { name: "src/lib.blood", content: "namespace echo\n" },
+      ]);
+      const modZip = mkStoredZip([
+        { name: "marrow.blood", content: 'Mod {\n  id: "rtmod"\n  name: "RtMod"\n  version: "0.1.0"\n  sdk: "^0.3.26"\n  side: .Both\n  mc: ["26.4.1"]\n  caps: []\n  hooks: []\n  deps: []\n}\n' },
+        { name: "package.blood", content: 'Package {\n  name: "rtmod"\n  caps: []\n  unloaded: ["marrow.blood"]\n}\n' },
+      ]);
+      const collideZip = mkStoredZip([
+        { name: "marrow.blood", content: 'Library {\n  id: "shadow"\n  name: "Shadow"\n  version: "0.1.0"\n  sdk: "^0.3.26"\n  side: .Both\n  mc: ["26.4.1"]\n  caps: []\n  hooks: []\n  deps: []\n}\n' },
+        { name: "package.blood", content: 'Package {\n  name: "marrow"\n  caps: []\n  unloaded: ["marrow.blood"]\n}\n' },
+      ]);
+      const blobs = new Map<string, Uint8Array>([
+        ["https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow", echoZip],
+        ["https://github.com/MarrowMC/rtmod/releases/download/v0.1.0/rtmod-0.1.0.marrow", modZip],
+        ["https://github.com/MarrowMC/shadow/releases/download/v0.1.0/shadow-0.1.0.marrow", collideZip],
+      ]);
+      const fakeFetch = (async (input: any) => {
+        const u = String(input);
+        const b = blobs.get(u);
+        if (!b) return new Response("missing", { status: 404 });
+        return new Response(b, { status: 200 });
+      }) as typeof fetch;
+
+      // Bad BLAKE3 rejected
+      await expect(stageLibraryDeps([{
+        mod_id: "echo", version: "0.4.0", mc: "26.4.1", side: "both",
+        layer: { kind: "code", size: echoZip.length, blake3: "0".repeat(64), urls: ["https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow"] },
+      }], dir, fakeFetch)).rejects.toThrow("blake3 mismatch");
+
+      // SDK package-name collision rejected
+      await expect(stageLibraryDeps([{
+        mod_id: "shadow", version: "0.1.0", mc: "26.4.1", side: "both",
+        layer: { kind: "code", size: collideZip.length, blake3: blake3Hex(collideZip), urls: ["https://github.com/MarrowMC/shadow/releases/download/v0.1.0/shadow-0.1.0.marrow"] },
+      }], dir, fakeFetch)).rejects.toThrow("collides");
+
+      // Pure Library staged; caps:[] Mod skipped
+      const staged = await stageLibraryDeps([
+        { mod_id: "echo", version: "0.4.0", mc: "26.4.1", side: "both", layer: { kind: "code", size: echoZip.length, blake3: blake3Hex(echoZip), urls: ["https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow"] } },
+        { mod_id: "rtmod", version: "0.1.0", mc: "26.4.1", side: "both", layer: { kind: "code", size: modZip.length, blake3: blake3Hex(modZip), urls: ["https://github.com/MarrowMC/rtmod/releases/download/v0.1.0/rtmod-0.1.0.marrow"] } },
+      ], dir, fakeFetch);
+      expect(staged.map((s) => s.rel)).toEqual(["packages/echo"]);
+      expect(existsSync(join(dir, "packages", "echo", "src", "lib.blood"))).toBe(true);
+      expect(existsSync(join(dir, "packages", "rtmod"))).toBe(false);
+      expect(readFileSync(join(dir, "workspace.blood"), "utf8")).toContain('"packages/echo",');
+
+      // Re-staging refuses to overwrite existing directory
+      await expect(stageLibraryDeps([{
+        mod_id: "echo", version: "0.4.0", mc: "26.4.1", side: "both",
+        layer: { kind: "code", size: echoZip.length, blake3: blake3Hex(echoZip), urls: ["https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow"] },
+      }], dir, fakeFetch)).rejects.toThrow("already contains");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+

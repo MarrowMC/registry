@@ -264,6 +264,13 @@ jobs:
           $fusePolicyJson = & bun scripts/clot-ci.ts fuse-policy $env:MOD_ID $env:MOD_VERSION $env:MARROW_VERSION
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $fusePolicy = $fusePolicyJson | ConvertFrom-Json
+          if ($fusePolicy.allow_external_deps -eq $true) {
+            # Stage declared pure Library (caps: [], hooks: []) deps from mods/<dep>.json into
+            # this job's ephemeral SDK workspace so marrow fuse resolves compile-time package.blood
+            # edges offline without bundling a duplicate runtime mod slot into the .clot.
+            & bun scripts/clot-ci.ts stage-lib-deps $env:MOD_ID $env:MOD_VERSION $env:MARROW_SDK_DIR
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
           $fuseArgs = @('fuse', '--compile', $fuseDir, '--mc', $env:MC_VERSION, '--sdk', $env:MARROW_SDK_DIR, '--db', $dbDir, '--release')
           if ($fusePolicy.allow_external_deps -eq $true) {
             $fuseArgs += '--allow-external-deps'
