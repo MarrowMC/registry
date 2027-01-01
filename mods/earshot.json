@@ -1788,6 +1788,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-c0a1fc72fdba/earshot-0.0.2-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3f15742034f40110480d263e0f359f1a289e52535d6097a7f58f7784c5a44ba0",
+          "size": 394560,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-earshot-0.0.2-c0a1fc72fdba/earshot-0.0.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"

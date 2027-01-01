@@ -1940,6 +1940,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.6-c0a1fc72fdba/charginggadgets-0.2.6-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "36fea41ee5a96d8e3104b87423d5fcaa7701801364828acbc8b40ea702f1db7a",
+          "size": 726656,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.6-c0a1fc72fdba/charginggadgets-0.2.6-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

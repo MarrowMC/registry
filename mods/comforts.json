@@ -846,6 +846,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.1-c0a1fc72fdba/comforts-0.1.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "22dbbc4fd43112505ac4704ae573e121eefa7ef408ba018912af49cabdb0e8ef",
+          "size": 688448,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-comforts-0.1.1-c0a1fc72fdba/comforts-0.1.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"

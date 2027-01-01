@@ -869,6 +869,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-c0a1fc72fdba/decorativeblocks-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5b00da584be65e278d4a5de85835267ccde9bc145b02168917d94ee5015e92dd",
+          "size": 2418688,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-c0a1fc72fdba/decorativeblocks-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1021,6 +1051,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-c0a1fc72fdba/decorativeblocks-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7b66782dd32780a9b05cbc32c3e07d2e3c2d9fe1115eb9d60e1f47546a87b4ed",
+          "size": 2141824,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-c0a1fc72fdba/decorativeblocks-0.0.2-windows-x86_64.clot"
           ]
         }
       ],

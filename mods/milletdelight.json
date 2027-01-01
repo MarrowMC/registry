@@ -588,6 +588,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-milletdelight-0.0.1-c0a1fc72fdba/milletdelight-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "0254785e1e721a915cb4feba187d1c55317f517279d01797a5f1d11601d9a3b3",
+          "size": 366976,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-milletdelight-0.0.1-c0a1fc72fdba/milletdelight-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

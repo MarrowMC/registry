@@ -194,6 +194,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.3-c0a1fc72fdba/bloodyconstruct-0.0.3-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ea70442bf57217e0359e8b0b3dada530f6cb7376f86bbb157aba803c34f472e4",
+          "size": 14148736,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.3-c0a1fc72fdba/bloodyconstruct-0.0.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"
@@ -358,6 +388,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-c0a1fc72fdba/bloodyconstruct-0.0.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6ef7e3d13ebebdb46c4a2db2c70d99240bb993d36a96a22dc9c256d76eaad128",
+          "size": 14149760,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-c0a1fc72fdba/bloodyconstruct-0.0.4-windows-x86_64.clot"
           ]
         }
       ],

@@ -562,6 +562,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-safecrystals-0.0.1-c0a1fc72fdba/safecrystals-0.0.1-linux-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1b2121b928ac16a433257d59b13df265cc6c375a2860ff78bbcf0919797683fd",
+          "size": 161088,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-safecrystals-0.0.1-c0a1fc72fdba/safecrystals-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
