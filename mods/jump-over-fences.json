@@ -338,6 +338,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-jump-over-fences-0.1.0-d00194369bc0/jump-over-fences-0.1.0-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "7e88ad6517bcc7d367908bcf63a339d0d985018bea5b8280a729a149e041ba25",
+          "size": 103680,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-jump-over-fences-0.1.0-c0a1fc72fdba/jump-over-fences-0.1.0-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

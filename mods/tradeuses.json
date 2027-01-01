@@ -560,6 +560,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tradeuses-0.0.1-d00194369bc0/tradeuses-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "af558c4c2437eeaa06a48cb6693d7e6c97519de5ecfa3f9204f2d0dd52d6b31a",
+          "size": 232576,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tradeuses-0.0.1-c0a1fc72fdba/tradeuses-0.0.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
