@@ -704,8 +704,69 @@
           "urls": [
             "https://github.com/MarrowMC/industrialforegoing/releases/download/v0.0.3/industrialforegoing-assets-a9c9d542.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "119f44fe667aae09c1e4dc28f58669eaf4a6eeb5aca9b630deafad0ccd3dfa2c",
+          "size": 4378368,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.3-d00194369bc0/industrialforegoing-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "55ce24d1afe464cf852223fe5093e7291e324138055cceddf9732c5685eca89b",
+          "size": 4777088,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.3-d00194369bc0/industrialforegoing-0.0.3-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

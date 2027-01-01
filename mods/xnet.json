@@ -1980,8 +1980,69 @@
           "urls": [
             "https://github.com/MarrowMC/xnet/releases/download/v0.0.4/xnet-assets-f5579342.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "52b5fa8abc5f77a237fe2b7c67e59a3efa3ae4574c3ec6ce78213f9cbe899d01",
+          "size": 3183168,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.4-d00194369bc0/xnet-0.0.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "230a237d761c475d6cb9f4f9dd49a5d82e103b1bf27dfe52ef0751dcf51ef628",
+          "size": 3543744,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xnet-0.0.4-d00194369bc0/xnet-0.0.4-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

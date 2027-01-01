@@ -1608,8 +1608,69 @@
           "urls": [
             "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.3/functionalstorage-assets-32805aae.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "14967fbba86dfda5f88aa1516778ea32e6781e1950412222cab0e955dd72961d",
+          "size": 2546240,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.3-d00194369bc0/functionalstorage-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d9f2907005262fedffe893958b71188756feeba6aa61d4884c12d0f726c3797d",
+          "size": 2936704,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-functionalstorage-0.0.3-d00194369bc0/functionalstorage-0.0.3-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

@@ -824,8 +824,69 @@
           "urls": [
             "https://github.com/MarrowMC/modularrouters/releases/download/v0.0.2/modularrouters-assets-be229dd9.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "05bf74e1a990dfb1aa6906abb391ba44164ad58b9fa3d0d86c5d7af40b95f1f7",
+          "size": 2557376,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.2-d00194369bc0/modularrouters-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "14f52e791e830f54be4e150bd9934832252da4dce950a591e00564dd9cf6189f",
+          "size": 2879808,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.2-d00194369bc0/modularrouters-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

@@ -872,8 +872,69 @@
           "urls": [
             "https://github.com/MarrowMC/decorativeblocks/releases/download/v0.0.2/decorativeblocks-assets-2262d22d.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "376cb93f1b252264acb97c56e74cf463b2ed696fa992526fa553c0e116090f80",
+          "size": 1938496,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-d00194369bc0/decorativeblocks-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8cb74442eb8258be61f08470a0a9a8ddb3971340ef712495c9bf4b11dfcb6fdb",
+          "size": 2279040,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-d00194369bc0/decorativeblocks-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

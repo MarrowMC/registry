@@ -737,8 +737,69 @@
           "urls": [
             "https://github.com/MarrowMC/emi/releases/download/v0.0.3/emi-assets-800e7e50.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3a4451583f37d91f09a5fab1bd5a5af18ecd788f5b261eec0cf090adb3581d53",
+          "size": 3737472,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-emi-0.0.3-d00194369bc0/emi-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1551ee7975b42846febd5a868360bcf4d4f28d14bc956b66b939f2ab2cb347e4",
+          "size": 4019328,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-emi-0.0.3-d00194369bc0/emi-0.0.3-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

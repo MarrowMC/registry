@@ -1600,8 +1600,69 @@
           "urls": [
             "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.3/theoneprobe-assets-4cd73347.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "973f967dfc44d676b3afb8960aa977e86ecba92974c204fbe2f0aa15a23ad71d",
+          "size": 1323968,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.3-d00194369bc0/theoneprobe-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "e34de0db62ed75d851dfd6306afa953b1d72fa7b3d16995e6d6446d52ea73eff",
+          "size": 1652736,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.3-d00194369bc0/theoneprobe-0.0.3-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

@@ -3308,8 +3308,69 @@
           "urls": [
             "https://github.com/MarrowMC/mekanism/releases/download/v0.0.7/mekanism-assets-8c16266a.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "34f93388c8496c8152116db6890fef200a43d3982e7b0eb31b2b00a3e0086bd8",
+          "size": 22697024,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.7-d00194369bc0/mekanism-0.0.7-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "8f99377dac4cba0a314d4334c8398297e5909d73bf19b155bb241b21af296f45",
+          "size": 23016576,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mekanism-0.0.7-d00194369bc0/mekanism-0.0.7-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }

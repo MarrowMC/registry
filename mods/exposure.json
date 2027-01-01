@@ -737,8 +737,69 @@
           "urls": [
             "https://github.com/MarrowMC/exposure/releases/download/v0.0.2/exposure-assets-59a05222.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "934ae28329ee2fedbef7216bb55c61f5f914d53015a6aa57b164f154f591fe8f",
+          "size": 3531968,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.2-d00194369bc0/exposure-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "844e1c6884e8d1d0b53d44d7946f21619a13c5da3956b08ce83390da60a46266",
+          "size": 3927872,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.2-d00194369bc0/exposure-0.0.2-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }
