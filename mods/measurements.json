@@ -431,6 +431,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-measurements-0.1.0-9b81e7c2a305/measurements-0.1.0-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "fe25e6f53ad7252f6847c30191938d4b49208335f5c085171cab4a5ae95429af",
+          "size": 368704,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-measurements-0.1.0-d00194369bc0/measurements-0.1.0-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"

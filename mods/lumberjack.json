@@ -1795,6 +1795,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-lumberjack-0.0.6-9b81e7c2a305/lumberjack-0.0.6-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3a9ea65e906aa5853783fbaec7197b17b667c0ddfe11fb2902ba4cfbada29568",
+          "size": 1237312,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-lumberjack-0.0.6-d00194369bc0/lumberjack-0.0.6-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

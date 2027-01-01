@@ -632,6 +632,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-mininggadgets-0.1.2-9b81e7c2a305/mininggadgets-0.1.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7f52dae8c8f2d6ca5a40c283162fa9a008bb9980361c0c756f3823a912db43b9",
+          "size": 921728,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-mininggadgets-0.1.2-d00194369bc0/mininggadgets-0.1.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

@@ -469,6 +469,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-perfectaccuracy-0.0.1-9b81e7c2a305/perfectaccuracy-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d0d9ff3c3df7ff644749dca36db7903a3dc04259abc57ce29444b1e27e8815a2",
+          "size": 167424,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-perfectaccuracy-0.0.1-d00194369bc0/perfectaccuracy-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
