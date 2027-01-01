@@ -841,6 +841,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-c0a1fc72fdba/theoneprobe-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "de551c323de778c320367aeaaef768d3cf15ef9d229a9d33648eb9afbd64cdde",
+          "size": 1144704,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-c0a1fc72fdba/theoneprobe-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1625,6 +1655,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-c0a1fc72fdba/theoneprobe-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "e1f2934dacb1c554341f702d2215a07b7fe696fb9053ebcf7cb745cd0fc7cbf9",
+          "size": 1145088,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.2-c0a1fc72fdba/theoneprobe-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

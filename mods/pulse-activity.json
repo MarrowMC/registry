@@ -314,6 +314,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.0-c0a1fc72fdba/pulse-activity-0.3.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "83e2c6f78da9f89c617b225293ae83502dac3aaf1293bdd2879b18cb30977858",
+          "size": 299328,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.0-c0a1fc72fdba/pulse-activity-0.3.0-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
@@ -636,6 +666,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.2-c0a1fc72fdba/pulse-activity-0.3.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a806d622e8a2f244fa2e70e9ccac8a080c0662b134ad906cd79570e6751f0471",
+          "size": 311872,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.2-c0a1fc72fdba/pulse-activity-0.3.2-linux-x86_64.clot"
           ]
         }
       ],

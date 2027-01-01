@@ -875,6 +875,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.1-c0a1fc72fdba/treechop-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "05d5ee0c02058f00bb5669debd3c8684d182489847635bd17c8f980930c799d2",
+          "size": 1682944,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.1-c0a1fc72fdba/treechop-0.0.1-linux-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1631,6 +1661,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.2-c0a1fc72fdba/treechop-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3574fc8118962e632c45c1fd40a3e75229849a544e9be56fda48254dd126d15d",
+          "size": 1682944,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-treechop-0.0.2-c0a1fc72fdba/treechop-0.0.2-linux-x86_64.clot"
           ]
         }
       ]

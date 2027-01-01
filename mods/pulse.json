@@ -403,6 +403,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.1.0-c0a1fc72fdba/pulse-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f1ee00e2a41fde7e36406ce99d1281000d0f3810d4606476e0356b8cf0183058",
+          "size": 268992,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.1.0-c0a1fc72fdba/pulse-0.1.0-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -785,6 +815,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.1.1-c0a1fc72fdba/pulse-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d5f1026335a511ffd104487feda3cf234143f0efad79ef36535acaf589dfc108",
+          "size": 273280,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.1.1-c0a1fc72fdba/pulse-0.1.1-linux-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1076,6 +1136,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.0-c0a1fc72fdba/pulse-0.3.0-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ddf084074bf489da353e1bf60a12588578b2f5472de8dc482eff2c50448e12b0",
+          "size": 461120,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.0-c0a1fc72fdba/pulse-0.3.0-linux-x86_64.clot"
           ]
         }
       ],
@@ -1398,6 +1488,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.2-c0a1fc72fdba/pulse-0.3.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "ce51ff0c1f79965dcfdfcb947bc002048bfcb0edb9bd43ffaffd3b10e98cf2bc",
+          "size": 481216,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.2-c0a1fc72fdba/pulse-0.3.2-linux-x86_64.clot"
           ]
         }
       ],
