@@ -1409,6 +1409,49 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Matches upstream 6.4-block dormant Mimic wake distance and fixes Warp Drive with Ender Pearls on Marrow v0.3.17+.",
+      "yanked": false,
+      "deps": [
+        {
+          "id": "accessories",
+          "req": "~0.0.1"
+        }
+      ],
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Gen",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "55e79dd0587efb6347eda0881c0ccde8463a1efacd288210c9c6647a9bedf291",
+          "size": 131744,
+          "urls": [
+            "https://github.com/MarrowMC/artifacts/releases/download/v0.0.4/artifacts-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "7f6ca54ae82dbad59081f0b1ff1bc65b0b2be4c35e0aaa7ed48a861972060607",
+          "size": 424851,
+          "urls": [
+            "https://github.com/MarrowMC/artifacts/releases/download/v0.0.4/artifacts-assets-7f6ca54a.zip"
+          ]
+        }
+      ]
     }
   ]
 }

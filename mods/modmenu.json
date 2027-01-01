@@ -1562,6 +1562,38 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "A short press of `Escape` in a screen opened from Mod Menu, such as Minecraft's options, goes back to Mod Menu instead of closing it too.",
+      "yanked": false,
+      "caps": [
+        "Input",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2819f1c406e3ccdd730d6d1a5d05d880ea0b833ca6db35d8a0d58b7873dbf945",
+          "size": 97390,
+          "urls": [
+            "https://github.com/MarrowMC/modmenu/releases/download/v0.0.3/modmenu-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "250eb326c9307c6de92a1e7e76f6bf8f9ada1dbffaabb555ea43a53307af787d",
+          "size": 176441,
+          "urls": [
+            "https://github.com/MarrowMC/modmenu/releases/download/v0.0.3/modmenu-assets-250eb326.zip"
+          ]
+        }
+      ]
     }
   ]
 }

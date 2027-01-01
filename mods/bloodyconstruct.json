@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "bloodyconstruct",
+  "name": "BloodyConstruct",
+  "summary": "Build and improve modular tools, weapons, and armor in a shared workshop. Cast parts, alloy metals, discover patterns, and plan equipment in Echo.",
+  "category": "gameplay",
+  "owners": [
+    "Hona"
+  ],
+  "author": "MarrowMC",
+  "official": true,
+  "license": "MIT",
+  "side": "both",
+  "repo": "https://github.com/MarrowMC/BloodyConstruct",
+  "upstream": {
+    "name": "Tinkers' Construct",
+    "repo": "SlimeKnights/TinkersConstruct",
+    "url": "https://github.com/SlimeKnights/TinkersConstruct",
+    "license": "MIT"
+  },
+  "cover": "https://raw.githubusercontent.com/MarrowMC/BloodyConstruct/v0.0.3/docs/cover.webp",
+  "permissions": [
+    "Change blocks & world",
+    "Read nearby world",
+    "Multiplayer sync",
+    "Save mod data",
+    "Machines & automation",
+    "World generation",
+    "Graphics & effects",
+    "On-screen UI",
+    "Keyboard & mouse input",
+    "Read mod assets"
+  ],
+  "needs_pc_access": false,
+  "versions": [
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Rebrands to BloodyConstruct (id bloodyconstruct, namespace bconstruct) with 16x palette pipeline, redesigned workshop GUIs, Echo 0.4.0 integration, and fluid/faucet/Proxy Tank fixes.",
+      "yanked": false,
+      "deps": [
+        {
+          "id": "echo",
+          "req": "*"
+        }
+      ],
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "83b866deb4f07c77c0bc211322774de3f0746288a78f7bdc156681bbc38f3e97",
+          "size": 2290302,
+          "urls": [
+            "https://github.com/MarrowMC/BloodyConstruct/releases/download/v0.0.3/bloodyconstruct-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ae66bca5c92e68b96bca45587408d792b63097ae07f1b4e500b38bda75103ac6",
+          "size": 3550560,
+          "urls": [
+            "https://github.com/MarrowMC/BloodyConstruct/releases/download/v0.0.3/bloodyconstruct-assets-ae66bca5.zip"
+          ]
+        }
+      ]
+    }
+  ]
+}

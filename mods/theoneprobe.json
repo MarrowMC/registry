@@ -1568,6 +1568,40 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "The probe shows the right fluid and chemical amounts for tanks of all mods, and lists every slot of large storages. It shows the heat of machines that share it with other mods.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "119743c1e90cdde8221c12858014fa404e0538424ed4e7b4da97ff2d0d7b31b8",
+          "size": 115457,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.3/theoneprobe-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "4cd733475f2ba87590ec8b09b3e72531504b08fceaf10978e0627412e65d5df5",
+          "size": 10350,
+          "urls": [
+            "https://github.com/MarrowMC/theoneprobe/releases/download/v0.0.3/theoneprobe-assets-4cd73347.zip"
+          ]
+        }
+      ]
     }
   ]
 }

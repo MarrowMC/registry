@@ -755,6 +755,41 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Pings hit entities with a larger pick area, such as some projectiles, as in the original. The sound of a ping keeps coming from the right direction while you turn or move.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c7310cbccaecb8d760493becd9e50add1d25bd8d4db1f914172f40d9f516488e",
+          "size": 79520,
+          "urls": [
+            "https://github.com/MarrowMC/pingwheel/releases/download/v0.0.2/pingwheel-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "fadce4e8b1128b3e22a141a4748341fbd86c1c0fc5157933608ec5345d05a02d",
+          "size": 36700,
+          "urls": [
+            "https://github.com/MarrowMC/pingwheel/releases/download/v0.0.2/pingwheel-assets-fadce4e8.zip"
+          ]
+        }
+      ]
     }
   ]
 }

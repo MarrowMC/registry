@@ -2768,6 +2768,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.5",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes planting Rice, Sandy Shrubs, and Mushroom Colonies, adds Stove pipe/hopper I/O, counts Cooking Pot meals in crafting stats, and adds Rusyn translation.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "46abf8cfe6a042c49aa38107f29a6c0d8ba3bebc61c24ac36dbe0909650e9ec8",
+          "size": 234871,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.5/farmersdelight-0.0.5.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "2c8ee56d6fbfaf33873bb502056694a33b100396f25c5191e68f9c6701c92906",
+          "size": 2300450,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.5/farmersdelight-assets-2c8ee56d.zip"
+          ]
+        }
+      ]
     }
   ]
 }

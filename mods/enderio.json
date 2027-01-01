@@ -3194,6 +3194,42 @@
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"
+    },
+    {
+      "version": "0.0.7",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Aligns energy capacities and rates with upstream, adds working obelisks/machines/Soul Vials/Travel Anchors/Vacuum Chests, and fixes conduit names, item data persistence, and screen dupes.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "38672cab37a39dc2ecfba6edf72e20d833f7db4529adf77255d89316bfa6937a",
+          "size": 1441096,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.7/enderio-0.0.7.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "017f127eaab3faa85ef6c706f49b85eea7a684062d190e1cd40af724bff5906d",
+          "size": 2639317,
+          "urls": [
+            "https://github.com/MarrowMC/enderio/releases/download/v0.0.7/enderio-assets-017f127e.zip"
+          ]
+        }
+      ]
     }
   ]
 }

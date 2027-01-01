@@ -789,6 +789,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fluids are counted correctly when they move between this mod and other mods. Before, amounts could be off by a factor of 81. Energy moves between routers and mods that use the common energy type of Marrow.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "0c6f179e0a4c0f6f3595ac7025c838a80752bb9bc80c3ab6c36f0e701271d23a",
+          "size": 175518,
+          "urls": [
+            "https://github.com/MarrowMC/modularrouters/releases/download/v0.0.2/modularrouters-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "be229dd9a3a34b1e12ade87d9f167661c876d624fccb828d0fa5d1934ce80d39",
+          "size": 187225,
+          "urls": [
+            "https://github.com/MarrowMC/modularrouters/releases/download/v0.0.2/modularrouters-assets-be229dd9.zip"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -841,6 +841,39 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes hoes clearing thatch on Marrow v0.3.17+.",
+      "yanked": false,
+      "caps": [
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Assets",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c81431d5e663d76b6b4fda96bf08eb785046b5f90116757a8a197ba953ba353e",
+          "size": 235404,
+          "urls": [
+            "https://github.com/MarrowMC/decorativeblocks/releases/download/v0.0.2/decorativeblocks-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "2262d22d3f811a3630129a64424587a10218dc348cadf92835376c850c626eda",
+          "size": 298073,
+          "urls": [
+            "https://github.com/MarrowMC/decorativeblocks/releases/download/v0.0.2/decorativeblocks-assets-2262d22d.zip"
+          ]
+        }
+      ]
     }
   ]
 }

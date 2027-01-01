@@ -221,6 +221,25 @@
         }
       ],
       "sdk_schema_hash": "0x8609CD4896C848AF"
+    },
+    {
+      "version": "0.4.0",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Adds editable HUD presets, in-game field guide authoring, page sections, filled-in values, remembered reading position, and illustrated journals.",
+      "yanked": false,
+      "caps": [],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d41a477c69dcfe996d99c7173b670d7cd5676dbf1cd451c04694a450347fe7bb",
+          "size": 91723,
+          "urls": [
+            "https://github.com/MarrowMC/echo/releases/download/v0.4.0/echo-0.4.0.marrow"
+          ]
+        }
+      ]
     }
   ]
 }

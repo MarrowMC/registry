@@ -1694,6 +1694,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes right-click equipping on Marrow v0.3.17+, armor stand drops, empty slot visibility after /reload, oversized save-data refusal, item stutter, and effect icon visibility.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a34e0cc3841bdd087491fedd2af3d4aa428a37698abccff42ce96faba2c47cc2",
+          "size": 214399,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.3/accessories-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "690f0445ce4da0c67eae4c21f7203f04d0ecc5aee1d6223681fc3bf45bc5c93e",
+          "size": 83965,
+          "urls": [
+            "https://github.com/MarrowMC/accessories/releases/download/v0.0.3/accessories-assets-690f0445.zip"
+          ]
+        }
+      ]
     }
   ]
 }

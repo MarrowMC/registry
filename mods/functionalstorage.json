@@ -1574,6 +1574,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes cross-mod fluid unit conversion on fluid drawers and pusher/puller upgrades, and preserves frame, upgrades, and contents on Creative pick-block.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f84260381aca0818a5bd7a221fe26fa0ae2ff6adfc033f9dd09259e00c13929b",
+          "size": 163379,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.3/functionalstorage-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "32805aae378a0ca4f29377c48072268b98b966b2ae3d383c7f1819b91e746502",
+          "size": 247411,
+          "urls": [
+            "https://github.com/MarrowMC/functionalstorage/releases/download/v0.0.3/functionalstorage-assets-32805aae.zip"
+          ]
+        }
+      ]
     }
   ]
 }

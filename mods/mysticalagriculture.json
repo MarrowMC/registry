@@ -20,12 +20,13 @@
   },
   "cover": "https://raw.githubusercontent.com/MarrowMC/mysticalagriculture/v0.0.1/docs/cover.webp",
   "permissions": [
+    "Control player input",
     "Change blocks & world",
     "Read nearby world",
-    "World generation",
-    "Machines & automation",
     "Multiplayer sync",
     "Save mod data",
+    "Machines & automation",
+    "World generation",
     "Graphics & effects",
     "On-screen UI",
     "Keyboard & mouse input",
@@ -1190,6 +1191,45 @@
         }
       ],
       "sdk_schema_hash": "0xE67F81E5CAD711B6"
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Adds Bloodium progression and pack-selected material and mob crops. Adds resource crop addon support and pack-selected essence outputs without new registrations. ([#17](https://github.com/MarrowMC/mysticalagriculture/pull/17), [#18](https://github.com/MarrowMC/mysticalagriculture/pull/18))",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Gen",
+        "Machine",
+        "InputWrite",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a97c27e3f1a23bf05a279b40343a5e1fb6234ca2b548163e264517ac1d135d6a",
+          "size": 567059,
+          "urls": [
+            "https://github.com/MarrowMC/mysticalagriculture/releases/download/v0.0.4/mysticalagriculture-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "492913a9a88306211f3697d8bcaef46b5a9cbd4216d46710ee174805a53ece25",
+          "size": 1484015,
+          "urls": [
+            "https://github.com/MarrowMC/mysticalagriculture/releases/download/v0.0.4/mysticalagriculture-assets-492913a9.zip"
+          ]
+        }
+      ]
     }
   ]
 }

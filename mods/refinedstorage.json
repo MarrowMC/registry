@@ -2384,6 +2384,42 @@
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
+    },
+    {
+      "version": "0.0.7",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Item tags work again on Marrow `v0.3.29` and newer. Wireless Transmitters use 16 FE per tick and Network Transmitters 32 FE per tick at any distance, as in the original. Before, it was 8, and 10 plus 1 per block.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "66079395e61bda661225301399f8e9bd33db8223ab7f9e0f97ba9aab7506b925",
+          "size": 1455949,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.7/refinedstorage-0.0.7.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "d16ed14218e2ba738a6d8da86b357f97aa42ce312d618dcb0701ae5f58ce1a48",
+          "size": 1451964,
+          "urls": [
+            "https://github.com/MarrowMC/refinedstorage/releases/download/v0.0.7/refinedstorage-assets-d16ed142.zip"
+          ]
+        }
+      ]
     }
   ]
 }

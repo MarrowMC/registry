@@ -669,6 +669,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Energy Transmitters near each other share their energy evenly. An Energy Transmitter can lose all energy over a long distance. Before, at least 5% always arrived.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "56cc1731d586065f39f3bc76f08f131cc6562d7aba76201707828d47abfc8cd5",
+          "size": 241351,
+          "urls": [
+            "https://github.com/MarrowMC/justdirethings/releases/download/v0.0.3/justdirethings-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "2f05bacb3162f374fe1aaf3d6a175f7003df40131479ef5908dd6ae82d751524",
+          "size": 923982,
+          "urls": [
+            "https://github.com/MarrowMC/justdirethings/releases/download/v0.0.3/justdirethings-assets-2f05bacb.zip"
+          ]
+        }
+      ]
     }
   ]
 }

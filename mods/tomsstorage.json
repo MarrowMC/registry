@@ -1604,6 +1604,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Item tags work again on Marrow `v0.3.29` and newer. A dedicated server shuts the mod down cleanly, without an error and without skipping the rest of the shutdown.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "76a9cbfa5ba3622bd304ff7c1ad13841f82b4f2b7e4947d69ebc9a0ff3c313e3",
+          "size": 288267,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.3/tomsstorage-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "6290e47f348dc9c2aa9e6ca9924704e8041e1e312325e25d73b84af87be59bb4",
+          "size": 121428,
+          "urls": [
+            "https://github.com/MarrowMC/tomsstorage/releases/download/v0.0.3/tomsstorage-assets-6290e47f.zip"
+          ]
+        }
+      ]
     }
   ]
 }

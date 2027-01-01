@@ -701,6 +701,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes tag recipes on Marrow v0.3.29+, unfinished slash search patterns, overlay visibility on other mods' inventory screens, and Tom's Simple Storage Crafting Terminal detection.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "MenuWrite",
+        "Assets",
+        "Net",
+        "Save",
+        "Files"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "3059d1e6f68f1bb26892b38c5e1d227ddffa8c4929bd49e0eaa0ff16e2b160a1",
+          "size": 207802,
+          "urls": [
+            "https://github.com/MarrowMC/emi/releases/download/v0.0.3/emi-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "800e7e50f526d5508ebb7a1ee1d0a1cfed5a2455824f52200d0769ae232946ce",
+          "size": 152016,
+          "urls": [
+            "https://github.com/MarrowMC/emi/releases/download/v0.0.3/emi-assets-800e7e50.zip"
+          ]
+        }
+      ]
     }
   ]
 }

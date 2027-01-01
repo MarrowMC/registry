@@ -731,6 +731,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes Phantom Liquiface tank visibility, 12 missing-texture block models, Water Bowls on Marrow v0.3.17+, and cross-mod fluid unit conversion and extraction.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Gen",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "5ac8a22b11afb75ca3bb6d7ae30b7bf37b3ece9d301daa4fc05c9cfc9bd03f52",
+          "size": 208801,
+          "urls": [
+            "https://github.com/MarrowMC/actuallyadditions/releases/download/v0.0.2/actuallyadditions-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "c134624704dd1ed8014725110d42de2e5c3f5fdf0e4745a94d2249cf462e2fa9",
+          "size": 939394,
+          "urls": [
+            "https://github.com/MarrowMC/actuallyadditions/releases/download/v0.0.2/actuallyadditions-assets-c1346247.zip"
+          ]
+        }
+      ]
     }
   ]
 }

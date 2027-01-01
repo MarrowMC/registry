@@ -701,6 +701,44 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Makes required dyes for each print type configurable with unchanged defaults.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "InputWrite",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save",
+        "Files"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "a7cc37371a0652a9bad7966f26b8dbab8c2d1dc76fe1acb3f9dfdd154c1485b3",
+          "size": 200416,
+          "urls": [
+            "https://github.com/MarrowMC/exposure/releases/download/v0.0.2/exposure-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "59a0522294738f9ac3c0a14b6564c9a03ba665a21196d5cfb2a1c0374fe8a156",
+          "size": 620601,
+          "urls": [
+            "https://github.com/MarrowMC/exposure/releases/download/v0.0.2/exposure-assets-59a05222.zip"
+          ]
+        }
+      ]
     }
   ]
 }

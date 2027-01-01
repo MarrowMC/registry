@@ -27,7 +27,8 @@
     "World generation",
     "Graphics & effects",
     "On-screen UI",
-    "Keyboard & mouse input"
+    "Keyboard & mouse input",
+    "Read mod assets"
   ],
   "needs_pc_access": false,
   "versions": [
@@ -3272,6 +3273,43 @@
         }
       ],
       "sdk_schema_hash": "0x0FDF12AB58B9DC26"
+    },
+    {
+      "version": "0.0.7",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "The Digital Miner uses energy on every tick it works, as in the original: 400 FE per tick without upgrades. Before, it paid once per block, so it now needs much more power. The Combiner uses 20 FE per tick and the Pressurized Reaction Chamber 2 FE per tick, instead of 40.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Gen",
+        "Machine"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "6b1cf8b3fe6a293a0aba68a6611b1fb315f4e06582e4f92f47f6043c463327ef",
+          "size": 1732403,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.7/mekanism-0.0.7.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "8c16266a2485868d58b89fc76974d59240c858169b3c60c223285781cfe63790",
+          "size": 5905020,
+          "urls": [
+            "https://github.com/MarrowMC/mekanism/releases/download/v0.0.7/mekanism-assets-8c16266a.zip"
+          ]
+        }
+      ]
     }
   ]
 }

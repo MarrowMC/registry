@@ -669,6 +669,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes jetpack exhaust particle origin when turning only the player's head.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "InputWrite",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "2bdac96e044b37675ee3170420e567be0ab4dc9c2c0f7147dc9948f6d95c6b20",
+          "size": 84293,
+          "urls": [
+            "https://github.com/MarrowMC/ironjetpacks/releases/download/v0.0.2/ironjetpacks-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "bca8abb11d454342ea7e41f19552f6bf9a0ed78ef8ea5d3eaa9521a7e4ac270d",
+          "size": 75530,
+          "urls": [
+            "https://github.com/MarrowMC/ironjetpacks/releases/download/v0.0.2/ironjetpacks-assets-bca8abb1.zip"
+          ]
+        }
+      ]
     }
   ]
 }

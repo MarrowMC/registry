@@ -1487,6 +1487,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "The Builder moves the right amount of fluid into and out of tanks of other mods. Before, it was off by a factor of 81. Pipes of other mods can fill and empty Composers.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ea4805eedc30b98f782715748ce82cbebf90f6a81968d0a46f0a93c36a769a3a",
+          "size": 187834,
+          "urls": [
+            "https://github.com/MarrowMC/rftoolsbuilder/releases/download/v0.0.3/rftoolsbuilder-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "26e5d4f08763ac28ffc91430ebc2cbebce59f9b652b98504c351351d1cabe62a",
+          "size": 360105,
+          "urls": [
+            "https://github.com/MarrowMC/rftoolsbuilder/releases/download/v0.0.3/rftoolsbuilder-assets-26e5d4f0.zip"
+          ]
+        }
+      ]
     }
   ]
 }

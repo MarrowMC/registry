@@ -2474,6 +2474,42 @@
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
+    },
+    {
+      "version": "0.0.8",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Chemical Cards move the right amounts to and from Mekanism `0.0.7`. Update both mods together: with an older version of one of them the amounts are wrong. **Deferred card-clearing recipes:** The 5 `laserio:cardclear` recipes (`card_chemical_nbtclear`, `card_energy_nbtclear`, `card_fluid_nbtclear`, `card_item_nbtclear`, and `card_redstone_nbtclear`) remain in `data/laserio/marrow_recipe/` until Marrow adds a generic runtime crafting-assembly hook for slot-0 remainder extraction.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "95d439c69952ca9c7e2a7a3ea8317c98422622f83c8a3f463c6d79082014793b",
+          "size": 678438,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.8/laserio-0.0.8.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "099d6620b7a788004e8604697226030d6c01b85f4407eba629a80aaf31e4f0fe",
+          "size": 92053,
+          "urls": [
+            "https://github.com/MarrowMC/laserio/releases/download/v0.0.8/laserio-assets-099d6620.zip"
+          ]
+        }
+      ]
     }
   ]
 }

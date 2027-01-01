@@ -3649,6 +3649,42 @@
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
+    },
+    {
+      "version": "0.0.7",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fixes item tags on Marrow v0.3.29+, defaults search to item names, defers item-list build until first screen open, toggles rain/clear, and fixes text box padding.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "MenuWrite",
+        "Hud",
+        "Assets",
+        "Net"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "d08e07ea3378ed22f6a0ce89a9c55ad1ff3188bf0d3fe20b45fafe9a9a6869ac",
+          "size": 769112,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.7/jei-0.0.7.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "3a1aa3b7208fd45c662d6dcd7de12c72c9a5fc81ee53fd20bc80c062d14033a4",
+          "size": 161504,
+          "urls": [
+            "https://github.com/MarrowMC/jei/releases/download/v0.0.7/jei-assets-3a1aa3b7.zip"
+          ]
+        }
+      ]
     }
   ]
 }

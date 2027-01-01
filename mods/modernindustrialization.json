@@ -703,6 +703,45 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fluids are counted correctly when they move between this mod and other mods. Before, amounts could be off by a factor of 81. Fluid pipes and energy cables connect to machines and tanks of other mods.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Gen",
+        "Machine",
+        "InputWrite",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "1ff8fea637107e239b49e545f1cb7940e401ba7123568eb6711600cb0e89e8f8",
+          "size": 349405,
+          "urls": [
+            "https://github.com/MarrowMC/modernindustrialization/releases/download/v0.0.3/modernindustrialization-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "734068bead093ec4144f17788cab5a9784ee3ec8aabbe159366d9bf67b7190eb",
+          "size": 2265329,
+          "urls": [
+            "https://github.com/MarrowMC/modernindustrialization/releases/download/v0.0.3/modernindustrialization-assets-734068be.zip"
+          ]
+        }
+      ]
     }
   ]
 }

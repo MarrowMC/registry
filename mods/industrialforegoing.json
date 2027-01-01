@@ -669,6 +669,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Matches upstream Fluid Extractor cadence/power/log wear, fixes cross-mod fluid unit conversion, and preserves ore meat type across pipes.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "ee039ea061c002857ec678386e58af2f3e5fbe747cd64c15d7193ff1c5efc748",
+          "size": 211773,
+          "urls": [
+            "https://github.com/MarrowMC/industrialforegoing/releases/download/v0.0.3/industrialforegoing-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "a9c9d542f02e0268b5dc51e60f9c091698c1103a7f1b762bc88207dfc8f2da36",
+          "size": 778003,
+          "urls": [
+            "https://github.com/MarrowMC/industrialforegoing/releases/download/v0.0.3/industrialforegoing-assets-a9c9d542.zip"
+          ]
+        }
+      ]
     }
   ]
 }

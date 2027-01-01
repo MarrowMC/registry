@@ -1664,6 +1664,42 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.3",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "A dedicated server shuts the mod down cleanly, without an error and without skipping the rest of the shutdown. Framed blocks keep their materials when you pick them with the middle mouse button in Creative.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "f0f591e0dd9cbee72cb15fb013a7e9e80fc98960d79b51580c4d46c44f9b2580",
+          "size": 256817,
+          "urls": [
+            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.3/storagedrawers-0.0.3.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "ebaea27bb845ccbe5583952a77f73490dfff97e46a970b96cf3459b2b503e427",
+          "size": 434967,
+          "urls": [
+            "https://github.com/MarrowMC/storagedrawers/releases/download/v0.0.3/storagedrawers-assets-ebaea27b.zip"
+          ]
+        }
+      ]
     }
   ]
 }

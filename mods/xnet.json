@@ -1945,6 +1945,43 @@
           ]
         }
       ]
+    },
+    {
+      "version": "0.0.4",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Fluids are counted correctly when they move between this mod and other mods. Before, amounts could be off by a factor of 81. Energy moves between XNet and mods that use the common energy type of Marrow.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Input",
+        "Hud",
+        "Assets",
+        "Net",
+        "Machine",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "3aee09bd685f86033326471fc9c6235002815f083bcc5b131dff0f479b1a99ff",
+          "size": 932565,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.4/xnet-0.0.4.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "f5579342f6a4435b4cb488b08c0963274171fb688f98027330e4101a61d71519",
+          "size": 189995,
+          "urls": [
+            "https://github.com/MarrowMC/xnet/releases/download/v0.0.4/xnet-assets-f5579342.zip"
+          ]
+        }
+      ]
     }
   ]
 }
