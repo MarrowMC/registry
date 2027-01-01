@@ -3347,6 +3347,44 @@
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"
+    },
+    {
+      "version": "0.0.6",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Adds optional Pulse Activity integration so crops, mushroom colonies, organic compost, and rich soil catch up on growth when reloaded. Unchanged without Pulse Activity.",
+      "yanked": false,
+      "caps": [
+        "Render",
+        "Machine",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "Assets",
+        "Net",
+        "Gen",
+        "Save"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "16f4278b612b1397c2b899f3ebfeb8aaf5a3f8476a5d155c82970a2c37ceb0ab",
+          "size": 237068,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.6/farmersdelight-0.0.6.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "086d1274e85f6fefa2ffcb57406fe6e053316fc8504279dcd05bb00031c92b25",
+          "size": 2300244,
+          "urls": [
+            "https://github.com/MarrowMC/farmersdelight/releases/download/v0.0.6/farmersdelight-assets-086d1274.zip"
+          ]
+        }
+      ]
     }
   ]
 }
