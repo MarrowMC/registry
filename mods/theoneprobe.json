@@ -661,6 +661,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-8f404b6796d9/theoneprobe-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3a3c9bf42a4b84cd1d686f9349e7d8ba53ea2e28d235723aa20f34914e27f903",
+          "size": 1304512,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-9b81e7c2a305/theoneprobe-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ae72e1b3035ba4b5aebbbe2de5a43c12be672bc53b26c981d30bf86ba29f8992",
+          "size": 1623424,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-theoneprobe-0.0.1-9b81e7c2a305/theoneprobe-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },

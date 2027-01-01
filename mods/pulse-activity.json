@@ -134,6 +134,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.0-8f404b6796d9/pulse-activity-0.3.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "f0d1f2106be5231eff5c5d760cf6c5bf886ad1049251727c16ec59efa6ce5413",
+          "size": 315392,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.0-9b81e7c2a305/pulse-activity-0.3.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7590d8aa51424d5411e7a2e836a0cd396439c28b5d48422693f072bf9eb25040",
+          "size": 283392,
+          "sdk_schema_hash": "0x9B81E7C2A305F701",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            260,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.29",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.0-9b81e7c2a305/pulse-activity-0.3.0-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
