@@ -405,6 +405,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.1-9b81e7c2a305/animal-feeding-trough-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0ed222d671cf3463b6d41966c8da598706d8c41f4e410802ff8179993bb9fe74",
+          "size": 586112,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.1-d00194369bc0/animal-feeding-trough-0.1.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a1ea804d91d18ff5ff361ef7303623a92268d49dc37c7d4c36f4af187263db23",
+          "size": 579136,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.1-d00194369bc0/animal-feeding-trough-0.1.1-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5900b0872ef53662dc11a3d88020c1c37d50d0f410a3a0f5b54253dacfab0e01",
+          "size": 538048,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.1-d00194369bc0/animal-feeding-trough-0.1.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -680,6 +770,96 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.2-9b81e7c2a305/animal-feeding-trough-0.1.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "89c85a9ad9315c27526909893f5155ecdf3946878037ea9332af3a660f5b4360",
+          "size": 586304,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.2-d00194369bc0/animal-feeding-trough-0.1.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c3cddee5a2b5c33b268e023e4f06d71255f26511a7686ec433d33a44cf9052ca",
+          "size": 595648,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.2-d00194369bc0/animal-feeding-trough-0.1.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ae472a2afda39a3a19a59dbb4ab6b0508b68eeac37cff1f393acc58b41f0ee34",
+          "size": 538560,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.2-d00194369bc0/animal-feeding-trough-0.1.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -864,6 +1044,96 @@
           "marrow_version": "0.3.29",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.3-9b81e7c2a305/animal-feeding-trough-0.1.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8380355a0729c705686bacbea16bc36de7d2f8a5bcae2f67d06f6c120dfc6622",
+          "size": 595264,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.3-d00194369bc0/animal-feeding-trough-0.1.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "f6af51ce1d57821cddca2bb6c2064f9ecc6f9c8863cae4b1df54d3476a47ca3f",
+          "size": 595712,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.3-d00194369bc0/animal-feeding-trough-0.1.3-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a2a5db1561f1e72cc42e1c19a5a8c3dd76f91940c9b8835f425a8be6eab766b9",
+          "size": 552896,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.3-d00194369bc0/animal-feeding-trough-0.1.3-windows-x86_64.clot"
           ]
         }
       ],
