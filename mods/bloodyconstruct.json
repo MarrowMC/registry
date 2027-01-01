@@ -209,8 +209,99 @@
           "urls": [
             "https://github.com/MarrowMC/BloodyConstruct/releases/download/v0.0.4/bloodyconstruct-assets-ae66bca5.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3f3f66e7f5c51c89909e8c506afd3dd4be391eee6161b2935c2fd3aa1ce34e5e",
+          "size": 14553728,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-d00194369bc0/bloodyconstruct-0.0.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6245f7b083dfb3143fe9cf3a212592d66a2233638d58ec48ee1bfa4eba43e280",
+          "size": 14346880,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-d00194369bc0/bloodyconstruct-0.0.4-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "28d8959d79500444a8eb85954f1e9abb2a670793d65c0da3ed20e7d1b6d5a588",
+          "size": 14789248,
+          "sdk_schema_hash": "0xD00194369BC0651A",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            261,
+            277,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.30",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-d00194369bc0/bloodyconstruct-0.0.4-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }
