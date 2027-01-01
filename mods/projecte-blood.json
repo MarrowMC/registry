@@ -677,6 +677,46 @@
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
+    },
+    {
+      "version": "0.0.2",
+      "mc": "26.4.1",
+      "released": "2027-01-01",
+      "notes": "Amulets now fill tanks with a full bucket. Matter furnaces and the Black Hole Band on a pedestal now work with storage ports that have no assigned side.",
+      "yanked": false,
+      "caps": [
+        "Machine",
+        "Render",
+        "WorldRead",
+        "WorldWrite",
+        "Hud",
+        "Input",
+        "InputWrite",
+        "Assets",
+        "Net",
+        "Save",
+        "Files"
+      ],
+      "needs_pc_access": false,
+      "layers": [
+        {
+          "kind": "code",
+          "blake3": "c9267a1a47685a1b9f90ac016bcf31b1ac0746f1838259cc6b62166fc80579ba",
+          "size": 395456,
+          "urls": [
+            "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.2/projecte-blood-0.0.2.marrow"
+          ]
+        },
+        {
+          "kind": "assets",
+          "blake3": "9ec161b4880d6db5873bf661bf5a596c0d961efefbdab75074778a607128e6ef",
+          "size": 840940,
+          "urls": [
+            "https://github.com/ComplexOW/projecte-blood/releases/download/v0.0.2/projecte-blood-assets-9ec161b4.zip"
+          ]
+        }
+      ],
+      "sdk_schema_hash": "0xD00194369BC0651A"
     }
   ]
 }
