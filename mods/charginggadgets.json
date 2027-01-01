@@ -470,6 +470,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.1-d00194369bc0/charginggadgets-0.2.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "da340e8eeeacc1ae641d58b25c677a2da04721923248fa860570f48936593cbe",
+          "size": 723072,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.1-c0a1fc72fdba/charginggadgets-0.2.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -835,6 +865,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.2-d00194369bc0/charginggadgets-0.2.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9070049c488a9aeecfc6e6363b886125aafa06d2bb19f40dec2db5f64fd11628",
+          "size": 722560,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.2-c0a1fc72fdba/charginggadgets-0.2.2-windows-x86_64.clot"
           ]
         }
       ],
@@ -1202,6 +1262,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-d00194369bc0/charginggadgets-0.2.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "516c40850a1cb531ef79e293a083d71e385bbe40b5c04227381cf2c634947722",
+          "size": 713856,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.3-c0a1fc72fdba/charginggadgets-0.2.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1477,6 +1567,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.4-d00194369bc0/charginggadgets-0.2.4-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "d3f6aa93df5986700f750db915a711669f6674d2db92bfda0db7b4fe96acccb7",
+          "size": 725632,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.4-c0a1fc72fdba/charginggadgets-0.2.4-windows-x86_64.clot"
           ]
         }
       ],
@@ -1783,6 +1903,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.5-d00194369bc0/charginggadgets-0.2.5-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a67d94810d7737c68a18851c30ff59fb744ff738abfe45f08bbf6de36e61e0d0",
+          "size": 726656,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-charginggadgets-0.2.5-c0a1fc72fdba/charginggadgets-0.2.5-windows-x86_64.clot"
           ]
         }
       ],

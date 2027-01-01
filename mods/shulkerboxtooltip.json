@@ -963,6 +963,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-d00194369bc0/shulkerboxtooltip-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5e905b269829f5c837b2153ede70dfb8debcf3014da1c92a65b5315ca341d7f9",
+          "size": 831040,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.1-c0a1fc72fdba/shulkerboxtooltip-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1658,6 +1688,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.2-d00194369bc0/shulkerboxtooltip-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7d8b15191161afa17c6b76c8abdf2714dcc53357c282da53732df1140001eb34",
+          "size": 835648,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-shulkerboxtooltip-0.0.2-c0a1fc72fdba/shulkerboxtooltip-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

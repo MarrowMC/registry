@@ -431,6 +431,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.1-d00194369bc0/powah-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a7e6b803223834ea54c5ffe6e6babe0cdb3ae9b8d5a8db188e87a4ca4a69e949",
+          "size": 2091776,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.1-c0a1fc72fdba/powah-0.1.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -797,6 +827,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.2-d00194369bc0/powah-0.1.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "2b51c9abf89e9daf220067176c4ae5f2a57f0b50fee27adc42acbebac9c5dfcd",
+          "size": 2091776,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.2-c0a1fc72fdba/powah-0.1.2-windows-x86_64.clot"
           ]
         }
       ],
@@ -1165,6 +1225,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.3-d00194369bc0/powah-0.1.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6e5c48e5b68070945bb9300888eb497911ce65fec80803a2c03a32075a43fc8c",
+          "size": 2091776,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.3-c0a1fc72fdba/powah-0.1.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1532,6 +1622,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.4-d00194369bc0/powah-0.1.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "92944e8f7d5d9fb6b3c6e91cca153be7527a95c4068d7a033c7554b9af14e7d7",
+          "size": 2117888,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.4-c0a1fc72fdba/powah-0.1.4-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1808,6 +1928,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.5-d00194369bc0/powah-0.1.5-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "102aa284928c9f1d7474a741db7ac3c1fe6ca83468cc1484ca5cfd761b447903",
+          "size": 2155776,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.5-c0a1fc72fdba/powah-0.1.5-windows-x86_64.clot"
           ]
         }
       ],
@@ -2115,6 +2265,36 @@
           "marrow_version": "0.3.30",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.6-d00194369bc0/powah-0.1.6-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "1eabbef9b40315c7b1e8be9b41088b611cf2732e8b466e3bad55bb83c5daf1ec",
+          "size": 2235648,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-powah-0.1.6-c0a1fc72fdba/powah-0.1.6-windows-x86_64.clot"
           ]
         }
       ],

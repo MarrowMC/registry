@@ -442,6 +442,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-d00194369bc0/marrow-sit-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "371d52a94b837581b60a21edd8a7e8b918beb0495d52347edf8e778b318f8133",
+          "size": 146368,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-marrow-sit-0.1.0-c0a1fc72fdba/marrow-sit-0.1.0-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
