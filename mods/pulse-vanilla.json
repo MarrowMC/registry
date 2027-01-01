@@ -630,8 +630,99 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-pulse/releases/download/v0.3.4/pulse-vanilla-0.3.4.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "5d87aa36861596609ba795bb21fe62e5dbe683e6060ffd29c54fd51cbf2b2e21",
+          "size": 220160,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-vanilla-0.3.4-c0a1fc72fdba/pulse-vanilla-0.3.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "860df3b4d07b934e82604bddfcc62ccf722dfc7174b844fcddde68df0bb22dae",
+          "size": 236608,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-vanilla-0.3.4-c0a1fc72fdba/pulse-vanilla-0.3.4-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "345f472a7f5a31353769f60e54bd0a51248ad366030a2ad7ac7f7aca9ca469b2",
+          "size": 173696,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-vanilla-0.3.4-c0a1fc72fdba/pulse-vanilla-0.3.4-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"
     }
   ]
 }

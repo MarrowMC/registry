@@ -983,8 +983,69 @@
           "urls": [
             "https://github.com/FloorIsGround/marrow-pulse/releases/download/v0.3.4/pulse-activity-0.3.4.marrow"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "a6f21227d7c5476702b8a07f1ca0262eebb1d109317f976a1c5cb9120c7f8e40",
+          "size": 312256,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.4-c0a1fc72fdba/pulse-activity-0.3.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4b911678cabeabad0e56a97ef3f006b16791de96a1c7e01d9bb9bfa527040d93",
+          "size": 276224,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.4-c0a1fc72fdba/pulse-activity-0.3.4-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"
     }
   ]
 }
