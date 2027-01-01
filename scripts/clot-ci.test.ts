@@ -500,6 +500,9 @@ describe("build-clot-target.yml security invariants", () => {
       ["blood-0.0.28-linux-x86_64.tar.gz", "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b"],
       ["blood-0.0.28-macos-arm64.tar.gz", "67037f4b13d6e8eacfd9f320dac2a02f9f6fe393263bed06d02ba281db2d9ee1"],
       ["blood-0.0.28-windows-x86_64.zip", "096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b"],
+      ["blood-0.0.29-linux-x86_64.tar.gz", "9b79537d6096747979ea1d63d92a14aacd4a041ab8e1b4c6e8e74329ab421083"],
+      ["blood-0.0.29-macos-arm64.tar.gz", "f9d08c66232ecf20ac9b57653e9556fd1f21e956e72cae2ba7cf829e303e7e86"],
+      ["blood-0.0.29-windows-x86_64.zip", "d171ec135ccffc0ef69a218c25bcb349578775ad614adc26799cbc832d1388bb"],
     ]) {
       expect(dlStep.run).toContain(`'${asset}'`);
       expect(dlStep.run).toContain(`'${sha}'`);
