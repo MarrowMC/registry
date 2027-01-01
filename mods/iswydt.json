@@ -619,6 +619,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-iswydt-0.0.1-c0a1fc72fdba/iswydt-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0fb15a6552fe9b6df74c8faa154093c85227ccc9b4b5bc894f7320547c0a9251",
+          "size": 242048,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-iswydt-0.0.1-c0a1fc72fdba/iswydt-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

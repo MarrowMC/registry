@@ -899,6 +899,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-c0a1fc72fdba/decorativeblocks-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e2739c706c7eee9e94739b638b23050aab1c5a614277d5da06ce65bdedbc066c",
+          "size": 2097408,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.1-c0a1fc72fdba/decorativeblocks-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1081,6 +1111,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-c0a1fc72fdba/decorativeblocks-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "1bed14d6736557e933fb2cf0dc52d66e443640be9f45ac60944ba797f999df10",
+          "size": 1820544,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-decorativeblocks-0.0.2-c0a1fc72fdba/decorativeblocks-0.0.2-macos-arm64.clot"
           ]
         }
       ],

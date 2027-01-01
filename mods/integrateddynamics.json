@@ -729,6 +729,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.1-c0a1fc72fdba/integrateddynamics-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "93e473337f125a81bd18831a71d054209b155fddc32087516f41cedcb41ac267",
+          "size": 6523520,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.1-c0a1fc72fdba/integrateddynamics-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -916,6 +946,36 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.2-c0a1fc72fdba/integrateddynamics-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6e59f736cb6daeb72c20e50b2285dce5b7fde8d261e4e789e8778b24aa8b9a48",
+          "size": 6296768,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-integrateddynamics-0.0.2-c0a1fc72fdba/integrateddynamics-0.0.2-macos-arm64.clot"
           ]
         }
       ],

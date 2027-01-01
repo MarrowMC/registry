@@ -618,6 +618,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-delightfulfroge-0.0.1-c0a1fc72fdba/delightfulfroge-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0c1575a187d6496c6084f6a5bb92886a6f30be36c383c58db92edf6928d50111",
+          "size": 201344,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.31",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-delightfulfroge-0.0.1-c0a1fc72fdba/delightfulfroge-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
