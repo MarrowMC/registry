@@ -632,6 +632,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.1-fad9f24e036a/snow-under-trees-0.1.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4a23648ba588f238ba7ae76537174b6fa1b4150b6193e7832444c083e74d9f6e",
+          "size": 253120,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.1-fad9f24e036a/snow-under-trees-0.1.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
@@ -1075,6 +1105,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.2-fad9f24e036a/snow-under-trees-0.1.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "4f6808f58bff66c0d658d74287d704d59a00d49f0deee3682ae312ebf8c86d37",
+          "size": 253120,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-snow-under-trees-0.1.2-fad9f24e036a/snow-under-trees-0.1.2-macos-arm64.clot"
           ]
         }
       ],

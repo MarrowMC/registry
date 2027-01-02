@@ -1025,6 +1025,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-fad9f24e036a/tomsstorage-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "51f4ddc3e337bf68f1f0f8d68db8b5a519a3880e72490cee012c6d438c89e535",
+          "size": 2231872,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.1-fad9f24e036a/tomsstorage-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1901,6 +1931,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-fad9f24e036a/tomsstorage-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "dd89e22872c6af6218f09565c5aa4ecabbfaafdea31b821fdb0a53456e575317",
+          "size": 2248448,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-tomsstorage-0.0.2-fad9f24e036a/tomsstorage-0.0.2-macos-arm64.clot"
           ]
         }
       ]

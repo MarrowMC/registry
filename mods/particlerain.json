@@ -961,6 +961,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-fad9f24e036a/particlerain-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "ac0b6f541587e237c308660055c1cbd91eda429243fbe291259e9d6d54998461",
+          "size": 1966016,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-particlerain-0.0.1-fad9f24e036a/particlerain-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },

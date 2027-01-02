@@ -569,6 +569,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-culinary-construct-0.1.0-fad9f24e036a/culinary-construct-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "7494cc74665ae9b24d56897a98c5fe14443b86c80b2b77b8c763477b3c8faf77",
+          "size": 718208,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-culinary-construct-0.1.0-fad9f24e036a/culinary-construct-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"

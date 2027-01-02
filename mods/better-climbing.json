@@ -493,6 +493,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-better-climbing-0.1.0-fad9f24e036a/better-climbing-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "044d8ea450dcd8908aa6d1a355e1b75ed24015192f7892bf9f062c87be311672",
+          "size": 170368,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-better-climbing-0.1.0-fad9f24e036a/better-climbing-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

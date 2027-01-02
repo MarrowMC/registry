@@ -937,6 +937,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-fad9f24e036a/rftoolsbuilder-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "26833448aea6c47e8464283f8f693d38c26a05ecb7b24853f9bc54d289bfa191",
+          "size": 2292352,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.1-fad9f24e036a/rftoolsbuilder-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1784,6 +1814,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.2-fad9f24e036a/rftoolsbuilder-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "3d84f73d9870da6e733f1aa812dafcf7e9f29d8bad81be26eae58e92d00df515",
+          "size": 2292352,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-rftoolsbuilder-0.0.2-fad9f24e036a/rftoolsbuilder-0.0.2-macos-arm64.clot"
           ]
         }
       ]

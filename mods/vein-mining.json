@@ -556,6 +556,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-vein-mining-0.1.0-fad9f24e036a/vein-mining-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "8b13f0f1c54864e3f0df1de1af0495b00be28c568ee1afa029ed1538a64757b8",
+          "size": 622016,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-vein-mining-0.1.0-fad9f24e036a/vein-mining-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"

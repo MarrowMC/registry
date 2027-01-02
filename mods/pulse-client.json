@@ -459,6 +459,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-client-0.3.0-fad9f24e036a/pulse-client-0.3.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "dc3101ed9924e423780d78e346894a4f8afae6aa4db306c204e463667e6303e9",
+          "size": 120384,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-client-0.3.0-fad9f24e036a/pulse-client-0.3.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"
@@ -717,6 +747,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-client-0.3.3-fad9f24e036a/pulse-client-0.3.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2e379d715d69a3e7d12374387418066c1948dee6b3c2c183e430d6e06ef59800",
+          "size": 120384,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-client-0.3.3-fad9f24e036a/pulse-client-0.3.3-macos-arm64.clot"
           ]
         }
       ],

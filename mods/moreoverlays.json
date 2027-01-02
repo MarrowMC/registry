@@ -641,6 +641,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-moreoverlays-0.1.0-fad9f24e036a/moreoverlays-0.1.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e875aef3bee39ee4dd1519f47b7c00cde86d6268f12ed23fdf4b5279ec248c88",
+          "size": 353280,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-moreoverlays-0.1.0-fad9f24e036a/moreoverlays-0.1.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xE96ABDA453490C51"
