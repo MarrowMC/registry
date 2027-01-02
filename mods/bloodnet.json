@@ -240,6 +240,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodnet-0.1.0-c0a1fc72fdba/bloodnet-0.1.0-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "2e528249a6109e93e0493110853f8aa6d66fa2194c27a3b84566f8844268c9bf",
+          "size": 10117952,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodnet-0.1.0-fad9f24e036a/bloodnet-0.1.0-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5603fe7c03eca3d31dcb5e1a071c42844a1c0e26a0e66a28350da8e3709395ad",
+          "size": 10354304,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodnet-0.1.0-fad9f24e036a/bloodnet-0.1.0-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

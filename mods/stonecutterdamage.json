@@ -615,6 +615,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-stonecutterdamage-0.0.1-c0a1fc72fdba/stonecutterdamage-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "756e4c8824c82f3adaffb7dcafe9ad1a59c468e066b90380f741f867e7ac594c",
+          "size": 100992,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-stonecutterdamage-0.0.1-fad9f24e036a/stonecutterdamage-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9aab9a5d67364a460e4c64a6553140d6cf87804320c4d158b5f0dc399cf512aa",
+          "size": 69056,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-stonecutterdamage-0.0.1-fad9f24e036a/stonecutterdamage-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

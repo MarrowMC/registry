@@ -2015,6 +2015,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.5-c0a1fc72fdba/animal-feeding-trough-0.1.5-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "527a90b0d399cb9a9a8a4b8b105b98f982b680cfa6204fa7a033c8d7079b4bf9",
+          "size": 577344,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.5-fad9f24e036a/animal-feeding-trough-0.1.5-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a50a4789a5ebbc3b0031bd8a721f0b81e7ed26f47a4c0ce615bb4a7fd9b3301d",
+          "size": 543680,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-animal-feeding-trough-0.1.5-fad9f24e036a/animal-feeding-trough-0.1.5-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

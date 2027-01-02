@@ -929,6 +929,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.1-c0a1fc72fdba/betterf3-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "baa5d667ee6e37155f3b33ec2f8702ac195bc2a728651166b9322971dfc1f01a",
+          "size": 4185216,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.1-fad9f24e036a/betterf3-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "7983a0e54ec3b63943a30fbd4afe5130defa640d407e21dc6bb2d75359d55b27",
+          "size": 4131648,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.1-fad9f24e036a/betterf3-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1742,6 +1802,66 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.2-c0a1fc72fdba/betterf3-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "dcbb97b0555088e81b9f634e9c1fef21c9d1ced00079c70d1752ca9c354d9fac",
+          "size": 4188352,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.2-fad9f24e036a/betterf3-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ab0e2990b2cb976f6acce3badc61432f98c2f7f23b061197737dd17ca7e00d26",
+          "size": 4127936,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-betterf3-0.0.2-fad9f24e036a/betterf3-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

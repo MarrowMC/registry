@@ -1953,6 +1953,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.4-c0a1fc72fdba/pulse-0.3.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "0065e0358b5a81b2196633934fc85ea388ea20f8c05ac7871cab0d83edf1f34d",
+          "size": 511680,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.4-fad9f24e036a/pulse-0.3.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "ace20450e933a791536f493eff221a2ec9401e9a676e46f33c18fd7b96c98ca0",
+          "size": 471296,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-0.3.4-fad9f24e036a/pulse-0.3.4-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"

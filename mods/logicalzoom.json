@@ -1764,6 +1764,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-c0a1fc72fdba/logicalzoom-0.0.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "b6b610a105539943b443fc7bb1703c09f70a25a021b66a7b96a3e30caff47b21",
+          "size": 882816,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-fad9f24e036a/logicalzoom-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "598d7c91a6695268418bb245e2ab8bda307c97c54e93a6b3230d185a20ed8fb4",
+          "size": 1223296,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-logicalzoom-0.0.2-fad9f24e036a/logicalzoom-0.0.2-windows-x86_64.clot"
+          ]
         }
       ]
     }

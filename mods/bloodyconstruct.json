@@ -254,6 +254,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.3-c0a1fc72fdba/bloodyconstruct-0.0.3-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "bab2746144a8d63da8c83b4f49788d2cec1e3aaa4732b16b6e577363f65650e1",
+          "size": 13892096,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.3-fad9f24e036a/bloodyconstruct-0.0.3-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "90724d1a8b3959e2989901e3bde2dea1aef6339369d6abebf2788056b578b982",
+          "size": 14151296,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.3-fad9f24e036a/bloodyconstruct-0.0.3-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"
@@ -478,6 +538,66 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-c0a1fc72fdba/bloodyconstruct-0.0.4-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "166669251e84a72dc05ede72a2936665e6cc9711448a88bd4944e4ed89b669d0",
+          "size": 13891712,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-fad9f24e036a/bloodyconstruct-0.0.4-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "4d108f64c9057ace934464571ea4b452de72cb53a1f2b158f724a5b49b1f87e5",
+          "size": 14152320,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-bloodyconstruct-0.0.4-fad9f24e036a/bloodyconstruct-0.0.4-windows-x86_64.clot"
           ]
         }
       ],

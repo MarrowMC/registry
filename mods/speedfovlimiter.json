@@ -621,6 +621,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-speedfovlimiter-0.0.1-c0a1fc72fdba/speedfovlimiter-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "fa2f1bbc8004f346f0b6195b45ed7f4f59a48b3fa2ed5ea3c273cf1de01ad652",
+          "size": 260608,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-speedfovlimiter-0.0.1-fad9f24e036a/speedfovlimiter-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "e43a2dffa2fcf6dfea6b70fa99ba3829435ef38a509c5221149f6ca534e1ae81",
+          "size": 219328,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-speedfovlimiter-0.0.1-fad9f24e036a/speedfovlimiter-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

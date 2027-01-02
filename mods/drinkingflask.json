@@ -680,6 +680,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-drinkingflask-0.0.1-c0a1fc72fdba/drinkingflask-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "43dc7e30eb4b75dbc1b5dd1ba20e168f10ac33f6c76ab07cde0f6e12de3d2365",
+          "size": 338048,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-drinkingflask-0.0.1-fad9f24e036a/drinkingflask-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "5a43bcc4c7ba067a17fbd3f36db1d23d06ce597ff93647f791a21e5ff7f7c55d",
+          "size": 300608,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-drinkingflask-0.0.1-fad9f24e036a/drinkingflask-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

@@ -1139,6 +1139,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.2-c0a1fc72fdba/detailarmorbar-0.0.2-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "3788745c1af1d9a97529a0a1bb8d548b9b68e6717c238be33f8ec7749698fe84",
+          "size": 638464,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.2-fad9f24e036a/detailarmorbar-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "740a42d7230b94be8d910b2cf19bde8b62e09dfc55f3b9341d3d97a4673c7a6c",
+          "size": 611200,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-detailarmorbar-0.0.2-fad9f24e036a/detailarmorbar-0.0.2-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

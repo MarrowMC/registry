@@ -648,6 +648,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-simpleluckyblock-0.0.1-c0a1fc72fdba/simpleluckyblock-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "87a552327f73d61d4495b2c71fde3bb4d7d0fa2cd8b9e6588b6e66b2a09e653c",
+          "size": 192000,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-simpleluckyblock-0.0.1-fad9f24e036a/simpleluckyblock-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "b9a0cdce582b9b327f01618311b2231c6fb9c3765a3ffd1f22ad82151c80a620",
+          "size": 145856,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-simpleluckyblock-0.0.1-fad9f24e036a/simpleluckyblock-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

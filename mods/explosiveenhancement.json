@@ -592,6 +592,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-explosiveenhancement-0.0.1-c0a1fc72fdba/explosiveenhancement-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "14b5116bf15f0b376074035b92fe2ead64d854e9d60b5fbb3b552d6d67eaed30",
+          "size": 617856,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-explosiveenhancement-0.0.1-fad9f24e036a/explosiveenhancement-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3e96330ad3b68acecd33eb8a9edce3750ec2584fa413f9af37b4eb737be30832",
+          "size": 582656,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-explosiveenhancement-0.0.1-fad9f24e036a/explosiveenhancement-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

@@ -895,6 +895,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-c0a1fc72fdba/alternatecurrent-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "9cd8cb132a80495704f6605aec5acb1fee79c24b5325f7fbb9009461c00b2768",
+          "size": 297024,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-fad9f24e036a/alternatecurrent-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "f8f2d3ec1af2283b30d7891d7f130d1bd28c30d2066b3afedef70d05d8a8c32c",
+          "size": 256064,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-alternatecurrent-0.0.1-fad9f24e036a/alternatecurrent-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     }

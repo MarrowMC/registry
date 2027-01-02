@@ -651,6 +651,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-durabilitynotifier-0.0.1-c0a1fc72fdba/durabilitynotifier-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "794561f45a6084026b7ffe34de76d1c9e7ed3f90953e5c88047a56d7479e0d66",
+          "size": 462464,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-durabilitynotifier-0.0.1-fad9f24e036a/durabilitynotifier-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "9ae6b6fe155f6d6778a1beb07ca2bbbefb9a4185e7dfb675e9e17b56661592b3",
+          "size": 390080,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-durabilitynotifier-0.0.1-fad9f24e036a/durabilitynotifier-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

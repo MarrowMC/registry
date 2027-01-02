@@ -624,6 +624,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-enchantmentdisabler-0.0.1-c0a1fc72fdba/enchantmentdisabler-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "765a3cd61d87b1347bf0f81c871ed53b6796cb10359fdc634232ae8b7740f336",
+          "size": 318464,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enchantmentdisabler-0.0.1-fad9f24e036a/enchantmentdisabler-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "3f85cbc4f6e8f3ff0f6e2c8cca1f9fc9557f186a1c94be3dfe8fab1dd1b7b416",
+          "size": 280384,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-enchantmentdisabler-0.0.1-fad9f24e036a/enchantmentdisabler-0.0.1-windows-x86_64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"
