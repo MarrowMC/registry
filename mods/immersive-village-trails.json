@@ -74,8 +74,99 @@
           "urls": [
             "https://github.com/NYPDK/immersive-village-trails/releases/download/v0.11.12/immersive-village-trails-assets-ae1a2ba9.zip"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d2b21fe7e85a7386bea5df11cbde783bb15a2e6199410687be4a8657d91f5d3f",
+          "size": 1017088,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.32",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-immersive-village-trails-0.11.12-c0a1fc72fdba/immersive-village-trails-0.11.12-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "fd8b5ad70de422662dc9aaa48086a27994c9487e554f8c9c259df743c7250f16",
+          "size": 1009536,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.32",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-immersive-village-trails-0.11.12-c0a1fc72fdba/immersive-village-trails-0.11.12-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a4d33eddc7dd6c2bb40238e5475ee23dce956373978dd5d563f732a606601d42",
+          "size": 977152,
+          "sdk_schema_hash": "0xC0A1FC72FDBAD0CE",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            130,
+            265,
+            281,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.32",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-immersive-village-trails-0.11.12-c0a1fc72fdba/immersive-village-trails-0.11.12-windows-x86_64.clot"
+          ]
         }
-      ]
+      ],
+      "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"
     }
   ]
 }
