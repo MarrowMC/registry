@@ -823,6 +823,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.2-fad9f24e036a/artifacts-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e8f57e9715894e6461a6684ee1dfba43d81e427db74acf1be9254f501dbbe3b1",
+          "size": 3290112,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.2-fad9f24e036a/artifacts-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1707,6 +1737,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.3-fad9f24e036a/artifacts-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a049d5fb6e23bbe218516977aad831673b36965effacdfa692591fa23e18d876",
+          "size": 3290112,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.3-fad9f24e036a/artifacts-0.0.3-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1989,6 +2049,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.4-fad9f24e036a/artifacts-0.0.4-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "bca3e1de8532a2d1aa788d009bab01fcfe8d54350244405fe425de765d0a4786",
+          "size": 2923136,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-artifacts-0.0.4-fad9f24e036a/artifacts-0.0.4-macos-arm64.clot"
           ]
         }
       ],

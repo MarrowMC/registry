@@ -742,6 +742,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-guarding-0.0.1-fad9f24e036a/guarding-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "35d18ed55750eaf68648048e3275e328ee3fa38b59eb6aa113119f6b2b1aaceb",
+          "size": 903808,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-guarding-0.0.1-fad9f24e036a/guarding-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"

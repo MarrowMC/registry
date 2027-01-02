@@ -478,6 +478,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.4.0-fad9f24e036a/echo-0.4.0-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "65f164a8582670161ac07594751336b7494765fb1a42dc58de398b8b1e3b6a1e",
+          "size": 120064,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-echo-0.4.0-fad9f24e036a/echo-0.4.0-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

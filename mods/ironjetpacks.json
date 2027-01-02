@@ -817,6 +817,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-fad9f24e036a/ironjetpacks-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "79b7f0d212696be0e3736ff2256a53d2db67cf5590c9a747fb939dbd199b6532",
+          "size": 1670464,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.1-fad9f24e036a/ironjetpacks-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1093,6 +1123,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.2-fad9f24e036a/ironjetpacks-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "80177e88b40a2f23dce08d4d505ad5cee2733de21e358caa45237969e83e5649",
+          "size": 1556736,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ironjetpacks-0.0.2-fad9f24e036a/ironjetpacks-0.0.2-macos-arm64.clot"
           ]
         }
       ],

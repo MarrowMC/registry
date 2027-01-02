@@ -1922,6 +1922,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.4-fad9f24e036a/carryon-0.1.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "c906c6843c0f10ea1f9430d21b4781014e6c9a810fb666465aa64b1577749ef1",
+          "size": 403840,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-carryon-0.1.4-fad9f24e036a/carryon-0.1.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"

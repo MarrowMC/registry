@@ -817,6 +817,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.2-fad9f24e036a/industrialforegoing-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e02c7768f6d3cd1c8e1852e3fe202619edaf838e9c47ab8ffa222ff3643f120b",
+          "size": 4813888,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.2-fad9f24e036a/industrialforegoing-0.0.2-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1093,6 +1123,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.3-fad9f24e036a/industrialforegoing-0.0.3-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "bec3164190f8838d0a896e5f1ad76d3b84c70eb4e4805ed1212e937b63e275bc",
+          "size": 4017920,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-industrialforegoing-0.0.3-fad9f24e036a/industrialforegoing-0.0.3-macos-arm64.clot"
           ]
         }
       ],

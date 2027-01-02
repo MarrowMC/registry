@@ -2118,6 +2118,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.3-fad9f24e036a/storagedrawers-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "ea583902d32a2b220bcc1d769f1e1c7d5fe8b0f9afbaab21d709b3e305b90b42",
+          "size": 2713536,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-storagedrawers-0.0.3-fad9f24e036a/storagedrawers-0.0.3-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

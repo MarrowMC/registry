@@ -1451,6 +1451,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.4-fad9f24e036a/ranged-pumps-0.1.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "a8a141dcad27ba404a3dae3bcc0cc6d8f93dc3633938d230360266a9c07088aa",
+          "size": 491776,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-ranged-pumps-0.1.4-fad9f24e036a/ranged-pumps-0.1.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x8F404B6796D99DF1"

@@ -687,6 +687,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-eclipsebackpacks-0.0.1-fad9f24e036a/eclipsebackpacks-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "0d08aea68b30c55e543d4780546d580bd50b248b03bdff4314d616be1c9bfdcd",
+          "size": 470976,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-eclipsebackpacks-0.0.1-fad9f24e036a/eclipsebackpacks-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x518A3D684D6AA68D"

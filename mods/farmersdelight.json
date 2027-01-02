@@ -969,6 +969,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-fad9f24e036a/farmersdelight-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "9404c274ca3e9726c83eb150c90a1be0eaaea1a3aafe2e313c6196025d0d19f0",
+          "size": 7025984,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.1-fad9f24e036a/farmersdelight-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1817,6 +1847,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.2-fad9f24e036a/farmersdelight-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "39bd82ec131f774e5b1913efa61685abeb16b3e510718ad40f675eb50ce326a1",
+          "size": 7059136,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.2-fad9f24e036a/farmersdelight-0.0.2-macos-arm64.clot"
           ]
         }
       ]
@@ -2727,6 +2787,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.3-fad9f24e036a/farmersdelight-0.0.3-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "fc44974ff4d372ca25abb57ef1ef0f8fe4ae3199ca714104c5077127b09c895b",
+          "size": 7061056,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.3-fad9f24e036a/farmersdelight-0.0.3-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -3366,6 +3456,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.4-fad9f24e036a/farmersdelight-0.0.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "6e522f3422da620d5ca8d31369c6df10c2801bbffd51decd307b918bf2b3c6dc",
+          "size": 6608704,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.4-fad9f24e036a/farmersdelight-0.0.4-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -3644,6 +3764,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.5-fad9f24e036a/farmersdelight-0.0.5-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "b937c2a62e5d75c6a713b5bc06f766cb4eb75253b38e6e6366ca1605ac966ab2",
+          "size": 6706560,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.5-fad9f24e036a/farmersdelight-0.0.5-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"
@@ -3832,6 +3982,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.6-fad9f24e036a/farmersdelight-0.0.6-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "e9649bfa322e03c8b8c0d62934a9bb7d720d55617db154e255503c10b6e11edd",
+          "size": 6706624,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-farmersdelight-0.0.6-fad9f24e036a/farmersdelight-0.0.6-macos-arm64.clot"
           ]
         }
       ],

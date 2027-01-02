@@ -849,6 +849,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.1-fad9f24e036a/exposure-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "069e912eb3725a6baf83d316214260823009990c596314ca9f491467872ead62",
+          "size": 3454144,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.1-fad9f24e036a/exposure-0.0.1-macos-arm64.clot"
+          ]
         }
       ]
     },
@@ -1126,6 +1156,36 @@
           "marrow_version": "0.3.33",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.2-fad9f24e036a/exposure-0.0.2-windows-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "94c23185c5f5ca0476f3783a4916f8f2efc0dc6e07bb5985b64f3941081b9e17",
+          "size": 3213504,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-exposure-0.0.2-fad9f24e036a/exposure-0.0.2-macos-arm64.clot"
           ]
         }
       ],

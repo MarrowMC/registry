@@ -1103,6 +1103,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.4-fad9f24e036a/pulse-activity-0.3.4-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "ef31e6f6b79ef65872c5e49eb87b1eca5fb92fa9a85d8c25e8be200afa8138fd",
+          "size": 336064,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-pulse-activity-0.3.4-fad9f24e036a/pulse-activity-0.3.4-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xC0A1FC72FDBAD0CE"

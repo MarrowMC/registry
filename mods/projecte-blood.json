@@ -1044,6 +1044,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-projecte-blood-0.0.2-fad9f24e036a/projecte-blood-0.0.2-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "2e9242c287391040f189408c403e8ed80637593a727b4c1d718c1a9d57a09bcd",
+          "size": 3412032,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-projecte-blood-0.0.2-fad9f24e036a/projecte-blood-0.0.2-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0xD00194369BC0651A"

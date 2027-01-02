@@ -776,6 +776,36 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-crosshairaddons-0.0.1-fad9f24e036a/crosshairaddons-0.0.1-windows-x86_64.clot"
           ]
+        },
+        {
+          "kind": "clot-macos-arm64",
+          "blake3": "cb9183bbb495e1c83ed38cff1c7fc931e14971b7b808d498a41823a8ee97972d",
+          "size": 437760,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-crosshairaddons-0.0.1-fad9f24e036a/crosshairaddons-0.0.1-macos-arm64.clot"
+          ]
         }
       ],
       "sdk_schema_hash": "0x9EF6883C411F7AA9"
