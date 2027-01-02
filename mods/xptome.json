@@ -873,6 +873,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.1-c0a1fc72fdba/xptome-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "d0724b855b2e163857b0a9d6ba0e369b49e3025bbdb71ee7505ec861d154fdd4",
+          "size": 1081536,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.1-fad9f24e036a/xptome-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "accfa76d06dcbf911dd181bc9a6445490a0dabb359fd064d047ebbeed9e86177",
+          "size": 1431616,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.1-fad9f24e036a/xptome-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
@@ -1568,6 +1628,66 @@
           "marrow_version": "0.3.31",
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.2-c0a1fc72fdba/xptome-0.0.2-macos-arm64.clot"
+          ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "8a2d4390e347d7d44611147651b95885e4951f2cdc9784fedf472f12f662f84b",
+          "size": 1081536,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.2-fad9f24e036a/xptome-0.0.2-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "a0aa1c1fd7e740d67f3df63a968376c1af752ad42bff56fe166fa31053c6384a",
+          "size": 1431616,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-xptome-0.0.2-fad9f24e036a/xptome-0.0.2-windows-x86_64.clot"
           ]
         }
       ]

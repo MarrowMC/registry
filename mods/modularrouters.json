@@ -877,6 +877,66 @@
           "urls": [
             "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.1-c0a1fc72fdba/modularrouters-0.0.1-macos-arm64.clot"
           ]
+        },
+        {
+          "kind": "clot-linux-x86_64",
+          "blake3": "902aac2aa8e810a11fd050ec780b23609f354af7744f7d5c98d51663d8757f06",
+          "size": 2559680,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.1-fad9f24e036a/modularrouters-0.0.1-linux-x86_64.clot"
+          ]
+        },
+        {
+          "kind": "clot-windows-x86_64",
+          "blake3": "6cda39b633c848f6b6aba077a4be228b9773dbf30066833bf930f6ed57269c57",
+          "size": 2891392,
+          "sdk_schema_hash": "0xFAD9F24E036A4D1F",
+          "sdk_op_counts": [
+            50,
+            29,
+            4,
+            22,
+            8,
+            184,
+            133,
+            272,
+            288,
+            7,
+            24,
+            23,
+            9,
+            11,
+            5,
+            6,
+            9
+          ],
+          "bmod_abi": 4,
+          "marrow_version": "0.3.33",
+          "urls": [
+            "https://github.com/MarrowMC/registry/releases/download/clots-modularrouters-0.0.1-fad9f24e036a/modularrouters-0.0.1-windows-x86_64.clot"
+          ]
         }
       ]
     },
